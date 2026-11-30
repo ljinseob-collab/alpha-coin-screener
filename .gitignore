@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+alpha_raw.json
+.DS_Store

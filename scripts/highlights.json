@@ -1,0 +1,109 @@
+{
+  "_note": "핵심 기준 상위 종목의 백커/파트너십/특이사항. 웹에서 확인된 것만 기록하고, 확인되지 않은 코인은 넣지 않는다. checked = 확인 날짜(YYYY-MM-DD).",
+  "tokens": [
+    {
+      "symbol": "XDP",
+      "name": "Doppler Finance",
+      "backer": "DCG·Reforge·Maven 11 등",
+      "note": "XRPL 기반 수익화 프로토콜. 시드 $3M(Reforge 리드) + 프리시드 $2.5M, 누적 $5.5M 유치 — DCG, Maven 11, HashKey Capital, GSR 등 참여.",
+      "link": "https://defillama.com/protocol/doppler-finance",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "WARD",
+      "name": "Warden",
+      "backer": "0G·Messari·Venice.AI",
+      "note": "AI 에이전트 지갑 인프라. 2026년 1월 $4M 전략적 투자 유치(기업가치 $200M) — 0G, Messari, Venice.AI 등이 참여.",
+      "link": "https://decrypt.co/355413/warden-announces-4-million-strategic-funding-round-led-by-builders-and-infrastructure-partners",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "DNA",
+      "name": "NeoSoul",
+      "backer": "Amber Group·MH Ventures 등",
+      "note": "AI 에이전트 트레이딩(NeoTrade) 프로젝트. 2026년 8월 Pre-A $11M 유치 — MH Ventures, Amber Group, ArkStream, 0G Foundation 등. 10월 16일 바이낸스 알파 상장.",
+      "link": "https://www.theblock.co/press-releases/neosoul-raises-11-million-in-pre-a-funding-to-accelerate-its-expansion-in-the-ai-economy-412324",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "APM",
+      "name": "apM Fashion",
+      "backer": "DWF Labs",
+      "note": "동대문 도매 패션몰 apM 그룹의 리워드·결제 토큰. 2023년 DWF Labs에서 $5M 투자 + $1.5M 파트너십 계약.",
+      "link": "https://medium.com/apmcoin/ann-apm-coin-x-dwf-labs-2d3ec8010a91",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "QAIT",
+      "name": "Sealcoin",
+      "backer": "WISeKey(스위스 상장사) 계열",
+      "note": "IoT·기계 간 자동결제(DePIN) 인프라. 스위스 상장사 WISeKey의 자회사 SEALCOIN AG가 개발, The Hashgraph Group이 지분 참여.",
+      "link": "https://sealcoin.ai/wp-content/uploads/2025/08/SEALCOIN_Whitepaper.pdf",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "TMX",
+      "name": "TermMax",
+      "backer": "YZi Labs·Cumberland DRW",
+      "note": "고정금리 대출 프로토콜(Term Structure Labs). 2026년 8월 YZi Labs 전략적 투자, 기존 누적 $8M+ — Cumberland DRW, HashKey Capital, Longling Capital 등.",
+      "link": "https://www.investing.com/news/cryptocurrency-news/yzi-labs-backs-termmax-to-advance-onchain-bond-market-infrastructure-4879783",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "CNPY",
+      "name": "Canopy",
+      "backer": "Arrington·Fenbushi·Borderless",
+      "note": "앱체인 프레임워크. 2026년 6월 시드 $8.5M 유치 — Arrington Capital, Fenbushi Capital, Borderless Capital, SNZ 등.",
+      "link": "https://www.canopynetwork.org/blogs/canopy-raises-8-5m-seed-round",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "AXIS",
+      "name": "Axis Robotics",
+      "backer": "Hack VC·Pi Network Ventures",
+      "note": "로봇 학습용 데이터 수집(Physical AI). 2026년 7월 시드 $12M — Hack VC 리드, Nomad Capital, Pi Network Ventures, 10K Ventures 참여.",
+      "link": "https://axisrobotics.ai/blogs/blog/axis-raises-12m-seed-round-to-build-the-data-engine-for-physical-ai",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "GRVT",
+      "name": "GRVT",
+      "backer": "ZKsync·Further Ventures·500 Global",
+      "note": "ZK 기반 하이브리드 거래소. 2025년 9월 시리즈 A $19M — ZKsync·Further Ventures 공동 리드, EigenCloud, 500 Global 참여.",
+      "link": "https://www.theblock.co/news/deals/2025-09-18-zksync-based-hybrid-dex-grvt-raises-19-million-series-a-371347",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "ST",
+      "name": "Sentio",
+      "backer": "Lightspeed·HashKey Capital",
+      "note": "온체인 관측(observability)·데이터 플랫폼. 2023년 시드 $6.4M — Lightspeed Venture Partners 리드, HashKey Capital, GSR Ventures 등.",
+      "link": "https://www.sentio.xyz/blog/sentio-raises-6-4m-led-by-lightspeed/",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "XMN",
+      "name": "xMoney",
+      "backer": "Sui Foundation·MultiversX",
+      "note": "MiCA 라이선스 결제 사업자(비자·마스터카드 회원). 2025년 9월 Sui Foundation 리드로 $21.5M 전략적 투자 유치.",
+      "link": "https://www.globenewswire.com/news-release/2025/09/30/3158480/0/en/xmoney-secures-21-5m-strategic-funding-led-by-sui-foundation.html",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "QUID",
+      "name": "Squid",
+      "backer": "North Island·Ripple·Polychain",
+      "note": "크로스체인 라우팅 인프라(누적 $6B+ 처리). 2026년 5월 $6M 전략적 라운드 — North Island Ventures 리드, Ripple, Dialectic 등. 누적 $13.5M.",
+      "link": "https://www.theblock.co/news/deals/2026-05-22-ripple-north-island-ventures-squid-crypto-funding-402394",
+      "checked": "2026-11-30"
+    },
+    {
+      "symbol": "SHARE",
+      "name": "ShareX",
+      "backer": "OKX Ventures·Folius Ventures",
+      "note": "공유경제(공유 보조배터리·무인기기) DePIN·RWA 인프라. OKX Ventures, Folius Ventures, The Open Platform 등이 투자한 것으로 알려짐.",
+      "link": "https://icodrops.com/sharex-2/",
+      "checked": "2026-11-30"
+    }
+  ]
+}
