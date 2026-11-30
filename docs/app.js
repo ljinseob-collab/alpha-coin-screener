@@ -112,7 +112,7 @@
   function iconHtml(t, cls) {
     const sym = esc(t.symbol || "?");
     if (t.icon) {
-      return `<img src="${esc(t.icon)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph ${cls || ""}',textContent:'${sym.slice(0, 2)}'}))">`;
+      return `<img src="${esc(t.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph ${cls || ""}',textContent:'${sym.slice(0, 2)}'}))">`;
     }
     return `<span class="ph ${cls || ""}">${esc(sym.slice(0, 2))}</span>`;
   }

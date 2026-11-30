@@ -179,7 +179,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .thead>div{white-space:nowrap}
 .row{
-  height:54px;border-bottom:1px solid var(--line-2);cursor:pointer;font-size:13.5px;
+  min-height:54px;padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--line-2);cursor:pointer;font-size:13.5px;
   background:transparent;transition:background .12s;
 }
 .row:last-child{border-bottom:0}
