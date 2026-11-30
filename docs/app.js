@@ -48,6 +48,22 @@
     backer: "🏢 백커",
   };
 
+  /* ---------- 바이낸스 공지(코인별 매칭) ----------
+     scripts/update_data.py 와 같은 API·같은 규칙입니다. 스냅샷(alpha.json)의 공지를
+     먼저 보여 주고, 브라우저에서 공지 API를 직접 불러 방금 뜬 공지를 더합니다. */
+  const ANN_API =
+    "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId={cid}&pageNo={page}&pageSize=50";
+  const ANN_DETAIL = "https://www.binance.com/en/support/announcement/detail/";
+  const ANN_CATALOGS = [
+    [48, "listing"],
+    [93, "event"],
+    [161, "delist"],
+  ];
+  const ANN_WINDOW_DAYS = { listing: 60, event: 60, delist: 180 };
+  const ANN_MAX = 6;
+  const ANN_TYPE_LBL = { listing: "상장·신규", event: "이벤트·대회", delist: "제거 예고" };
+  const ANN_TIMEOUT_MS = 12000;
+
   /* ---------- 점수 계산 ----------
      scripts/update_data.py 의 calcScore 와 같은 공식(같은 앵커·같은 가중치)입니다.
      가격·거래량·유통량이 실시간으로 바뀌면 이 함수들이 다시 계산합니다. */
@@ -250,6 +266,7 @@
         total: pyRound(totalScore, 1),
       },
       badges,
+      announcements: (prev && prev.announcements) || [],
       highlight: highlight
         ? {
             backer: highlight.backer || "",
@@ -371,6 +388,169 @@
     return c === "BSC" ? "bsc" : c === "Ethereum" ? "eth" : c === "Solana" ? "sol" : c === "Base" ? "base" : "etc";
   }
 
+  /* ---------- 코인별 공지: 제목에서 '이 코인'이라고 명시된 것만 뽑는다 ---------- */
+  // 괄호 안 티커 (CT) (RIVER) — 날짜 괄호 (2026-11-27)는 하이픈 때문에 걸리지 않는다
+  const PAREN_SYM = /\(([A-Z0-9]{1,12})\)/g;
+  // 선물 계약 표기 CTUSDT → CT, HYPEUSDC → HYPE
+  const PERP_SYM = /(?<![A-Z0-9])([A-Z0-9]{1,10})(?:USDT|USDC|FDUSD)(?![A-Z0-9])/g;
+  const DELIST_WORD = /\b(?:Delist|Delisting|Delists|Remove|Removal|Removes|Removing)\b/i;
+  // 제거·상장폐지 문구 뒤의 대문자 토큰 목록. 한 글자 토큰은 잡지 않는다.
+  const TICKER_SEQ = /[A-Z0-9\u4e00-\u9fff]{2,12}(?:\s*(?:,|&|and)\s*[A-Z0-9\u4e00-\u9fff]{1,12})+/g;
+  const PERP_SUFFIX = /(?:USDT|USDC|FDUSD)$/;
+  // 코인 풀네임 매칭에서 뺄 일반 단어
+  const NAME_STOP = new Set(
+    ("binance alpha spot futures margin contract contracts perpetual trading trade trader " +
+      "notice removal delist delisting listing listed new update announcement article " +
+      "reward rewards voucher vouchers competition campaign program activity activities " +
+      "share shares earn simple convert deposit withdraw withdrawal wallet market markets " +
+      "price prices global community season series exclusive limited special bonus task tasks " +
+      "leaderboard prize pool user users hour hours daily weekly month monthly year years " +
+      "based total support supports close closes closure launch launches addition remains remain " +
+      "crypto token tokens will with from your this that have been more than on in").split(" ")
+  );
+  const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 .'&-]*$/;
+
+  function escapeRe(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function titleSymbols(title) {
+    const out = new Set();
+    let m;
+    PAREN_SYM.lastIndex = 0;
+    while ((m = PAREN_SYM.exec(title))) out.add(m[1].toUpperCase());
+    PERP_SYM.lastIndex = 0;
+    while ((m = PERP_SYM.exec(title))) out.add(m[1].toUpperCase());
+    if (DELIST_WORD.test(title)) {
+      TICKER_SEQ.lastIndex = 0;
+      while ((m = TICKER_SEQ.exec(title))) {
+        m[0].split(/\s*(?:,|&|and)\s*/).forEach((raw) => {
+          const part = raw.trim();
+          if (!part || part.toUpperCase() !== part) return;
+          out.add(part.toUpperCase());
+          const base = part.replace(PERP_SUFFIX, "");
+          if (base && base !== part && base.length >= 2) out.add(base);
+        });
+      }
+    }
+    return out;
+  }
+
+  function nameIndex(tokens) {
+    const idx = new Map();
+    tokens.forEach((t) => {
+      const name = String(t.name || "").trim();
+      if (name.length < 5 || NAME_STOP.has(name.toLowerCase())) return;
+      if (!NAME_OK.test(name) || name.toLowerCase() === String(t.symbol || "").toLowerCase()) return;
+      if (!idx.has(name)) idx.set(name, new Set());
+      idx.get(name).add(String(t.symbol || "").toUpperCase());
+    });
+    return idx;
+  }
+
+  function matchAnnouncements(tokens, articles, now) {
+    const alive = new Set(tokens.map((t) => String(t.symbol || "").toUpperCase()));
+    const names = nameIndex(tokens);
+    const out = new Map();
+    articles.forEach((a) => {
+      const kind = a.type || "event";
+      const when = Date.parse(a.date + "T00:00:00+09:00");
+      if (!Number.isFinite(when)) return;
+      if (now - when > (ANN_WINDOW_DAYS[kind] || 60) * 86400000) return;
+      const title = a.title || "";
+      const hit = new Set();
+      titleSymbols(title).forEach((s) => { if (alive.has(s)) hit.add(s); });
+      names.forEach((syms, name) => {
+        if (!new RegExp("(?<![A-Za-z0-9])" + escapeRe(name) + "(?![A-Za-z0-9])").test(title)) return;
+        syms.forEach((s) => { if (alive.has(s)) hit.add(s); });
+      });
+      if (!hit.size) return;
+      hit.forEach((sym) => {
+        if (!out.has(sym)) out.set(sym, []);
+        out.get(sym).push({ title: a.title, date: a.date, type: kind, code: a.code, url: a.url });
+      });
+    });
+    return out;
+  }
+
+  // 같은 공지를 코드 기준으로 합치고, 최신순 정렬 후 기간이 지난 것은 뺀다
+  function mergeNotices(existing, found, now) {
+    const byCode = new Map();
+    (existing || []).concat(found || []).forEach((a) => {
+      if (!a || !a.code) return;
+      if (!byCode.has(a.code)) byCode.set(a.code, a);
+    });
+    const rows = [];
+    byCode.forEach((a) => {
+      const when = Date.parse(a.date + "T00:00:00+09:00");
+      if (Number.isFinite(when) && now - when > (ANN_WINDOW_DAYS[a.type] || 60) * 86400000) return;
+      rows.push(a);
+    });
+    rows.sort((x, y) => {
+      if (x.date !== y.date) return x.date < y.date ? 1 : -1;
+      return (x.type === "delist" ? 0 : 1) - (y.type === "delist" ? 0 : 1);
+    });
+    return rows.slice(0, ANN_MAX);
+  }
+
+  async function fetchAnnouncements() {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), ANN_TIMEOUT_MS) : null;
+    try {
+      const lists = await Promise.all(
+        ANN_CATALOGS.map(async ([cid, kind]) => {
+          const res = await fetch(ANN_API.replace("{cid}", cid).replace("{page}", 1), {
+            cache: "no-store",
+            headers: { accept: "application/json" },
+            referrerPolicy: "no-referrer",
+            signal: ctl ? ctl.signal : undefined,
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const body = await res.json();
+          const cat = ((body && body.data && body.data.catalogs) || [])[0];
+          return (cat && cat.articles ? cat.articles : []).map((a) => ({
+            code: String(a.code || ""),
+            title: String(a.title || "").trim(),
+            date: kstDate(a.releaseDate),
+            type: DELIST_WORD.test(String(a.title || "")) ? "delist" : kind,
+            url: ANN_DETAIL + a.code,
+          }));
+        })
+      );
+      const merged = new Map();
+      lists.forEach((rows) => rows.forEach((a) => {
+        if (!a.code || !a.title) return;
+        const prev = merged.get(a.code);
+        if (prev && prev.type === "delist") return;
+        merged.set(a.code, a);
+      }));
+      return Array.from(merged.values());
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function kstDate(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    const d = new Date(n + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function noticeChips(t) {
+    const rows = t.announcements || [];
+    if (!rows.length) return [];
+    const chips = [];
+    if (rows.some((a) => a.type === "delist")) chips.push({ k: "noticedel", t: "⚠️ 제거예고" });
+    chips.push({ k: "notice", t: "📢 공지" });
+    return chips;
+  }
+
+  function noticeChipsHtml(list, limit) {
+    const rows = limit ? list.slice(0, limit) : list;
+    return rows.map((b) => `<span class="bdg ${b.k}">${b.t}</span>`).join("");
+  }
+
   function badgesHtml(list, limit) {
     if (!list || !list.length) return "";
     const shown = limit ? list.slice(0, limit) : list;
@@ -448,7 +628,7 @@
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n">${fmtUsd(t.volume24h)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
-      <div class="badges">${badgesHtml(t.badges, 2)}</div>
+      <div class="badges">${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 
@@ -474,7 +654,7 @@
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
       <div class="c-bot">
-        <div class="badges">${badgesHtml(t.badges)}</div>
+        <div class="badges">${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
   }
@@ -499,7 +679,7 @@
   }
 
   /* ---------- 실시간 시세 ---------- */
-  function applyLive(rawList) {
+  function applyLive(rawList, arts) {
     const now = Date.now();
     const byContract = new Map();
     const bySymbol = new Map();
@@ -519,6 +699,16 @@
       tokens.push(computeToken(raw, prev, hlBySymbol.get(sym) || null, now));
     });
     if (!tokens.length) throw new Error("활성 코인 없음");
+
+    // 코인별 공지 — 받은 공지가 있으면 지금 상장된 코인 목록으로 다시 매칭한다.
+    // 공지 요청이 실패했으면(arts 없음) 스냅샷의 공지를 그대로 둔다.
+    if (arts && arts.length) {
+      const map = matchAnnouncements(tokens, arts, now);
+      tokens.forEach((t) => {
+        const sym = String(t.symbol || "").toUpperCase();
+        t.announcements = mergeNotices(t.announcements, map.get(sym) || [], now);
+      });
+    }
 
     tokens.sort((a, b) => b.score.total - a.score.total);
     tokens.forEach((t, i) => { t.rank = i + 1; });
@@ -589,8 +779,12 @@
     const hadData = state.tokens.length > 0;
     if (!hadData) setStatus("wait", "⏳ 실시간 시세 받는 중…");
     try {
-      const list = await fetchAlphaList();
-      applyLive(list);
+      // 시세와 공지를 함께 받아, 방금 뜬 공지까지 같은 화면에서 반영한다
+      const [list, arts] = await Promise.all([
+        fetchAlphaList(),
+        fetchAnnouncements().catch(() => null),
+      ]);
+      applyLive(list, arts);
       setStatus("live", "🟢 실시간 · " + kstStamp(new Date()));
       return true;
     } catch (err) {
@@ -637,6 +831,26 @@
     </div>`;
   }
 
+  function noticeSectionHtml(t) {
+    const rows = t.announcements || [];
+    if (!rows.length) return "";
+    const items = rows
+      .map((a) => `<li class="ann-item ${esc(a.type)}">
+          <a href="${esc(a.url)}" target="_blank" rel="noopener">
+            <span class="ann-type ${esc(a.type)}">${esc(ANN_TYPE_LBL[a.type] || "공지")}</span>
+            <span class="ann-date">${esc(a.date)}</span>
+            <span class="ann-title">${esc(a.title)}</span>
+            <span class="ann-go">원문 ↗</span>
+          </a>
+        </li>`)
+      .join("");
+    return `<div class="m-sec">
+          <h3>📢 관련 바이낸스 공지</h3>
+          <ul class="ann-list">${items}</ul>
+          <p class="m-note">바이낸스 공식 공지 중 이 코인 이름·티커가 명시된 것만 골라 최신순으로 보여 줍니다(상장·이벤트 60일, 제거 예고 180일).</p>
+        </div>`;
+  }
+
   function modalHtml(t) {
     const s = t.score;
     const slug = CHAIN_SLUG[t.chain] || (t.chain || "").toLowerCase();
@@ -672,6 +886,7 @@
             ${t.website ? `<div class="purp-actions"><a class="site-btn" href="${esc(t.website)}" target="_blank" rel="noopener nofollow">🌐 공식 사이트 ↗</a></div>` : ""}
           </div>
         </div>
+${noticeSectionHtml(t)}
         <div class="m-sec">
           <h3>점수 breakdown</h3>
           <div class="brk">
@@ -892,6 +1107,9 @@
     get liveAt() { return state.liveAt; },
     score: computeToken,
     refresh: refreshLive,
+    // 공지 매칭을 검증할 때 쓰는 읽기용 함수(같은 규칙을 스크립트와 공유하는지 확인)
+    matchAnnouncements: matchAnnouncements,
+    mergeNotices: mergeNotices,
   };
 
   async function init() {

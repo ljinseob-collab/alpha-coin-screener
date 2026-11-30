@@ -252,6 +252,13 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .bdg.hot{background:#fff1e8;color:#c2410c;border-color:#ffddc7}
 .bdg.backer{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
 .bdg.more{background:var(--chip);color:var(--muted)}
+/* 코인별 공지 뱃지 — 점수 가점이 아니라 '상태' 표시 */
+.bdg.notice{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.bdg.noticedel{background:var(--warn-soft);color:var(--bad);border-color:#f7cfc0}
+@media (prefers-color-scheme: dark){
+  .bdg.notice{background:#2c2410;color:#f0c74a;border-color:#4a3b0d}
+  .bdg.noticedel{background:#2d1512;color:#ff9b8a;border-color:#52211c}
+}
 @media (prefers-color-scheme: dark){
   .bdg.whale{background:#12213c;color:#8ab8ff;border-color:#1e3457}
   .bdg.airdrop{background:#2a1030;color:#f0a6ff;border-color:#471a52}
@@ -346,6 +353,31 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   padding:7px 12px;border-radius:9px;border:1px solid var(--accent-2);background:var(--accent-2);color:#0b1220;
 }
 .site-btn:hover{filter:brightness(1.04)}
+
+/* ---------- 상세: 관련 바이낸스 공지 ---------- */
+.ann-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ann-item a{
+  display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:baseline;
+  text-decoration:none;background:var(--card-2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;font-size:12.5px;color:var(--ink-2);
+}
+.ann-item a:hover{border-color:var(--accent-line)}
+.ann-item.delist a{border-color:#f3c9bb;background:var(--warn-soft)}
+.ann-type{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;white-space:nowrap;background:var(--chip);color:var(--ink-2)}
+.ann-type.event{background:var(--accent-soft);color:var(--accent)}
+.ann-type.listing{background:var(--ok-soft);color:var(--ok)}
+.ann-type.delist{background:#fde3dc;color:var(--bad)}
+.ann-date{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ann-title{color:var(--ink);line-height:1.45;word-break:break-word}
+.ann-go{font-size:11px;font-weight:750;color:var(--accent);white-space:nowrap}
+@media (prefers-color-scheme: dark){
+  .ann-item.delist a{border-color:#52211c;background:#2d1512}
+  .ann-type.delist{background:#3a1a15;color:#ff9b8a}
+}
+@media (max-width:520px){
+  .ann-item a{grid-template-columns:auto 1fr auto}
+  .ann-title{grid-column:1 / -1;grid-row:2}
+}
 
 /* ---------- 푸터 ---------- */
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:7px}

@@ -24,6 +24,7 @@ import math
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -38,6 +39,19 @@ ICON_SIZE = 64
 HIGHLIGHTS = ROOT / "scripts" / "highlights.json"
 INFO_CACHE = ROOT / "scripts" / "coin_info_cache.json"
 KST = timezone(timedelta(hours=9))
+
+# ---------- 바이낸스 공식 공지 (코인별 매칭) ----------
+# 공개 CMS API. 응답 헤더에 access-control-allow-origin: * 가 있어 브라우저에서도
+# 직접 부를 수 있으므로, 같은 규칙을 docs/app.js 에도 두고 실시간으로 다시 매칭한다.
+ANN_API = ("https://www.binance.com/bapi/composite/v1/public/cms/article/list/query"
+           "?type=1&catalogId={cid}&pageNo={page}&pageSize=50")
+ANN_DETAIL = "https://www.binance.com/en/support/announcement/detail/{code}"
+# (catalogId, 공지 유형, 가져올 페이지 수)
+#   48 = New Cryptocurrency Listing, 93 = Latest Activities, 161 = Delisting
+ANN_CATALOGS = ((48, "listing", 2), (93, "event", 2), (161, "delist", 2))
+# 코인별로 보여 줄 기간(일). 제거 예고는 예고~실행까지 오래 유효하다.
+ANN_WINDOW_DAYS = {"listing": 60, "event": 60, "delist": 180}
+ANN_MAX = 6
 
 # 캐시에 설명이 아직 없는 코인에 쓰는 안내 문구 (확인된 정보만 노출)
 INFO_PENDING = ""
@@ -430,6 +444,173 @@ def fetch_cmc_by_slug(t: dict) -> dict | None:
     return None
 
 
+def fetch_announcements(retries: int = 2) -> list[dict]:
+    """바이낸스 공식 공지를 받아 온다(제목·날짜·유형·원문 코드).
+
+    같은 글이 여러 카탈로그에 걸리면 하나로 합치고, 상장폐지 공지가 이긴다.
+    일부 페이지가 실패해도 받은 것만 돌려주고, 전부 실패하면 예외를 던진다
+    (호출한 쪽이 이전 스냅샷의 코인별 공지를 그대로 유지한다).
+    """
+    found: dict[str, dict] = {}
+    errors: list[str] = []
+    for cid, kind, pages in ANN_CATALOGS:
+        for page in range(1, pages + 1):
+            url = ANN_API.format(cid=cid, page=page)
+            body = None
+            for i in range(retries):
+                try:
+                    req = urllib.request.Request(url, headers={
+                        "accept": "application/json",
+                        "user-agent": HEADERS["user-agent"],
+                    })
+                    with urllib.request.urlopen(req, timeout=30) as r:
+                        body = json.loads(r.read().decode("utf-8"))
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(f"catalog {cid} p{page}: {exc}")
+                    time.sleep(2 * (i + 1))
+            if not body:
+                print(f"  공지 목록 실패 catalog {cid} page {page}", file=sys.stderr)
+                continue
+            catalogs = (body.get("data") or {}).get("catalogs") or []
+            if not catalogs:
+                continue
+            for a in catalogs[0].get("articles") or []:
+                code = (a.get("code") or "").strip()
+                title = (a.get("title") or "").strip()
+                if not code or not title:
+                    continue
+                ts = int(a.get("releaseDate") or 0)
+                kind2 = "delist" if DELIST_WORD.search(title) else kind
+                prev = found.get(code)
+                if prev and prev["type"] == "delist":
+                    continue
+                found[code] = {
+                    "code": code,
+                    "title": title,
+                    "date": datetime.fromtimestamp(ts / 1000, KST).strftime("%Y-%m-%d"),
+                    "type": kind2,
+                    "url": ANN_DETAIL.format(code=code),
+                    "_ts": ts,
+                }
+    if not found:
+        raise RuntimeError("공지를 한 건도 받지 못했습니다: " + "; ".join(errors[:3]))
+    return sorted(found.values(), key=lambda a: -a["_ts"])
+
+
+CJK = "\u4e00-\u9fff"
+# 괄호 안 티커: (CT) (RIVER) (SHARE) — 날짜 괄호 (2026-11-27)는 하이픈 때문에 걸리지 않는다
+PAREN_SYM = re.compile(r"\(([A-Z0-9]{1,12})\)")
+# 선물 계약 표기: CTUSDT → CT, HYPEUSDC → HYPE
+PERP_SYM = re.compile(r"(?<![A-Z0-9])([A-Z0-9]{1,10})(?:USDT|USDC|FDUSD)(?![A-Z0-9])")
+PERP_SUFFIX = re.compile(r"(?:USDT|USDC|FDUSD)$")
+DELIST_WORD = re.compile(r"\b(?:Delist|Delisting|Delists|Remove|Removal|Removes|Removing)\b", re.I)
+# 제거·상장폐지 문구 뒤의 대문자 토큰 목록: "Will Remove PTB, AA, OWL, DORA".
+# 한 글자 토큰은 쉼표 목록에서도 잡지 않는다(일반 단어 첫 글자와 구분이 안 되므로).
+TICKER_SEQ = re.compile(rf"[A-Z0-9{CJK}]{{2,12}}(?:\s*(?:,|&|and)\s*[A-Z0-9{CJK}]{{1,12}})+")
+# 코인 풀네임으로 맞출 때 제외할 일반 단어(공지 제목에 흔히 나오는 말)
+NAME_STOP = set("""
+binance alpha spot futures margin contract contracts perpetual trading trade trader
+notice removal delist delisting listing listed new update announcement article
+reward rewards voucher vouchers competition campaign program activity activities
+share shares earn simple convert deposit withdraw withdrawal wallet market markets
+price prices global community season series exclusive limited special bonus task tasks
+leaderboard prize pool user users hour hours daily weekly month monthly year years
+based total support supports close closes closure launch launches addition remains remain
+crypto token tokens will with from your this that have been more than on in
+""".split())
+NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9 .\-'&]*")
+
+
+def title_symbols(title: str) -> set[str]:
+    """공지 제목이 '이 코인'이라고 명시한 티커만 뽑는다.
+
+    (1) 괄호 안 심볼, (2) CTUSDT 같은 계약 표기, (3) 제거·상장폐지 문구 뒤의
+    쉼표 목록만 인정한다. 짧은 심볼(P, H, 4, AI, UP, CT …)이 일반 영단어에
+    우연히 걸리지 않도록 제목 전체 단어 매칭은 하지 않는다.
+    """
+    out: set[str] = set()
+    for m in PAREN_SYM.finditer(title):
+        out.add(m.group(1).upper())
+    for m in PERP_SYM.finditer(title):
+        out.add(m.group(1).upper())
+    if DELIST_WORD.search(title):
+        for m in TICKER_SEQ.finditer(title):
+            for part in re.split(r"\s*(?:,|&|and)\s*", m.group(0)):
+                part = part.strip()
+                if not part or part.upper() != part:
+                    continue
+                out.add(part.upper())
+                base = PERP_SUFFIX.sub("", part)
+                if base and base != part and len(base) >= 2:
+                    out.add(base)
+    return out
+
+
+def name_index(tokens: list[dict]) -> dict[str, set[str]]:
+    """코인 풀네임 → 심볼. 5글자 이상·일반 단어 제외만 이름 매칭에 쓴다."""
+    idx: dict[str, set[str]] = {}
+    for t in tokens:
+        name = (t.get("name") or "").strip()
+        if (len(name) < 5 or name.lower() in NAME_STOP
+                or not NAME_OK.fullmatch(name) or name.lower() == (t.get("symbol") or "").lower()):
+            continue
+        idx.setdefault(name, set()).add((t.get("symbol") or "").upper())
+    return idx
+
+
+def name_hits(title: str, idx: dict[str, set[str]]) -> set[str]:
+    hit: set[str] = set()
+    for name, syms in idx.items():
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", title):
+            hit |= syms
+    return hit
+
+
+def match_announcements(tokens: list[dict], articles: list[dict], now: datetime) -> dict[str, list]:
+    """공지를 코인별로 매칭한다. 유형별 기간(ANN_WINDOW_DAYS)이 지난 공지는 뺀다."""
+    alive = {(t.get("symbol") or "").upper(): t for t in tokens}
+    names = name_index(tokens)
+    out: dict[str, list] = {}
+    for a in articles:
+        kind = a.get("type") or "event"
+        try:
+            when = datetime.strptime(a["date"], "%Y-%m-%d").replace(tzinfo=KST)
+        except Exception:  # noqa: BLE001
+            continue
+        if (now - when) > timedelta(days=ANN_WINDOW_DAYS.get(kind, 60)):
+            continue
+        title = a.get("title") or ""
+        hit = title_symbols(title) & set(alive)
+        hit |= name_hits(title, names) & set(alive)
+        if not hit:
+            continue
+        item = {k: a[k] for k in ("title", "date", "type", "code", "url")}
+        for sym in hit:
+            out.setdefault(sym, []).append(dict(item))
+    for sym, items in out.items():
+        # 최신순. 같은 날이면 제거 예고를 먼저 보여 준다.
+        items.sort(key=lambda x: (x["date"], x["type"] == "delist"), reverse=True)
+        del items[ANN_MAX:]
+    return out
+
+
+def load_prev_announcements() -> dict[str, list]:
+    """이전 스냅샷에 실려 있던 코인별 공지 — 이번 수집이 실패하면 그대로 쓴다."""
+    if not OUT.exists():
+        return {}
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    out: dict[str, list] = {}
+    for tok in prev.get("tokens") or []:
+        rows = tok.get("announcements") or []
+        if rows:
+            out[(tok.get("symbol") or "").upper()] = rows
+    return out
+
+
 def seed_cache_from_snapshot(cache: dict) -> int:
     """이전 스냅샷(docs/data/alpha.json)에 실려 있던 프로젝트 정보를 캐시로 되살린다.
 
@@ -507,7 +688,8 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
     return added
 
 
-def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True) -> dict:
+def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True,
+          announcements: list[dict] | None = None) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -622,6 +804,22 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     if added:
         print(f"신규 코인 프로젝트 정보 {added}건을 캐시에 추가했습니다.")
 
+    # 코인별 공지 — 수집에 실패했으면(announcements is None) 이전 스냅샷의 공지를 유지한다
+    ann_map = None
+    if announcements is not None:
+        try:
+            ann_map = match_announcements(tokens, announcements, now)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  공지 매칭 실패(이전 스냅샷 유지): {exc}", file=sys.stderr)
+    prev_ann = load_prev_announcements()
+    for tok in tokens:
+        sym = (tok.get("symbol") or "").upper()
+        rows = ann_map.get(sym) if ann_map is not None else prev_ann.get(sym)
+        tok["announcements"] = rows or []
+    if ann_map is not None:
+        print(f"코인별 공지 매칭 {len(ann_map)}종목 · 공지 {sum(len(v) for v in ann_map.values())}건"
+              f" (받은 공지 {len(announcements)}건 중)")
+
     tokens.sort(key=lambda x: -x["score"]["total"])
     for i, t in enumerate(tokens, 1):
         t["rank"] = i
@@ -656,6 +854,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 1 for t in tokens
                 if t["purposeDetail"] and t["purposeDetail"] != PLACEHOLDER_DETAIL),
             "website_count": sum(1 for t in tokens if t["website"]),
+            "notice_count": sum(1 for t in tokens if t["announcements"]),
         },
         "tokens": tokens,
     }
@@ -667,6 +866,9 @@ def main() -> int:
     ap.add_argument("--no-icons", action="store_true", help="아이콘 내려받기 생략")
     ap.add_argument("--no-info-lookup", action="store_true",
                     help="캐시에 없는 신규 코인의 프로젝트 정보 조회 생략")
+    ap.add_argument("--no-announcements", action="store_true",
+                    help="바이낸스 공지 수집 생략(이전 스냅샷의 코인별 공지 유지)")
+    ap.add_argument("--announcements", help="저장된 공지 JSON 으로 오프라인 생성")
     args = ap.parse_args()
 
     if args.input:
@@ -677,8 +879,21 @@ def main() -> int:
         raw = fetch()
 
     now = datetime.now(tz=timezone.utc)
+
+    announcements = None
+    if args.announcements:
+        announcements = json.loads(Path(args.announcements).read_text(encoding="utf-8"))
+    elif args.no_announcements:
+        print("공지 수집 생략 — 이전 스냅샷의 코인별 공지를 유지합니다.")
+    else:
+        print("바이낸스 공지 수집 중…")
+        try:
+            announcements = fetch_announcements()
+        except Exception as exc:  # noqa: BLE001
+            print(f"  공지 수집 실패 — 이전 스냅샷의 코인별 공지를 유지합니다: {exc}", file=sys.stderr)
+
     out = build(raw, now, fetch_icons=not args.no_icons,
-                info_lookup=not args.no_info_lookup)
+                info_lookup=not args.no_info_lookup, announcements=announcements)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]
@@ -687,7 +902,8 @@ def main() -> int:
     print(f"아이콘 확보 {icons}/{out['meta']['count']}")
     print(f"활성 {m['count']}종목 · 핵심 기준(1B 환산) {m['core']} · 여유 기준 {m['loose']} · "
           f"핵심+실제가격 {m['core_both']} (실제가격만 {m['core_real']}) · "
-          f"BSC {m['bsc']} · 평균 유통비율 {(m['avg_ratio'] or 0) * 100:.1f}%")
+          f"BSC {m['bsc']} · 평균 유통비율 {(m['avg_ratio'] or 0) * 100:.1f}% · "
+          f"공지 있는 코인 {m['notice_count']}")
     for t in out["tokens"][:10]:
         print(f"  {t['rank']:>2}. {t['symbol']:<8} {t['score']['total']:>5.1f}점 "
               f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}/가격 {t['score']['price']:.0f}"
