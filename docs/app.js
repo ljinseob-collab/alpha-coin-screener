@@ -179,7 +179,7 @@
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n">${fmtUsd(t.volume24h)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
-      <div class="badges">${badgesHtml(t.badges)}</div>
+      <div class="badges">${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 

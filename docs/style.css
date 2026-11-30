@@ -225,6 +225,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .bdg.tge{background:#eafaf3;color:#0a7b57;border-color:#cdeee0}
 .bdg.hot{background:#fff1e8;color:#c2410c;border-color:#ffddc7}
 .bdg.backer{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.bdg.more{background:var(--chip);color:var(--muted)}
 @media (prefers-color-scheme: dark){
   .bdg.whale{background:#12213c;color:#8ab8ff;border-color:#1e3457}
   .bdg.airdrop{background:#2a1030;color:#f0a6ff;border-color:#471a52}
