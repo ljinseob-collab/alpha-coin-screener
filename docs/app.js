@@ -220,6 +220,7 @@
       // 프로젝트 설명·공식 사이트·분류는 스냅샷(alpha.json)에서 그대로 이어받는다
       purposeShort: (prev && prev.purposeShort) || "",
       purposeDetail: (prev && prev.purposeDetail) || "",
+      descriptionEn: (prev && prev.descriptionEn) || "",
       website: (prev && prev.website) || "",
       category: (prev && prev.category) || "",
       price,
@@ -392,7 +393,7 @@
     if (state.q) {
       // 심볼·이름·컨트랙트에 더해 프로젝트 설명과 분류(AI, DeFi, 게임 …)로도 찾는다
       const q = state.q.toLowerCase();
-      const hay = [t.symbol, t.name, t.contract, t.category, t.purposeShort, t.purposeDetail]
+      const hay = [t.symbol, t.name, t.contract, t.category, t.purposeShort, t.purposeDetail, t.descriptionEn]
         .map((x) => String(x || "").toLowerCase());
       if (!hay.some((x) => x.includes(q))) return false;
     }
@@ -663,7 +664,11 @@
           <div class="m-purp">
             ${t.category ? `<span class="cat-badge">${esc(t.category)}</span>` : ""}
             ${t.purposeShort ? `<b class="purp-short">${esc(t.purposeShort)}</b>` : ""}
-            <p class="purp-detail">${esc(t.purposeDetail || "프로젝트 설명이 아직 확인되지 않았습니다.")}</p>
+            ${t.purposeDetail
+              ? `<p class="purp-detail">${esc(t.purposeDetail)}</p>`
+              : (t.descriptionEn
+                  ? `<p class="purp-detail en">${esc(t.descriptionEn)}</p><p class="purp-note">영문 원문 · 한국어 요약 준비 중</p>`
+                  : `<p class="purp-detail">프로젝트 설명이 아직 확인되지 않았습니다.</p>`)}
             ${t.website ? `<div class="purp-actions"><a class="site-btn" href="${esc(t.website)}" target="_blank" rel="noopener nofollow">🌐 공식 사이트 ↗</a></div>` : ""}
           </div>
         </div>

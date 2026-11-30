@@ -1,16 +1,4 @@
 {
- "bsc:0xa991f61940095aea0724ef54077223b048c5cf7b": {
-  "symbol": "DNA",
-  "name": "NeoSoul",
-  "chain": "BSC",
-  "contract": "0xa991f61940095aea0724ef54077223b048c5cf7b",
-  "purposeShort": "AI 에이전트 경제 운영체제",
-  "purposeDetail": "AI 에이전트가 스스로 학습하고 거래하며 경제 주체로 활동하도록 돕는 인프라입니다. 트레이딩 에이전트 실행 계층 NeoTrade와 스스로 진화하는 AI 경제 네트워크 에보에보(EvoEvo)를 운영합니다.",
-  "category": "AI",
-  "website": "https://neosoul.ai/",
-  "src": "cmc",
-  "checked": "2026-11-30"
- },
  "bsc:0xf5cb7cc90040aa717a16887c8b7d7c10a7c60984": {
   "symbol": "WARD",
   "name": "Warden",
@@ -4532,6 +4520,18 @@
   "purposeDetail": "검열 저항성을 내세우는 프라이빗 생성형 AI 플랫폼입니다. 오픈소스 모델로 텍스트·이미지·코드 생성과 AI 캐릭터 대화를 제공합니다.",
   "category": "AI",
   "website": "https://venice.ai/home",
+  "src": "cmc",
+  "checked": "2026-11-30"
+ },
+ "bsc:0xa991f61940095aea0724ef54077223b048c5cf7b": {
+  "symbol": "DNA",
+  "name": "NeoSoul",
+  "chain": "BSC",
+  "contract": "0xa991f61940095aea0724ef54077223b048c5cf7b",
+  "purposeShort": "AI 에이전트 경제 운영체제",
+  "purposeDetail": "AI 에이전트가 스스로 학습하고 거래하며 경제 주체로 활동하도록 돕는 인프라입니다. 트레이딩 에이전트 실행 계층 NeoTrade와 스스로 진화하는 AI 경제 네트워크 에보에보(EvoEvo)를 운영합니다.",
+  "category": "AI",
+  "website": "https://neosoul.ai/",
   "src": "cmc",
   "checked": "2026-11-30"
  }

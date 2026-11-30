@@ -42,6 +42,7 @@ KST = timezone(timedelta(hours=9))
 # 캐시에 설명이 아직 없는 코인에 쓰는 안내 문구 (확인된 정보만 노출)
 INFO_PENDING = ""
 PLACEHOLDER_DETAIL = "확인된 프로젝트 설명이 없습니다. 발행 체인과 분류만 확인되었으니 공식 채널을 직접 확인하세요."
+MAX_DESC_EN = 600
 
 HEADERS = {
     "accept": "*/*",
@@ -250,24 +251,51 @@ def category_from_tags(tags: list[str]) -> str:
     return ""
 
 
-def fetch_new_info(t: dict) -> dict | None:
-    """신규 상장 코인 1건의 프로젝트 정보를 공개 소스에서 확인한다.
+def clean_text(raw: str) -> str:
+    """설명 HTML을 화면에 넣을 수 있는 평문으로 바꾼다."""
+    text = re.sub(r"<[^>]+>", " ", raw or "")
+    text = (text.replace("&nbsp;", " ").replace("&amp;", "&")
+                .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"'))
+    return re.sub(r"\s+", " ", text).strip()
 
-    CoinMarketCap 공개 웹 API 의 코인 상세를 이름 기반 slug 로 찾고, 컨트랙트 주소나
-    심볼·이름이 일치할 때만 채택한다(다른 동명 코인을 잘못 붙이지 않기 위해).
-    한국어 요약은 사람이 확인해 캐시에 넣기 전까지 비워 두고, 확인된 분류와
-    공식 홈페이지만 채운다.
+
+def slug_variants(name: str, symbol: str) -> list[str]:
+    """CoinMarketCap slug 후보 — 이름·심볼과 흔한 접미사 제거본을 함께 시도한다."""
+    def slugify(s: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
+
+    base = slugify(name)
+    sym = slugify(symbol)
+    out: list[str] = []
+    for b in (base, sym):
+        if not b:
+            continue
+        out.append(b)
+        out += [f"{b}-{i}" for i in range(2, 6)]
+        for suffix in ("-token", "-coin", "-finance", "-network", "-protocol", "-labs"):
+            out.append(b + suffix)
+    # 이름에서 흔한 수식어를 떼어낸 변형 (예: "NeoSoul Token" → "neosoul")
+    words = [w for w in re.split(r"[-\s]+", base) if w]
+    for drop in ("token", "coin", "finance", "network", "protocol", "labs", "dao" ): 
+        if words and words[-1] == drop and len(words) > 1:
+            out.append("-".join(words[:-1]))
+    return [c for c in dict.fromkeys(out) if c]
+
+
+def fetch_new_info(t: dict) -> dict | None:
+    """신규 상장 코인 1건의 프로젝트 정보를 CoinMarketCap 공개 웹 API에서 확인한다.
+
+    이름 기반 slug 로 코인 상세를 찾고, **컨트랙트 주소가 일치하거나 심볼·이름이 둘 다
+    일치할 때만** 채택한다(다른 동명 코인을 붙이지 않기 위해).
+    한국어 요약은 사람이 확인해 캐시에 넣기 전까지 비워 두고, 분류·공식 홈페이지·
+    영문 원문 설명을 채운다. 실패해도 예외를 던지지 않고 None 을 돌려준다.
     """
     name = (t.get("name") or "").strip()
     sym = (t.get("symbol") or "").strip()
     contract = (t.get("contractAddress") or "").lower()
     if not name and not sym:
         return None
-    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    slug_sym = re.sub(r"[^a-z0-9]+", "-", sym.lower()).strip("-")
-    candidates = [c for c in dict.fromkeys(
-        [base] + [f"{base}-{i}" for i in range(2, 5)] + ([slug_sym] if slug_sym != base else [])) if c]
-    for slug in candidates:
+    for slug in slug_variants(name, sym):
         url = ("https://api.coinmarketcap.com/data-api/v3/cryptocurrency/detail?slug="
                + urllib.parse.quote(slug))
         try:
@@ -275,24 +303,30 @@ def fetch_new_info(t: dict) -> dict | None:
                 "accept": "application/json",
                 "user-agent": HEADERS["user-agent"],
             })
-            with urllib.request.urlopen(req, timeout=15) as r:
+            with urllib.request.urlopen(req, timeout=12) as r:
                 data = (json.loads(r.read().decode()).get("data") or {})
         except Exception:  # noqa: BLE001
-            return None
+            continue
         if not data.get("name"):
             continue
         addr_ok = any((p.get("contractAddress") or "").lower() == contract
                       for p in (data.get("platforms") or [])) if contract else False
-        name_ok = (data.get("symbol") or "").upper() == sym.upper() and \
-                  (data.get("name") or "").lower() == name.lower()
+        name_ok = ((data.get("symbol") or "").upper() == sym.upper()
+                   and (data.get("name") or "").lower() == name.lower())
         if not (addr_ok or name_ok):
             continue
         tags = [g.get("name") for g in data.get("tags") or []]
         websites = [u for u in (data.get("urls") or {}).get("website") or [] if u]
         category = category_from_tags(tags)
+        desc_en = clean_text(data.get("description") or "")
+        # CMC가 자동 생성한 보일러플레이트("... is a cryptocurrency and operates on ...")는
+        # 프로젝트 설명으로 쓰지 않는다.
+        if "is a cryptocurrency and operates on" in desc_en or len(desc_en) < 60:
+            desc_en = ""
         return {
             "purposeShort": f"신규 {category} 프로젝트" if category else "",
             "purposeDetail": INFO_PENDING,
+            "descriptionEn": desc_en[:MAX_DESC_EN],
             "category": category,
             "website": websites[0] if websites else "",
             "src": "cmc-auto",
@@ -300,6 +334,45 @@ def fetch_new_info(t: dict) -> dict | None:
             "checked": datetime.now(tz=KST).strftime("%Y-%m-%d"),
         }
     return None
+
+
+def seed_cache_from_snapshot(cache: dict) -> int:
+    """이전 스냅샷(docs/data/alpha.json)에 실려 있던 프로젝트 정보를 캐시로 되살린다.
+
+    GitHub Actions 워크플로는 alpha.json·icons 만 커밋하므로, 자동 조회로 채운
+    신규 코인 정보는 다음 실행에서 캐시에 없다. 캐시가 아니라 커밋되는
+    alpha.json 을 원본으로 삼아 그 정보를 다시 캐시에 넣어, 매 실행마다 같은
+    코인을 재조회하거나 설명을 잃지 않게 한다.
+    """
+    if not OUT.exists():
+        return 0
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return 0
+    restored = 0
+    for tok in prev.get("tokens") or []:
+        if not (tok.get("purposeShort") or tok.get("purposeDetail")
+                or tok.get("descriptionEn") or tok.get("website")):
+            continue
+        key = info_key(tok.get("chain", ""), tok.get("contract", ""), tok.get("symbol", ""))
+        if key in cache:
+            continue
+        cache[key] = {
+            "symbol": tok.get("symbol", ""),
+            "name": tok.get("name", ""),
+            "chain": tok.get("chain", ""),
+            "contract": tok.get("contract", ""),
+            "purposeShort": tok.get("purposeShort", ""),
+            "purposeDetail": tok.get("purposeDetail", ""),
+            "descriptionEn": tok.get("descriptionEn", ""),
+            "category": tok.get("category", ""),
+            "website": tok.get("website", ""),
+            "src": tok.get("infoSrc", "snapshot"),
+            "checked": tok.get("checked", ""),
+        }
+        restored += 1
+    return restored
 
 
 def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
@@ -322,11 +395,19 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
         if info:
             tok["purposeShort"] = info.get("purposeShort", "")
             tok["purposeDetail"] = info.get("purposeDetail", "")
+            tok["descriptionEn"] = info.get("descriptionEn", "")
             tok["website"] = info.get("website", "")
             tok["category"] = info.get("category", "")
+            tok["infoSrc"] = info.get("src", "")
+            tok["checked"] = info.get("checked", "")
         else:
             tok["purposeShort"] = ""
             tok["purposeDetail"] = ""
+            tok["descriptionEn"] = ""
+            tok["website"] = ""
+            tok["category"] = ""
+            tok["infoSrc"] = ""
+            tok["checked"] = ""
             tok["website"] = ""
             tok["category"] = ""
     return added
@@ -438,9 +519,13 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
         })
 
     info_cache = load_info_cache()
+    seeded = seed_cache_from_snapshot(info_cache)
+    if seeded:
+        print(f"이전 스냅샷에서 프로젝트 정보 {seeded}건을 캐시로 복원했습니다.")
     added = attach_info(tokens, info_cache, info_lookup)
-    if added:
+    if added or seeded:
         INFO_CACHE.write_text(json.dumps(info_cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    if added:
         print(f"신규 코인 프로젝트 정보 {added}건을 캐시에 추가했습니다.")
 
     tokens.sort(key=lambda x: -x["score"]["total"])

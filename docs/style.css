@@ -338,6 +338,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .purp-short{display:inline-block;margin-left:6px;font-size:13.5px;color:var(--ink)}
 .purp-detail{margin-top:7px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.purp-detail.en{color:var(--muted);font-size:12.5px}
+.purp-note{margin-top:5px;font-size:11px;color:var(--muted)}
 .purp-actions{margin-top:9px}
 .site-btn{
   display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:750;
