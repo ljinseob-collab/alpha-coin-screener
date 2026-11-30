@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261130d">
+<link rel="stylesheet" href="style.css?v=20261130e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -34,13 +34,13 @@
 
 <main>
   <section class="notice" aria-label="안내">
-    <p><strong>개인 기준 스크리너입니다.</strong> 유통비율이 낮고 가격이 낮으며 상장 초기인 코인을 눈으로 고르기 위한 화면이고, <b>투자 권유·매수 추천이 아닙니다.</b> 점수는 아래 기준을 그대로 계산한 값이며, 코인 가격은 언제든 크게 움직입니다.</p>
+    <p><strong>개인 기준 스크리너입니다.</strong> 유통비율이 낮고, <b>1B(10억 개) 기준으로 환산한 가격</b>이 낮으며 상장 초기인 코인을 눈으로 고르기 위한 화면이고, <b>투자 권유·매수 추천이 아닙니다.</b> 점수는 아래 기준을 그대로 계산한 값이며, 코인 가격은 언제든 크게 움직입니다.</p>
     <p class="notice-sub"><span id="as-of">기준 시각 확인 중…</span> · 출처: 바이낸스 알파 공개 API · 6시간마다 자동 갱신</p>
   </section>
 
   <section class="stats" aria-label="요약">
     <div class="stat"><span class="stat-k">활성 코인</span><strong class="stat-v" id="st-count">–</strong><span class="stat-s">바이낸스 알파 상장 유지</span></div>
-    <div class="stat"><span class="stat-k">핵심 기준 통과</span><strong class="stat-v" id="st-core">–</strong><span class="stat-s">유통 ≤25% · 가격 ≤$0.20</span></div>
+    <div class="stat"><span class="stat-k">핵심 기준 통과</span><strong class="stat-v" id="st-core">–</strong><span class="stat-s">유통 ≤25% · 1B 환산가 ≤$0.20</span></div>
     <div class="stat"><span class="stat-k">BSC 비중</span><strong class="stat-v" id="st-bsc">–</strong><span class="stat-s">BNB 스마트체인 기반</span></div>
     <div class="stat"><span class="stat-k">평균 유통비율</span><strong class="stat-v" id="st-ratio">–</strong><span class="stat-s">전체 활성 코인 기준</span></div>
   </section>
@@ -48,12 +48,12 @@
   <section class="presets" aria-label="기준 프리셋">
     <button type="button" class="preset active" data-preset="core">
       <span class="preset-t">핵심 기준</span>
-      <span class="preset-d">유통 ≤25% · 가격 ≤$0.20</span>
+      <span class="preset-d">유통 ≤25% · 1B 환산가 ≤$0.20 · 실제가격 제한 없음</span>
       <span class="pill" id="cnt-core">–</span>
     </button>
     <button type="button" class="preset" data-preset="loose">
       <span class="preset-t">그 언저리</span>
-      <span class="preset-d">유통 ≤30% · 가격 ≤$0.25</span>
+      <span class="preset-d">유통 ≤30% · 1B 환산가 ≤$0.25</span>
       <span class="pill" id="cnt-loose">–</span>
     </button>
     <button type="button" class="preset" data-preset="all">
@@ -86,7 +86,8 @@
         <option value="score">추천점수 높은 순</option>
         <option value="new">최신 상장 순</option>
         <option value="float">저유통 순</option>
-        <option value="price">저가격 순</option>
+        <option value="eq">1B 환산가 낮은 순</option>
+        <option value="price">실제 가격 낮은 순</option>
         <option value="vol">거래량 많은 순</option>
         <option value="mcap">시총 큰 순</option>
       </select>
@@ -103,14 +104,18 @@
       <span class="cond-in"><input type="number" id="max-float" min="1" max="100" step="1" value="25" inputmode="numeric"> %</span>
     </label>
     <label class="cond">
-      <span>개당 가격 상한</span>
-      <span class="cond-in">$ <input type="number" id="max-price" min="0" step="0.01" value="0.20" inputmode="decimal"></span>
+      <span>1B 환산 가격 상한</span>
+      <span class="cond-in">$ <input type="number" id="max-eq-price" min="0" step="0.01" value="0.20" inputmode="decimal"></span>
+    </label>
+    <label class="cond">
+      <span>실제 개당 가격 상한</span>
+      <span class="cond-in">$ <input type="number" id="max-price" min="0" step="0.01" value="" placeholder="제한 없음" inputmode="decimal"></span>
     </label>
     <label class="cond">
       <span>최소 점수</span>
       <span class="cond-in"><input type="number" id="min-score" min="0" max="120" step="5" value="0" inputmode="numeric"> 점</span>
     </label>
-    <p class="cond-hint">프리셋을 누르면 위 두 값이 그 기준으로 바뀝니다. 값을 고치면 프리셋은 '직접 설정' 상태가 됩니다.</p>
+    <p class="cond-hint"><b>1B 환산 가격</b> = 실제 개당 가격 × 총발행량 ÷ 10억 개(1B) = FDV ÷ 1B. 발행량이 적은 코인도 같은 잣대로 비교합니다(예: 0.1B 발행 · $1.00 → 1B 환산 $0.10). <b>실제 개당 가격 상한</b>은 비워두면 제한 없음이고, 숫자를 넣으면 둘 다 동시에 거릅니다. 프리셋을 누르면 위 값이 그 기준으로 바뀝니다.</p>
   </section>
 
   <div class="list-head">
@@ -121,7 +126,7 @@
   <div id="list" class="list" aria-live="polite"></div>
 
   <footer class="foot">
-    <p><b>점수 기준</b> — 신규성 35점: 상장 30일 이내 만점, 90·180·365·730일로 갈수록 감점. 저유통 35점: 유통비율 5% 이하 만점, 30%에서 크게 낮아짐. 저가격·가성비 30점: 개당 가격(로그 스케일) + 시총/FDV 부담. 여기에 호재 가점을 더합니다 — 🐳 24시간 거래량÷시총(수급) 최대 +10, 🎁 에어드랍 +4, 🎉 TGE +4, 🔥 핫태그 +2, 🏢 백커·이벤트 +5.</p>
+    <p><b>점수 기준</b> — 신규성 35점: 상장 30일 이내 만점, 90·180·365·730일로 갈수록 감점. 저유통 35점: 유통비율 5% 이하 만점, 30%에서 크게 낮아짐. 저가격·가성비 30점: <b>1B 환산 가격(실제 가격 × 총발행량 ÷ 10억)</b> 로그 스케일 + 시총/FDV 부담. 여기에 호재 가점을 더합니다 — 🐳 24시간 거래량÷시총(수급) 최대 +10, 🎁 에어드랍 +4, 🎉 TGE +4, 🔥 핫태그 +2, 🏢 벡커·이벤트 +5.</p>
     <p>데이터는 바이낸스 알파 공식 공개 API의 활성 토큰 목록(가격·시총·FDV·유통량·총발행량·보유자수)이며, 6시간마다 GitHub Actions가 갱신합니다. 점수·뱃지는 이 사이트가 계산한 값이고 바이낸스의 공식 평가가 아닙니다. <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
     <p class="foot-links"><a href="https://www.binance.com/en/alpha" target="_blank" rel="noopener">바이낸스 알파</a> · <a href="https://ljinseob-collab.github.io/kr-stock-screener/" target="_blank" rel="noopener">주식 스크리너</a> · <a href="https://github.com/ljinseob-collab/alpha-coin-screener" target="_blank" rel="noopener">소스</a></p>
   </footer>
@@ -135,6 +140,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261130d"></script>
+<script src="app.js?v=20261130e"></script>
 </body>
 </html>

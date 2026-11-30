@@ -11,14 +11,15 @@
     q: "",
     sort: "score",
     maxFloat: 25,
-    maxPrice: 0.2,
+    maxEqPrice: 0.2,
+    maxPrice: Number.POSITIVE_INFINITY,
     minScore: 0,
   };
 
   const PRESETS = {
-    core: { maxFloat: 25, maxPrice: 0.2, title: "핵심 기준 통과 코인" },
-    loose: { maxFloat: 30, maxPrice: 0.25, title: "여유 기준(그 언저리) 통과 코인" },
-    all: { maxFloat: 100, maxPrice: Number.POSITIVE_INFINITY, title: "전체 활성 코인" },
+    core: { maxFloat: 25, maxEqPrice: 0.2, maxPrice: Number.POSITIVE_INFINITY, title: "핵심 기준 통과 코인" },
+    loose: { maxFloat: 30, maxEqPrice: 0.25, maxPrice: Number.POSITIVE_INFINITY, title: "여유 기준(그 언저리) 통과 코인" },
+    all: { maxFloat: 100, maxEqPrice: Number.POSITIVE_INFINITY, maxPrice: Number.POSITIVE_INFINITY, title: "전체 활성 코인" },
   };
 
   const CHAIN_SLUG = {
@@ -129,6 +130,14 @@
     return html + (rest > 0 ? `<span class="bdg more" title="${esc(list.slice(limit).map((b) => b.t).join(", "))}">+${rest}</span>` : "");
   }
 
+  /* ---------- 1B 환산 가격 ---------- */
+  // 1B(10억 개) 기준 환산 가격 = price × totalSupply ÷ 1e9 = FDV ÷ 1e9
+  function eq1b(t) {
+    if (t.eqPrice1B !== null && t.eqPrice1B !== undefined) return t.eqPrice1B;
+    if (!t.totalSupply || t.totalSupply <= 0) return null;
+    return t.price * (t.totalSupply / 1e9);
+  }
+
   /* ---------- 필터 ---------- */
   function passes(t) {
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
@@ -136,8 +145,10 @@
       const q = state.q.toLowerCase();
       if (!(t.symbol.toLowerCase().includes(q) || (t.name || "").toLowerCase().includes(q) || (t.contract || "").toLowerCase().includes(q))) return false;
     }
-    if (t.ratio !== null && t.ratio * 100 > state.maxFloat) return false;
     if (t.ratio === null) return false;
+    if (t.ratio * 100 > state.maxFloat) return false;
+    const eq = eq1b(t);
+    if (eq === null || eq > state.maxEqPrice) return false;
     if (t.price > state.maxPrice) return false;
     if (t.score.total < state.minScore) return false;
     return true;
@@ -150,6 +161,7 @@
       new: (x, y) => (y.days ?? 1e9) * -1 - (x.days ?? 1e9) * -1 || 0,
       float: (x, y) => (x.ratio ?? 9) - (y.ratio ?? 9),
       price: (x, y) => (x.price || 9e9) - (y.price || 9e9),
+      eq: (x, y) => (eq1b(x) ?? 9e9) - (eq1b(y) ?? 9e9),
       vol: (x, y) => y.volume24h - x.volume24h,
       mcap: (x, y) => y.marketCap - x.marketCap,
     }[state.sort];
@@ -179,6 +191,7 @@
       </div>
       <div class="cell-n">${fmtPct(t.ratio)}</div>
       <div class="cell-n">${fmtPrice(t.price)}</div>
+      <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n">${fmtUsd(t.volume24h)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
@@ -200,12 +213,13 @@
       </div>
       <div class="c-mid">
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
-        <div><div class="c-k">가격</div><div class="c-v">${fmtPrice(t.price)}</div></div>
+        <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
+        <div><div class="c-k">실제 가격</div><div class="c-v">${fmtPrice(t.price)}</div></div>
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
+        <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)}</div></div>
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
       <div class="c-bot">
-        <span class="c-k">24h ${fmtUsd(t.volume24h)}</span>
         <div class="badges">${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
@@ -223,7 +237,7 @@
     $("#list").innerHTML =
       `<div class="thead">
         <div>#</div><div>코인</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
-        <div class="cell-n">가격</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
+        <div class="cell-n">실제 가격</div><div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
         <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
       </div>
       <div class="cards">${rows.map(cardHtml).join("")}</div>
@@ -233,8 +247,8 @@
   function renderCounts() {
     const all = state.tokens;
     const inChain = (t) => state.chain === "all" || t.chainGroup === state.chain;
-    const core = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.25 && t.price <= 0.2).length;
-    const loose = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.3 && t.price <= 0.25).length;
+    const core = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.25 && eq1b(t) !== null && eq1b(t) <= 0.2).length;
+    const loose = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.3 && eq1b(t) !== null && eq1b(t) <= 0.25).length;
     $("#cnt-core").textContent = core;
     $("#cnt-loose").textContent = loose;
     $("#cnt-all").textContent = all.filter(inChain).length;
@@ -285,7 +299,7 @@
             ${brkRow("저유통", s.float, 35)}
             ${brkRow("저가격·가성비", s.price, 30)}
             <div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px">
-              <span></span><span>└ 개당 가격 ${s.priceLow.toFixed(0)}/18 · 시총÷FDV ${s.burden.toFixed(0)}/12</span>
+              <span></span><span>└ 1B 환산가 ${s.priceLow.toFixed(0)}/18 · 시총÷FDV ${s.burden.toFixed(0)}/12</span>
             </div>
           </div>
           <div class="brk" style="margin-top:12px">
@@ -298,7 +312,8 @@
         <div class="m-sec">
           <h3>지표</h3>
           <div class="metrics">
-            <div class="metric"><div class="metric-k">가격</div><div class="metric-v">${fmtPrice(t.price)}</div></div>
+            <div class="metric hi"><div class="metric-k">1B 환산가</div><div class="metric-v">${fmtPrice(eq1b(t))}</div></div>
+            <div class="metric"><div class="metric-k">실제 개당 가격</div><div class="metric-v">${fmtPrice(t.price)}</div></div>
             <div class="metric"><div class="metric-k">24h 변동</div><div class="metric-v ${t.change24h > 0 ? "chg up" : t.change24h < 0 ? "chg down" : ""}">${t.change24h > 0 ? "+" : ""}${(t.change24h || 0).toFixed(1)}%</div></div>
             <div class="metric"><div class="metric-k">유통비율</div><div class="metric-v">${fmtPct(t.ratio)}</div></div>
             <div class="metric"><div class="metric-k">시가총액</div><div class="metric-v">${fmtUsd(t.marketCap)}</div></div>
@@ -307,10 +322,11 @@
             <div class="metric"><div class="metric-k">유동성</div><div class="metric-v">${fmtUsd(t.liquidity)}</div></div>
             <div class="metric"><div class="metric-k">보유자수</div><div class="metric-v">${t.holders ? t.holders.toLocaleString("en-US") : "–"}</div></div>
             <div class="metric"><div class="metric-k">24h 거래건수</div><div class="metric-v">${t.count24h ? t.count24h.toLocaleString("en-US") : "–"}</div></div>
-            <div class="metric"><div class="metric-k">총발행량</div><div class="metric-v">${fmtNum(t.totalSupply)}</div></div>
+            <div class="metric hi"><div class="metric-k">총발행량</div><div class="metric-v">${fmtNum(t.totalSupply)}${t.totalSupply ? ` <small>(${(t.totalSupply / 1e9).toFixed(2)}B)</small>` : ""}</div></div>
             <div class="metric"><div class="metric-k">유통량</div><div class="metric-v">${fmtNum(t.circulatingSupply)}</div></div>
             <div class="metric"><div class="metric-k">거래량÷시총</div><div class="metric-v">${(t.volMcap * 100).toFixed(1)}%</div></div>
           </div>
+          <p class="m-note">1B 환산가 = 실제 개당 가격 × 총발행량 ÷ 10억 개(1B) = FDV ÷ 1B. 발행량이 다른 코인끼리 같은 잣대로 비교하는 값입니다(예: 0.06B 발행 · $0.66 → 1B 환산 $0.04).</p>
         </div>
 
         ${hl ? `<div class="m-sec"><h3>백커·이벤트</h3>
@@ -354,6 +370,7 @@
     document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
     document.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.chain === state.chain));
     $("#max-float").value = state.maxFloat;
+    $("#max-eq-price").value = Number.isFinite(state.maxEqPrice) ? state.maxEqPrice : "";
     $("#max-price").value = Number.isFinite(state.maxPrice) ? state.maxPrice : "";
     $("#min-score").value = state.minScore;
   }
@@ -361,6 +378,7 @@
   function setPreset(p) {
     state.preset = p;
     state.maxFloat = PRESETS[p].maxFloat;
+    state.maxEqPrice = PRESETS[p].maxEqPrice;
     state.maxPrice = PRESETS[p].maxPrice;
     syncControls();
     render();
@@ -397,13 +415,15 @@
     const onCond = () => {
       state.preset = "custom";
       state.maxFloat = Math.max(1, Math.min(100, Number($("#max-float").value) || 100));
+      const eqRaw = $("#max-eq-price").value;
+      state.maxEqPrice = eqRaw === "" ? Number.POSITIVE_INFINITY : Math.max(0, Number(eqRaw));
       const mp = $("#max-price").value;
       state.maxPrice = mp === "" ? Number.POSITIVE_INFINITY : Math.max(0, Number(mp));
       state.minScore = Math.max(0, Number($("#min-score").value) || 0);
       document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
       render();
     };
-    ["#max-float", "#max-price", "#min-score"].forEach((s) => $(s).addEventListener("change", onCond));
+    ["#max-float", "#max-eq-price", "#max-price", "#min-score"].forEach((s) => $(s).addEventListener("change", onCond));
     $("#reset").addEventListener("click", () => {
       state.q = ""; $("#q").value = "";
       state.sort = "score"; $("#sort").value = "score";
