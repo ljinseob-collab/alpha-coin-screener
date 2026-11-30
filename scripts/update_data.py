@@ -13,8 +13,10 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
+import re
 import sys
 import time
 import urllib.request
@@ -25,6 +27,8 @@ API_URL = ("https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet
            "cex/alpha/all/token/list")
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "alpha.json"
+ICON_DIR = ROOT / "docs" / "icons"
+ICON_SIZE = 64
 HIGHLIGHTS = ROOT / "scripts" / "highlights.json"
 KST = timezone(timedelta(hours=9))
 
@@ -44,6 +48,43 @@ def num(v) -> float:
         return float(v)
     except (TypeError, ValueError):
         return 0.0
+
+
+def icon_name(symbol: str, contract: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "", (symbol or "").lower())[:20] or "tok"
+    tail = (contract or "")[-6:].lower() or "000000"
+    return f"{base}-{tail}.png"
+
+
+def ensure_icon(symbol: str, contract: str, url: str) -> str:
+    """아이콘을 저장소에 내려받아 64px PNG로 보관한다.
+
+    바이낸스 CDN은 다른 사이트에서의 참조(Referer)를 403으로 거부하므로
+    외부 URL을 그대로 쓰면 아이콘이 깨진다. 그래서 저장소에 사본을 둔다.
+    이미 받아 둔 파일은 다시 받지 않는다.
+    """
+    if not url:
+        return ""
+    name = icon_name(symbol, contract)
+    path = ICON_DIR / name
+    rel = f"icons/{name}"
+    if path.exists() and path.stat().st_size > 0:
+        return rel
+    try:
+        from PIL import Image  # noqa: PLC0415
+        req = urllib.request.Request(url, headers={"user-agent": HEADERS["user-agent"]})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+        if len(raw) < 100:
+            raise RuntimeError("empty image")
+        img = Image.open(io.BytesIO(raw)).convert("RGBA")
+        img.thumbnail((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+        ICON_DIR.mkdir(parents=True, exist_ok=True)
+        img.save(path, "PNG", optimize=True)
+        return rel
+    except Exception as exc:  # noqa: BLE001
+        print(f"  아이콘 실패 {symbol}: {exc}", file=sys.stderr)
+        return ""
 
 
 def fetch(retries: int = 3) -> list[dict]:
@@ -149,7 +190,7 @@ def whale_bonus(vr: float) -> int:
     return 0
 
 
-def build(raw: list[dict], now: datetime) -> dict:
+def build(raw: list[dict], now: datetime, fetch_icons: bool = True) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -216,7 +257,8 @@ def build(raw: list[dict], now: datetime) -> dict:
             "chainGroup": chain if chain in ("BSC", "Ethereum", "Solana", "Base") else "기타",
             "contract": t.get("contractAddress") or "",
             "alphaId": t.get("alphaId") or "",
-            "icon": t.get("iconUrl") or "",
+            "icon": (ensure_icon(t.get("symbol") or "", t.get("contractAddress") or "",
+                                 t.get("iconUrl") or "") if fetch_icons else ""),
             "price": price,
             "change24h": num(t.get("percentChange24h")),
             "marketCap": mcap,
@@ -277,6 +319,7 @@ def build(raw: list[dict], now: datetime) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", help="저장된 API 응답 JSON (오프라인 생성용)")
+    ap.add_argument("--no-icons", action="store_true", help="아이콘 내려받기 생략")
     args = ap.parse_args()
 
     if args.input:
@@ -287,11 +330,13 @@ def main() -> int:
         raw = fetch()
 
     now = datetime.now(tz=timezone.utc)
-    out = build(raw, now)
+    out = build(raw, now, fetch_icons=not args.no_icons)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]
     print(f"저장 완료: {OUT} ({OUT.stat().st_size / 1024:.1f} KB)")
+    icons = sum(1 for t in out["tokens"] if t["icon"])
+    print(f"아이콘 확보 {icons}/{out['meta']['count']}")
     print(f"활성 {m['count']}종목 · 핵심 기준 {m['core']} · 여유 기준 {m['loose']} · "
           f"BSC {m['bsc']} · 평균 유통비율 {(m['avg_ratio'] or 0) * 100:.1f}%")
     for t in out["tokens"][:10]:
