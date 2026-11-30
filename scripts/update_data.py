@@ -234,21 +234,52 @@ def load_info_cache() -> dict:
 
 
 CATEGORY_BY_TAG = [
-    ("Meme", "밈"), ("AI", "AI"), ("DeFAI", "AI"), ("Tokenized", "RWA"),
-    ("Real World Assets", "RWA"), ("DePIN", "DePIN"), ("Gaming", "게임"),
-    ("Collectibles", "NFT"), ("Stablecoin", "스테이블코인"), ("Payment", "결제"),
-    ("Decentralized Exchange", "DEX"), ("Layer 2", "L2"), ("Layer 1", "인프라"),
-    ("DeFi", "DeFi"), ("Launchpad", "런치패드"), ("Identity", "신원"),
-    ("Privacy", "프라이버시"), ("Interoperability", "크로스체인"),
+    ("Meme", "밈"), ("Artificial Intelligence", "AI"), ("AI", "AI"), ("DeFAI", "AI"),
+    ("Agent", "AI"), ("Tokenized", "RWA"), ("Real World Assets", "RWA"), ("RWA", "RWA"),
+    ("DePIN", "DePIN"), ("Gaming", "게임"), ("GameFi", "게임"),
+    ("Collectibles", "NFT"), ("Non-Fungible", "NFT"), ("Stablecoin", "스테이블코인"),
+    ("Payment", "결제"), ("Decentralized Exchange", "DEX"), ("Exchange-based", "DEX"),
+    ("Layer 2", "L2"), ("Layer 1", "인프라"), ("Infrastructure", "인프라"),
+    ("Launchpad", "런치패드"), ("Identity", "신원"), ("Privacy", "프라이버시"),
+    ("DeFi", "DeFi"), ("Interoperability", "크로스체인"), ("Bridge", "크로스체인"),
 ]
+
+# 바이낸스 체인 id/이름 → CoinGecko 자산 플랫폼 (컨트랙트 조회용)
+CG_PLATFORM = {
+    "56": "binance-smart-chain", "bsc": "binance-smart-chain",
+    "1": "ethereum", "ethereum": "ethereum", "eth": "ethereum",
+    "solana": "solana", "base": "base", "sui": "sui",
+    "42161": "arbitrum-one", "arbitrum": "arbitrum-one",
+    "tron": "tron", "linea": "linea", "sonic": "sonic",
+}
 
 
 def category_from_tags(tags: list[str]) -> str:
+    """태그·카테고리 목록에서 서비스 분류를 하나 고른다.
+
+    목록 앞쪽이 더 구체적인 분류다. 여러 태그가 걸리면 가장 앞(구체적)인 분류를
+    고르고, 짧은 약어(AI, RWA 등)는 단어 경계로만 맞춘다.
+    """
+    best: tuple[int, str] | None = None
     for tag in tags or []:
-        for needle, label in CATEGORY_BY_TAG:
-            if needle.lower() in str(tag).lower():
-                return label
-    return ""
+        text = str(tag)
+        for rank, (needle, label) in enumerate(CATEGORY_BY_TAG):
+            hit = (re.search(rf"\b{re.escape(needle)}\b", text, re.IGNORECASE)
+                   if len(needle) <= 3 else needle.lower() in text.lower())
+            if hit and (best is None or rank < best[0]):
+                best = (rank, label)
+    return best[1] if best else ""
+
+
+def usable_site(url: str) -> bool:
+    """공식 사이트로 보여 줄 수 있는 URL 인지 — 블록 탐색기·SNS 주소는 제외."""
+    u = (url or "").lower()
+    if not u.startswith("http"):
+        return False
+    bad = ("bscscan.com", "etherscan.io", "basescan.org", "solscan.io", "tronscan.org",
+           "arbiscan.io", "twitter.com", "x.com", "t.me", "discord", "medium.com/@",
+           "coinmarketcap.com", "coingecko.com")
+    return not any(b in u for b in bad)
 
 
 def clean_text(raw: str) -> str:
@@ -282,14 +313,77 @@ def slug_variants(name: str, symbol: str) -> list[str]:
     return [c for c in dict.fromkeys(out) if c]
 
 
-def fetch_new_info(t: dict) -> dict | None:
-    """신규 상장 코인 1건의 프로젝트 정보를 CoinMarketCap 공개 웹 API에서 확인한다.
+def fetch_cg_by_contract(t: dict) -> dict | None:
+    """CoinGecko 컨트랙트 주소 조회 — 주소가 정확히 일치하는 코인만 나온다."""
+    contract = (t.get("contractAddress") or "").strip().lower()
+    chain_key = str(t.get("chainId") or "").lower()
+    platform = (CG_PLATFORM.get(chain_key)
+                or CG_PLATFORM.get((t.get("chainName") or "").lower()))
+    if not contract or not platform:
+        return None
+    url = (f"https://api.coingecko.com/api/v3/coins/{platform}/contract/{contract}"
+           "?localization=false&tickers=false&market_data=false"
+           "&community_data=false&developer_data=false&sparkline=false")
+    data = None
+    for k in range(3):
+        try:
+            req = urllib.request.Request(url, headers={
+                "accept": "application/json", "user-agent": HEADERS["user-agent"]})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(3 * (k + 1))
+        except Exception:  # noqa: BLE001
+            time.sleep(2 * (k + 1))
+    if not data:
+        return None
+    category = category_from_tags(data.get("categories") or [])
+    desc_en = clean_text((data.get("description") or {}).get("en") or "")
+    if "is a cryptocurrency and operates on" in desc_en or len(desc_en) < 60:
+        desc_en = ""
+    homepages = [u for u in (data.get("links") or {}).get("homepage") or [] if usable_site(u)]
+    return {
+        "purposeShort": f"신규 {category} 프로젝트" if category else "",
+        "purposeDetail": INFO_PENDING,
+        "descriptionEn": desc_en[:MAX_DESC_EN],
+        "category": category,
+        "website": homepages[0] if homepages else "",
+        "src": "coingecko-auto",
+        "pending": True,
+        "checked": datetime.now(tz=KST).strftime("%Y-%m-%d"),
+    }
 
-    이름 기반 slug 로 코인 상세를 찾고, **컨트랙트 주소가 일치하거나 심볼·이름이 둘 다
-    일치할 때만** 채택한다(다른 동명 코인을 붙이지 않기 위해).
+
+def fetch_new_info(t: dict) -> dict | None:
+    """신규 상장 코인 1건의 프로젝트 정보를 공개 소스에서 확인한다.
+
+    1순위 CoinGecko 컨트랙트 주소 조회(주소가 정확히 일치), 2순위 CoinMarketCap
+    상세를 이름 기반 slug 로 찾아 **컨트랙트 주소나 심볼·이름이 둘 다 일치할 때만**
+    채택한다(다른 동명 코인을 붙이지 않기 위해). 한쪽이 분류만 있고 설명·사이트가
+    비면, 다른 쪽 결과로 빈 항목을 채운다.
     한국어 요약은 사람이 확인해 캐시에 넣기 전까지 비워 두고, 분류·공식 홈페이지·
-    영문 원문 설명을 채운다. 실패해도 예외를 던지지 않고 None 을 돌려준다.
+    영문 원문 설명을 채운다. 실패해도 예외를 던리지 않고 None 을 돌려준다.
     """
+    cg = fetch_cg_by_contract(t)
+    if cg and cg.get("descriptionEn") and cg.get("website"):
+        return cg
+    cmc = fetch_cmc_by_slug(t)
+    if cg and cmc:
+        merged = dict(cg)
+        for field in ("purposeShort", "descriptionEn", "category", "website"):
+            if not merged.get(field) and cmc.get(field):
+                merged[field] = cmc[field]
+        if cg.get("website") and not merged.get("website"):
+            merged["website"] = cg["website"]
+        return merged
+    return cg or cmc
+
+
+def fetch_cmc_by_slug(t: dict) -> dict | None:
+    """CoinMarketCap 상세를 이름 기반 slug 로 찾고 컨트랙트/이름으로 검증한다."""
     name = (t.get("name") or "").strip()
     sym = (t.get("symbol") or "").strip()
     contract = (t.get("contractAddress") or "").lower()
@@ -316,7 +410,7 @@ def fetch_new_info(t: dict) -> dict | None:
         if not (addr_ok or name_ok):
             continue
         tags = [g.get("name") for g in data.get("tags") or []]
-        websites = [u for u in (data.get("urls") or {}).get("website") or [] if u]
+        websites = [u for u in (data.get("urls") or {}).get("website") or [] if usable_site(u)]
         category = category_from_tags(tags)
         desc_en = clean_text(data.get("description") or "")
         # CMC가 자동 생성한 보일러플레이트("... is a cryptocurrency and operates on ...")는
@@ -386,7 +480,7 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
         if info is None and lookup:
             info = fetch_new_info({
                 "name": tok["name"], "symbol": tok["symbol"],
-                "contractAddress": tok["contract"],
+                "chainName": tok["chain"], "contractAddress": tok["contract"],
             })
             if info is not None:
                 cache[key] = {"symbol": tok["symbol"], "name": tok["name"],
