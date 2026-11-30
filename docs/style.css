@@ -98,7 +98,7 @@ a{color:inherit}
   min-width:calc(9.1em + 24px);text-align:center;
   transition:border-color .15s,background .15s,color .15s,opacity .15s,transform .05s;
 }
-.live-btn:hover{border-color:var(--accent-line);color:var(--accent)}
+.live-btn:hover{border-color:var(--muted)}
 .live-btn:active{transform:translateY(1px)}
 .live-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .live-btn.busy{opacity:.65;cursor:progress}
