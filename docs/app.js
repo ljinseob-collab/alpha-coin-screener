@@ -71,6 +71,11 @@
     "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list";
   const LIVE_INTERVAL_MS = 30000;
   const LIVE_TIMEOUT_MS = 15000;
+  // 버튼 글자로 지금 상태를 보여 준다: 누르는 중 → 끝남 → 원래대로
+  const LIVE_BTN_IDLE = "🔄 실시간 새로고침";
+  const LIVE_BTN_BUSY = "⏳ 불러오는 중…";
+  const LIVE_BTN_DONE = "✅ 갱신 완료";
+  const LIVE_DONE_MS = 1500;
   const AUTO_KEY = "alphaScreener.liveAuto";
   const CHAIN_GROUPS = ["BSC", "Ethereum", "Solana", "Base"];
 
@@ -769,15 +774,33 @@
 
   let liveBusy = false;
   let liveTimer = null;
+  let liveDoneTimer = null;
   let bound = false;
 
+  function liveBtnIdle(btn) {
+    if (!btn) return;
+    btn.textContent = LIVE_BTN_IDLE;
+    btn.classList.remove("done");
+  }
+
   async function refreshLive() {
-    if (liveBusy) return false;
-    liveBusy = true;
     const btn = $("#live-btn");
-    if (btn) { btn.classList.add("busy"); btn.setAttribute("aria-busy", "true"); }
+    if (liveDoneTimer) { clearTimeout(liveDoneTimer); liveDoneTimer = null; }
+    if (liveBusy) {
+      // 이미 돌고 있을 때 눌러도 '아무 반응 없음'처럼 보이지 않게 진행 중임을 다시 보여 준다
+      if (btn) { btn.textContent = LIVE_BTN_BUSY; btn.classList.remove("done"); }
+      setStatus("wait", "⏳ 실시간 시세 받는 중…");
+      return false;
+    }
+    liveBusy = true;
+    if (btn) {
+      btn.classList.add("busy");
+      btn.classList.remove("done");
+      btn.textContent = LIVE_BTN_BUSY;
+      btn.setAttribute("aria-busy", "true");
+    }
     const hadData = state.tokens.length > 0;
-    if (!hadData) setStatus("wait", "⏳ 실시간 시세 받는 중…");
+    setStatus("wait", "⏳ 실시간 시세 받는 중…");
     try {
       // 시세와 공지를 함께 받아, 방금 뜬 공지까지 같은 화면에서 반영한다
       const [list, arts] = await Promise.all([
@@ -786,6 +809,16 @@
       ]);
       applyLive(list, arts);
       setStatus("live", "🟢 실시간 · " + kstStamp(new Date()));
+      if (btn) {
+        btn.classList.remove("busy");
+        btn.removeAttribute("aria-busy");
+        btn.textContent = LIVE_BTN_DONE;
+        btn.classList.add("done");
+        liveDoneTimer = setTimeout(() => {
+          liveDoneTimer = null;
+          liveBtnIdle(btn);
+        }, LIVE_DONE_MS);
+      }
       return true;
     } catch (err) {
       // 실패해도 스냅샷 화면은 그대로 유지한다
@@ -794,7 +827,12 @@
       return false;
     } finally {
       liveBusy = false;
-      if (btn) { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
+      if (btn) {
+        btn.classList.remove("busy");
+        btn.removeAttribute("aria-busy");
+        // 성공(done 표시 중)이 아니면 바로 원래 글자로 되돌린다
+        if (!btn.classList.contains("done")) btn.textContent = LIVE_BTN_IDLE;
+      }
     }
   }
 

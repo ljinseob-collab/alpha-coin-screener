@@ -86,17 +86,22 @@ a{color:inherit}
 .status{font-size:12px;color:var(--muted);white-space:nowrap}
 .status[data-state="live"]{color:var(--ok);font-weight:650}
 .status[data-state="warn"]{color:var(--warn)}
+.status[data-state="wait"]{color:var(--accent);font-weight:650}
 
-/* ---------- 실시간 새로고침 ---------- */
+/* ---------- 실시간 새로고침 ----------
+   누르는 버튼이라 '선택된 항목'처럼 보이지 않도록 일반 중립 버튼(.nav-link·.btn)과 같은
+   흰/카드 배경 + 회색 테두리를 쓴다. 노란 강조색은 쓰지 않는다. */
 .live-btn{
   font:inherit;font-size:12.5px;font-weight:650;padding:7px 11px;border-radius:10px;cursor:pointer;
-  border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);white-space:nowrap;
-  transition:border-color .15s,opacity .15s,transform .05s;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s,opacity .15s,transform .05s;
 }
-.live-btn:hover{border-color:var(--accent-2)}
+.live-btn:hover{border-color:var(--accent-line);color:var(--accent)}
 .live-btn:active{transform:translateY(1px)}
 .live-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
-.live-btn.busy{opacity:.6;cursor:progress}
+.live-btn.busy{opacity:.65;cursor:progress}
+/* 갱신 직후 1.5초만 은은한 초록 테두리 — '방금 끝났다'는 신호 */
+.live-btn.done{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
 .live-auto{
   display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);
   white-space:nowrap;cursor:pointer;user-select:none;
