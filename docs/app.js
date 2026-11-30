@@ -6,6 +6,11 @@
   const state = {
     tokens: [],
     meta: null,
+    snapshotMeta: null,
+    snapshotTokens: [],
+    liveAt: null,
+    openSym: null,
+    openContract: null,
     preset: "core",
     chain: "all",
     q: "",
@@ -42,6 +47,244 @@
     hot: "🔥 핫",
     backer: "🏢 백커",
   };
+
+  /* ---------- 점수 계산 ----------
+     scripts/update_data.py 의 calcScore 와 같은 공식(같은 앵커·같은 가중치)입니다.
+     가격·거래량·유통량이 실시간으로 바뀌면 이 함수들이 다시 계산합니다. */
+  const API_URL =
+    "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list";
+  const LIVE_INTERVAL_MS = 30000;
+  const LIVE_TIMEOUT_MS = 15000;
+  const AUTO_KEY = "alphaScreener.liveAuto";
+  const CHAIN_GROUPS = ["BSC", "Ethereum", "Solana", "Base"];
+
+  function num(v) {
+    const x = typeof v === "number" ? v : parseFloat(v);
+    return Number.isFinite(x) ? x : 0;
+  }
+
+  // 파이썬 round()와 맞추기: double의 실제 값 기준으로 자릿수를 맞춘다.
+  // toFixed 는 0에서 먼 쪽으로 반올림하므로, 딱 .5 로 떨어지는 경계만 파이썬처럼 짝수 쪽으로 고친다.
+  function tieIsExact(a, nd) {
+    // 17자리 유효숫자(= double을 유일하게 결정하는 자릿수)로 보고 딱 .5 인지 확인
+    const m = /^(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(a.toExponential(16));
+    if (!m) return false;
+    const digits = m[1] + (m[2] || "");
+    const cut = parseInt(m[3], 10) + 1 + nd;
+    if (cut < 0 || cut >= digits.length) return false;
+    if (digits.charAt(cut) !== "5") return false;
+    for (let i = cut + 1; i < digits.length; i++) if (digits.charAt(i) !== "0") return false;
+    return true;
+  }
+
+  function pyRound(x, nd) {
+    if (!Number.isFinite(x)) return x;
+    const neg = x < 0;
+    const a = Math.abs(x);
+    const f = Math.pow(10, nd);
+    if (tieIsExact(a, nd)) {
+      const n = Math.round(a * f);
+      const even = n % 2 === 0 ? n : n - 1;
+      return (neg ? -even : even) / f;
+    }
+    const r = Number(a.toFixed(nd));
+    return neg ? -r : r;
+  }
+
+  function lerp(x, x0, x1, y0, y1) {
+    if (x1 === x0) return y1;
+    let t = (x - x0) / (x1 - x0);
+    t = Math.max(0, Math.min(1, t));
+    return y0 + (y1 - y0) * t;
+  }
+
+  // anchors: [[x, y], ...] x 오름차순. 구간 사이 선형 보간.
+  function piecewise(x, anchors) {
+    if (x <= anchors[0][0]) return anchors[0][1];
+    const last = anchors[anchors.length - 1];
+    if (x >= last[0]) return last[1];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const xa = anchors[i][0], ya = anchors[i][1];
+      const xb = anchors[i + 1][0], yb = anchors[i + 1][1];
+      if (xa <= x && x <= xb) return lerp(x, xa, xb, ya, yb);
+    }
+    return last[1];
+  }
+
+  // 가격은 자릿수 차가 커서 log10 기준으로 보간
+  function piecewiseLogPrice(p) {
+    if (p <= 0) return 0.0;
+    return piecewise(Math.log10(p), [
+      [-4.0, 18.0], // $0.0001
+      [-3.0, 18.0], // $0.001
+      [-2.0, 14.0], // $0.01
+      [-1.301, 10.0], // $0.05
+      [-1.0, 7.0], // $0.10
+      [-0.699, 4.0], // $0.20
+      [-0.301, 1.5], // $0.50
+      [0.0, 0.0], // $1
+    ]);
+  }
+
+  function scoreNew(days) {
+    if (days === null || days === undefined) return 0.0;
+    if (days <= 30) return 35.0;
+    if (days <= 90) return lerp(days, 30, 90, 35, 25);
+    if (days <= 180) return lerp(days, 90, 180, 25, 15);
+    if (days <= 365) return lerp(days, 180, 365, 15, 5);
+    if (days <= 730) return lerp(days, 365, 730, 5, 0);
+    return 0.0;
+  }
+
+  function scoreFloat(ratio) {
+    if (ratio === null || ratio === undefined) return 0.0;
+    return piecewise(ratio, [
+      [0.0, 35.0], [0.05, 35.0], [0.10, 30.0], [0.15, 25.0],
+      [0.20, 18.0], [0.30, 8.0], [0.50, 0.0], [1.0, 0.0],
+    ]);
+  }
+
+  // 1B(10억 개) 기준 환산 가격 = price × totalSupply ÷ 1e9 = FDV ÷ 1e9
+  function equivPrice1B(price, total) {
+    if (!(total > 0)) return null;
+    return price * (total / 1e9);
+  }
+
+  // 저가격·가성비 30점 — 개당 가격이 아니라 1B 환산 가격 기준
+  function scorePrice(eqPrice, mcapRatio) {
+    const pricePts = piecewiseLogPrice(eqPrice || 0.0);
+    const burdenPts = piecewise(mcapRatio === null || mcapRatio === undefined ? 1.0 : mcapRatio, [
+      [0.0, 12.0], [0.05, 12.0], [0.10, 10.0], [0.20, 7.0],
+      [0.30, 4.0], [0.50, 1.0], [0.80, 0.0], [1.0, 0.0],
+    ]);
+    return [pricePts, burdenPts, Math.min(18.0, pricePts) + Math.min(12.0, burdenPts)];
+  }
+
+  function whaleBonus(vr) {
+    if (vr >= 1.0) return 10;
+    if (vr >= 0.5) return 8;
+    if (vr >= 0.2) return 6;
+    if (vr >= 0.1) return 4;
+    if (vr >= 0.05) return 2;
+    return 0;
+  }
+
+  /* ---------- API 원본 → 화면용 토큰 (점수·뱃지·1B 환산가 재계산) ---------- */
+  function computeToken(raw, prev, highlight, now) {
+    const price = num(raw.price);
+    const total = num(raw.totalSupply);
+    const circ = num(raw.circulatingSupply);
+    const mcap = num(raw.marketCap) || price * circ;
+    const fdv = num(raw.fdv) || price * total;
+    const vol = num(raw.volume24h);
+    const ratio = total > 0 ? circ / total : null;
+    const mcapRatio = fdv > 0 ? mcap / fdv : null;
+    const eq1b = equivPrice1B(price, total);
+
+    const lt = num(raw.listingTime);
+    const listed = lt > 0 ? new Date(lt) : null;
+    const days = listed ? Math.max(0, (now - listed.getTime()) / 86400000) : null;
+
+    const sNew = scoreNew(days);
+    const sFloat = scoreFloat(ratio);
+    const parts = scorePrice(eq1b, mcapRatio);
+    const pPts = parts[0], bPts = parts[1], sPrice = parts[2];
+    const base = sNew + sFloat + sPrice;
+
+    const vr = mcap > 0 ? vol / mcap : 0.0;
+    const wh = whaleBonus(vr);
+    let ev = 0;
+    const badges = [];
+    if (raw.onlineAirdrop) { ev += 4; badges.push({ k: "airdrop", t: "🎁 에어드랍", w: 4 }); }
+    if (raw.onlineTge) { ev += 4; badges.push({ k: "tge", t: "🎉 TGE", w: 4 }); }
+    if (raw.hotTag) { ev += 2; badges.push({ k: "hot", t: "🔥 핫태그", w: 2 }); }
+    if (wh) badges.push({ k: "whale", t: "🐳 수급", w: wh });
+    const bk = highlight ? 5 : 0;
+    if (bk) badges.push({ k: "backer", t: "🏢 백커/이벤트", w: 5 });
+
+    const bonus = wh + ev + bk;
+    const totalScore = base + bonus;
+    const chain = raw.chainName || "기타";
+
+    return {
+      symbol: raw.symbol || "",
+      name: raw.name || "",
+      chain,
+      chainGroup: CHAIN_GROUPS.indexOf(chain) >= 0 ? chain : "기타",
+      contract: raw.contractAddress || "",
+      alphaId: raw.alphaId || "",
+      tokenId: raw.tokenId || "",
+      // 스냅샷에 있던 로컬 아이콘·백커/이벤트는 유지, 스냅샷에 없던 코인은 API 아이콘
+      icon: (prev && prev.icon) || raw.iconUrl || "",
+      isNew: !prev,
+      price,
+      eqPrice1B: eq1b === null ? null : pyRound(eq1b, 10),
+      change24h: num(raw.percentChange24h),
+      marketCap: mcap,
+      fdv,
+      volume24h: vol,
+      liquidity: num(raw.liquidity),
+      totalSupply: total,
+      supplyB: total > 0 ? pyRound(total / 1e9, 4) : null,
+      circulatingSupply: circ,
+      holders: Math.trunc(num(raw.holders)),
+      count24h: Math.trunc(num(raw.count24h)),
+      listedAt: listed ? listed.toISOString() : null,
+      days: days === null ? null : pyRound(days, 1),
+      ratio: ratio === null ? null : pyRound(ratio, 6),
+      volMcap: pyRound(vr, 4),
+      score: {
+        new: pyRound(sNew, 1),
+        float: pyRound(sFloat, 1),
+        price: pyRound(sPrice, 1),
+        priceLow: pyRound(Math.min(18.0, pPts), 1),
+        burden: pyRound(Math.min(12.0, bPts), 1),
+        base: pyRound(base, 1),
+        bonus,
+        total: pyRound(totalScore, 1),
+      },
+      badges,
+      highlight: highlight
+        ? {
+            backer: highlight.backer || "",
+            note: highlight.note || "",
+            link: highlight.link || "",
+            checked: highlight.checked || "",
+          }
+        : null,
+      rank: 0,
+    };
+  }
+
+  function computeMeta(tokens, now) {
+    const eqOk = (t, cap) => t.eqPrice1B !== null && t.eqPrice1B !== undefined && t.eqPrice1B <= cap;
+    const core = tokens.filter((t) => (t.ratio || 1) <= 0.25 && eqOk(t, 0.2)).length;
+    const loose = tokens.filter((t) => (t.ratio || 1) <= 0.3 && eqOk(t, 0.25)).length;
+    const coreBoth = tokens.filter((t) => (t.ratio || 1) <= 0.25 && eqOk(t, 0.2) && t.price <= 0.2).length;
+    const coreReal = tokens.filter((t) => (t.ratio || 1) <= 0.25 && t.price <= 0.2).length;
+    const ratios = tokens.map((t) => t.ratio).filter((r) => r !== null);
+    const stamp = kstStamp(new Date(now));
+    return {
+      as_of: stamp.replace(" ", "T") + "+09:00",
+      as_of_kst: stamp + " KST",
+      live: true,
+      count: tokens.length,
+      core,
+      core_both: coreBoth,
+      core_real: coreReal,
+      loose,
+      bsc: tokens.filter((t) => t.chainGroup === "BSC").length,
+      avg_ratio: ratios.length ? pyRound(ratios.reduce((a, b) => a + b, 0) / ratios.length, 4) : null,
+      source: API_URL,
+      highlights_count: tokens.filter((t) => t.highlight).length,
+    };
+  }
+
+  function kstStamp(d) {
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    const iso = k.toISOString();
+    return iso.slice(0, 10) + " " + iso.slice(11, 19);
+  }
 
   /* ---------- 숫자 포맷 ---------- */
   function fmtPrice(p) {
@@ -175,12 +418,12 @@
     const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
     const fr = t.ratio === null ? 0 : Math.min(100, t.ratio * 100);
     const fb = fr <= 10 ? "" : fr <= 25 ? "mid" : "high";
-    return `<div class="row" role="button" tabindex="0" data-sym="${esc(t.symbol)}">
+    return `<div class="row" role="button" tabindex="0" data-sym="${esc(t.symbol)}" data-contract="${esc(t.contract || "")}">
       <div class="rk">${i + 1}</div>
       <div class="coin">
         ${iconHtml(t)}
         <div class="coin-txt">
-          <div class="coin-sym">${esc(t.symbol)} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
+          <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
           <div class="coin-name">${esc(t.name)}</div>
         </div>
       </div>
@@ -202,12 +445,12 @@
   function cardHtml(t, i) {
     const chg = t.change24h || 0;
     const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
-    return `<button type="button" class="card" data-sym="${esc(t.symbol)}">
+    return `<button type="button" class="card" data-sym="${esc(t.symbol)}" data-contract="${esc(t.contract || "")}">
       <div class="c-top">
         ${iconHtml(t)}
         <div class="c-txt">
           <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-          <div class="c-name">${esc(t.name)} · <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+          <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""} · <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
         </div>
         <div class="c-score"><b>${t.score.total.toFixed(0)}</b><span>추천점수</span></div>
       </div>
@@ -244,6 +487,122 @@
       ${rows.map(rowHtml).join("")}`;
   }
 
+  /* ---------- 실시간 시세 ---------- */
+  function applyLive(rawList) {
+    const now = Date.now();
+    const byContract = new Map();
+    const bySymbol = new Map();
+    const hlBySymbol = new Map();
+    (state.snapshotTokens || []).forEach((t) => {
+      if (t.contract) byContract.set(String(t.contract).toLowerCase(), t);
+      bySymbol.set(String(t.symbol || "").toUpperCase(), t);
+      if (t.highlight) hlBySymbol.set(String(t.symbol || "").toUpperCase(), t.highlight);
+    });
+
+    const tokens = [];
+    rawList.forEach((raw) => {
+      // 활성 코인만: 오프라인·판매중지·완전상장폐지 제외
+      if (raw.offline || raw.offsell || raw.fullyDelisted) return;
+      const sym = String(raw.symbol || "").toUpperCase();
+      const prev = byContract.get(String(raw.contractAddress || "").toLowerCase()) || bySymbol.get(sym) || null;
+      tokens.push(computeToken(raw, prev, hlBySymbol.get(sym) || null, now));
+    });
+    if (!tokens.length) throw new Error("활성 코인 없음");
+
+    tokens.sort((a, b) => b.score.total - a.score.total);
+    tokens.forEach((t, i) => { t.rank = i + 1; });
+
+    state.tokens = tokens;
+    state.meta = computeMeta(tokens, now);
+    state.liveAt = now;
+    updateStats(state.meta);
+    updateAsOf();
+    renderCounts();
+    render();
+    refreshOpenModal();
+  }
+
+  async function fetchAlphaList() {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), LIVE_TIMEOUT_MS) : null;
+    try {
+      const res = await fetch(API_URL, {
+        cache: "no-store",
+        headers: { accept: "application/json" },
+        referrerPolicy: "no-referrer",
+        signal: ctl ? ctl.signal : undefined,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const body = await res.json();
+      const list = body && body.data;
+      if (!Array.isArray(list) || !list.length) throw new Error("응답에 토큰 목록이 없음");
+      return list;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function setStatus(kind, text) {
+    const el = $("#status");
+    if (!el) return;
+    el.textContent = text;
+    el.dataset.state = kind;
+  }
+
+  function updateStats(meta) {
+    if (!meta) return;
+    $("#st-count").textContent = meta.count + "종목";
+    $("#st-core").textContent = meta.core + "종목";
+    $("#st-bsc").textContent = meta.count ? Math.round((meta.bsc / meta.count) * 100) + "%" : "–";
+    $("#st-ratio").textContent = meta.avg_ratio != null ? (meta.avg_ratio * 100).toFixed(1) + "%" : "–";
+  }
+
+  function updateAsOf() {
+    const el = $("#as-of");
+    if (!el) return;
+    const snap = state.snapshotMeta && state.snapshotMeta.as_of_kst ? state.snapshotMeta.as_of_kst : "–";
+    let txt = "기준 시각 " + snap;
+    if (state.liveAt) txt += " · 실시간 " + kstStamp(new Date(state.liveAt)) + " 반영";
+    el.textContent = txt;
+  }
+
+  let liveBusy = false;
+  let liveTimer = null;
+  let bound = false;
+
+  async function refreshLive() {
+    if (liveBusy) return false;
+    liveBusy = true;
+    const btn = $("#live-btn");
+    if (btn) { btn.classList.add("busy"); btn.setAttribute("aria-busy", "true"); }
+    const hadData = state.tokens.length > 0;
+    if (!hadData) setStatus("wait", "⏳ 실시간 시세 받는 중…");
+    try {
+      const list = await fetchAlphaList();
+      applyLive(list);
+      setStatus("live", "🟢 실시간 · " + kstStamp(new Date()));
+      return true;
+    } catch (err) {
+      // 실패해도 스냅샷 화면은 그대로 유지한다
+      if (hadData) setStatus("warn", "🟡 스냅샷 유지 (실시간 연결 실패)");
+      else setStatus("warn", "🟡 실시간 연결 실패 · 잠시 후 다시 시도해 주세요");
+      return false;
+    } finally {
+      liveBusy = false;
+      if (btn) { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
+    }
+  }
+
+  function setAuto(on) {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    try { localStorage.setItem(AUTO_KEY, on ? "1" : "0"); } catch (e) { /* 저장할 수 없으면 그냥 무시 */ }
+    if (on) {
+      liveTimer = setInterval(() => {
+        if (!document.hidden) refreshLive();
+      }, LIVE_INTERVAL_MS);
+    }
+  }
+
   function renderCounts() {
     const all = state.tokens;
     const inChain = (t) => state.chain === "all" || t.chainGroup === state.chain;
@@ -267,10 +626,7 @@
     </div>`;
   }
 
-  function openModal(sym) {
-    const t = state.tokens.find((x) => x.symbol === sym);
-    if (!t) return;
-    lastFocus = document.activeElement;
+  function modalHtml(t) {
     const s = t.score;
     const slug = CHAIN_SLUG[t.chain] || (t.chain || "").toLowerCase();
     const binance = t.contract ? `https://www.binance.com/en/alpha/${slug}/${t.contract}` : "https://www.binance.com/en/alpha";
@@ -282,7 +638,7 @@
       bonusRows.push(`<div class="brk-row"><span class="brk-lbl">${BADGE_LBL[b.k] || esc(b.t)}</span><span class="brk-track"><i class="alt" style="width:${Math.min(100, b.w * 10)}%"></i></span><span class="brk-v">+${b.w}</span></div>`);
     });
     const hl = t.highlight;
-    $("#m-body").innerHTML = `
+    return `
       <div class="m-head">
         ${iconHtml(t)}
         <div>
@@ -353,13 +709,43 @@
           <p class="m-note">점수는 이 사이트의 개인 기준으로 계산한 값이며 투자 권유가 아닙니다. 상장 폐지·유동성 급감·컨트랙트 위험이 있는 코인이 있으니 직접 확인하세요.</p>
         </div>
       </div>`;
+  }
+
+  function findToken(sym, contract) {
+    if (contract) {
+      const byContract = state.tokens.find((x) => (x.contract || "").toLowerCase() === String(contract).toLowerCase());
+      if (byContract) return byContract;
+    }
+    return state.tokens.find((x) => x.symbol === sym) || null;
+  }
+
+  function openModal(sym, contract) {
+    const t = findToken(sym, contract);
+    if (!t) return;
+    lastFocus = document.activeElement;
+    state.openSym = t.symbol;
+    state.openContract = t.contract;
+    $("#m-body").innerHTML = modalHtml(t);
     const modal = $("#modal");
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     $("#m-close").focus();
   }
 
+  // 실시간 갱신 때 열려 있는 상세 창도 같은 코인·같은 스크롤 위치로 다시 그린다
+  function refreshOpenModal() {
+    if (!state.openSym) return;
+    const t = findToken(state.openSym, state.openContract);
+    if (!t) { closeModal(); return; }
+    const card = document.querySelector(".modal-card");
+    const scroll = card ? card.scrollTop : 0;
+    $("#m-body").innerHTML = modalHtml(t);
+    if (card) card.scrollTop = scroll;
+  }
+
   function closeModal() {
+    state.openSym = null;
+    state.openContract = null;
     $("#modal").hidden = true;
     document.body.style.overflow = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -394,6 +780,8 @@
   }
 
   function bind() {
+    if (bound) return;
+    bound = true;
     document.querySelectorAll(".preset").forEach((b) =>
       b.addEventListener("click", () => setPreset(b.dataset.preset))
     );
@@ -435,12 +823,12 @@
 
     $("#list").addEventListener("click", (e) => {
       const el = e.target.closest("[data-sym]");
-      if (el) openModal(el.dataset.sym);
+      if (el) openModal(el.dataset.sym, el.dataset.contract);
     });
     $("#list").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       const el = e.target.closest(".row[data-sym]");
-      if (el) { e.preventDefault(); openModal(el.dataset.sym); }
+      if (el) { e.preventDefault(); openModal(el.dataset.sym, el.dataset.contract); }
     });
     $("#m-close").addEventListener("click", closeModal);
     $("#modal").addEventListener("click", (e) => {
@@ -456,29 +844,62 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#modal").hidden) closeModal();
     });
+
+    const liveBtn = $("#live-btn");
+    if (liveBtn) liveBtn.addEventListener("click", () => { refreshLive(); });
+    const autoBox = $("#live-auto");
+    if (autoBox) {
+      autoBox.addEventListener("change", (e) => {
+        setAuto(e.target.checked);
+        if (e.target.checked) refreshLive();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && autoBox && autoBox.checked) refreshLive();
+    });
   }
 
   /* ---------- 시작 ---------- */
+  // 콘솔에서 현재 상태를 확인하거나 점수 계산을 검증할 때 쓰는 읽기용 핸들
+  window.AlphaScreener = {
+    get tokens() { return state.tokens; },
+    get meta() { return state.meta; },
+    get snapshotMeta() { return state.snapshotMeta; },
+    get liveAt() { return state.liveAt; },
+    score: computeToken,
+    refresh: refreshLive,
+  };
+
   async function init() {
     try {
       const res = await fetch("data/alpha.json", { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.meta = data.meta;
-      state.tokens = data.tokens;
-      $("#status").textContent = "기준 " + (data.meta.as_of_kst || "").replace(" KST", "");
-      $("#as-of").textContent = "기준 시각 " + (data.meta.as_of_kst || "–");
-      $("#st-count").textContent = data.meta.count + "종목";
-      $("#st-core").textContent = data.meta.core + "종목";
-      $("#st-bsc").textContent = Math.round((data.meta.bsc / data.meta.count) * 100) + "%";
-      $("#st-ratio").textContent = data.meta.avg_ratio != null ? (data.meta.avg_ratio * 100).toFixed(1) + "%" : "–";
+      state.snapshotMeta = data.meta;
+      state.snapshotTokens = data.tokens || [];
+      state.tokens = data.tokens || [];
+      setStatus("snap", "기준 " + (data.meta.as_of_kst || "").replace(" KST", ""));
+      updateAsOf();
+      updateStats(data.meta);
       bind();
       syncControls();
       renderCounts();
       render();
+      // 스냅샷을 먼저 그려 빈 화면을 없앤 뒤, 곧바로 브라우저에서 실시간 시세를 받아 패치한다
+      const autoBox = $("#live-auto");
+      let savedAuto = false;
+      try { savedAuto = localStorage.getItem(AUTO_KEY) === "1"; } catch (e) { savedAuto = false; }
+      if (autoBox) autoBox.checked = savedAuto;
+      setAuto(savedAuto);
+      refreshLive();
     } catch (err) {
-      $("#status").textContent = "데이터를 불러오지 못했습니다";
+      setStatus("warn", "기준 데이터를 불러오지 못했습니다");
       $("#list").innerHTML = `<div class="empty">데이터를 불러오지 못했습니다 (${esc(err.message)}).<br>잠시 후 새로고침해 주세요.</div>`;
+      // 스냅샷이 없어도 실시간 시세로 화면을 채울 수 있으면 채운다
+      bind();
+      setAuto(false);
+      refreshLive();
     }
   }
 

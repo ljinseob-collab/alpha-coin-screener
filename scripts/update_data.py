@@ -4,7 +4,7 @@
 바이낸스 알파 공개 API에서 토큰 목록을 받아
   - 유통비율(circulatingSupply / totalSupply), 상장 경과일, 개당 가격, 거래량/시총
 으로 필터·점수를 계산해 docs/data/alpha.json 을 만든다.
-점수 로직은 docs/app.js 와 같은 기준이며, 이 파일이 단일 소스다.
+점수 로직은 docs/app.js 의 computeToken 과 같은 공식이며, 이 파일이 단일 소스다.
 
 사용:
   python scripts/update_data.py            # 실제 API 호출
@@ -213,7 +213,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True) -> dict:
 
     tokens = []
     for t in raw:
-        if t.get("offline") or t.get("fullyDelisted"):
+        if t.get("offline") or t.get("offsell") or t.get("fullyDelisted"):
             continue
         price = num(t.get("price"))
         total = num(t.get("totalSupply"))
