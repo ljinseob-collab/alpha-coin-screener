@@ -35,8 +35,9 @@
 docs/                  GitHub Pages 배포 소스
   index.html, style.css, app.js
   data/alpha.json      활성 코인 목록 + 계산된 점수 (워크플로가 갱신)
+  icons/               코인 아이콘 64px PNG 사본 (바이낸스 CDN이 외부 참조를 403으로 막아서 저장소에 둠)
 scripts/
-  update_data.py       데이터 수집·점수 계산 (표준 라이브러리만 사용)
+  update_data.py       데이터 수집·점수 계산 (표준 라이브러리 + Pillow)
   highlights.json      백커/이벤트 수기 큐레이션
 .github/workflows/update.yml   6시간마다 + 수동 실행
 ```
@@ -51,6 +52,7 @@ scripts/
 ### 로컬 실행
 
 ```bash
+pip install pillow                               # 아이콘 변환용
 python3 scripts/update_data.py                 # 실제 API 호출 → docs/data/alpha.json
 python3 scripts/update_data.py --input raw.json # 저장된 응답으로 오프라인 생성
 python3 -m http.server -d docs 8000            # http://localhost:8000
