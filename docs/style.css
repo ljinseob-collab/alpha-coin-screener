@@ -215,6 +215,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .coin-txt{min-width:0}
 .coin-sym{font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
 .coin-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.coin-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;margin-top:1px}
+@media (prefers-color-scheme: dark){ .coin-purpose{color:var(--accent)} }
 .chain{
   font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--chip);color:var(--ink-2);
   justify-self:start;white-space:nowrap;
@@ -328,6 +330,21 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .links a.primary{background:var(--accent-2);border-color:var(--accent-2);color:#0b1220}
 .m-note{margin-top:14px;font-size:11.5px;color:var(--muted)}
 
+/* ---------- 상세: 어떤 코인인가요? ---------- */
+.m-purp{background:var(--card-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.cat-badge{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);vertical-align:1px;
+}
+.purp-short{display:inline-block;margin-left:6px;font-size:13.5px;color:var(--ink)}
+.purp-detail{margin-top:7px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.purp-actions{margin-top:9px}
+.site-btn{
+  display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:750;
+  padding:7px 12px;border-radius:9px;border:1px solid var(--accent-2);background:var(--accent-2);color:#0b1220;
+}
+.site-btn:hover{filter:brightness(1.04)}
+
 /* ---------- 푸터 ---------- */
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:7px}
 .foot b{color:var(--ink-2)}
@@ -357,6 +374,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-txt{min-width:0;flex:1}
   .c-sym{font-weight:800;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
   .c-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .c-score{text-align:right;line-height:1.05}
   .c-score b{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--accent)}
   .c-score span{display:block;font-size:10px;color:var(--muted);font-weight:700}

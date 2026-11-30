@@ -9,6 +9,11 @@
 사용:
   python scripts/update_data.py            # 실제 API 호출
   python scripts/update_data.py --input raw.json   # 저장된 응답으로 오프라인 생성
+  python scripts/update_data.py --no-info-lookup   # 신규 코인 프로젝트 정보 조회 생략
+
+프로젝트 정보(목적·서비스 설명)는 scripts/coin_info_cache.json 에 사람이 확인한 한국어
+요약으로 쌓인다. 캐시에 있는 코인은 다시 조회하지 않고, 신규 상장 코인만 외부에서
+확인 가능한 범위(공식 홈페이지·분류)를 조회해 캐시에 추가한다.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ import math
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -30,7 +36,12 @@ OUT = ROOT / "docs" / "data" / "alpha.json"
 ICON_DIR = ROOT / "docs" / "icons"
 ICON_SIZE = 64
 HIGHLIGHTS = ROOT / "scripts" / "highlights.json"
+INFO_CACHE = ROOT / "scripts" / "coin_info_cache.json"
 KST = timezone(timedelta(hours=9))
+
+# 캐시에 설명이 아직 없는 코인에 쓰는 안내 문구 (확인된 정보만 노출)
+INFO_PENDING = ""
+PLACEHOLDER_DETAIL = "확인된 프로젝트 설명이 없습니다. 발행 체인과 분류만 확인되었으니 공식 채널을 직접 확인하세요."
 
 HEADERS = {
     "accept": "*/*",
@@ -202,7 +213,126 @@ def whale_bonus(vr: float) -> int:
     return 0
 
 
-def build(raw: list[dict], now: datetime, fetch_icons: bool = True) -> dict:
+def info_key(chain: str, contract: str, symbol: str) -> str:
+    """프로젝트 정보 캐시 키 — 컨트랙트 주소 기준(없으면 심볼)."""
+    chain = (chain or "").lower()
+    contract = (contract or "").lower()
+    if contract:
+        return f"{chain}:{contract}"
+    return f"sym:{(symbol or '').upper()}"
+
+
+def load_info_cache() -> dict:
+    if not INFO_CACHE.exists():
+        return {}
+    try:
+        return json.loads(INFO_CACHE.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  coin_info_cache.json 읽기 실패(무시): {exc}", file=sys.stderr)
+        return {}
+
+
+CATEGORY_BY_TAG = [
+    ("Meme", "밈"), ("AI", "AI"), ("DeFAI", "AI"), ("Tokenized", "RWA"),
+    ("Real World Assets", "RWA"), ("DePIN", "DePIN"), ("Gaming", "게임"),
+    ("Collectibles", "NFT"), ("Stablecoin", "스테이블코인"), ("Payment", "결제"),
+    ("Decentralized Exchange", "DEX"), ("Layer 2", "L2"), ("Layer 1", "인프라"),
+    ("DeFi", "DeFi"), ("Launchpad", "런치패드"), ("Identity", "신원"),
+    ("Privacy", "프라이버시"), ("Interoperability", "크로스체인"),
+]
+
+
+def category_from_tags(tags: list[str]) -> str:
+    for tag in tags or []:
+        for needle, label in CATEGORY_BY_TAG:
+            if needle.lower() in str(tag).lower():
+                return label
+    return ""
+
+
+def fetch_new_info(t: dict) -> dict | None:
+    """신규 상장 코인 1건의 프로젝트 정보를 공개 소스에서 확인한다.
+
+    CoinMarketCap 공개 웹 API 의 코인 상세를 이름 기반 slug 로 찾고, 컨트랙트 주소나
+    심볼·이름이 일치할 때만 채택한다(다른 동명 코인을 잘못 붙이지 않기 위해).
+    한국어 요약은 사람이 확인해 캐시에 넣기 전까지 비워 두고, 확인된 분류와
+    공식 홈페이지만 채운다.
+    """
+    name = (t.get("name") or "").strip()
+    sym = (t.get("symbol") or "").strip()
+    contract = (t.get("contractAddress") or "").lower()
+    if not name and not sym:
+        return None
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    slug_sym = re.sub(r"[^a-z0-9]+", "-", sym.lower()).strip("-")
+    candidates = [c for c in dict.fromkeys(
+        [base] + [f"{base}-{i}" for i in range(2, 5)] + ([slug_sym] if slug_sym != base else [])) if c]
+    for slug in candidates:
+        url = ("https://api.coinmarketcap.com/data-api/v3/cryptocurrency/detail?slug="
+               + urllib.parse.quote(slug))
+        try:
+            req = urllib.request.Request(url, headers={
+                "accept": "application/json",
+                "user-agent": HEADERS["user-agent"],
+            })
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = (json.loads(r.read().decode()).get("data") or {})
+        except Exception:  # noqa: BLE001
+            return None
+        if not data.get("name"):
+            continue
+        addr_ok = any((p.get("contractAddress") or "").lower() == contract
+                      for p in (data.get("platforms") or [])) if contract else False
+        name_ok = (data.get("symbol") or "").upper() == sym.upper() and \
+                  (data.get("name") or "").lower() == name.lower()
+        if not (addr_ok or name_ok):
+            continue
+        tags = [g.get("name") for g in data.get("tags") or []]
+        websites = [u for u in (data.get("urls") or {}).get("website") or [] if u]
+        category = category_from_tags(tags)
+        return {
+            "purposeShort": f"신규 {category} 프로젝트" if category else "",
+            "purposeDetail": INFO_PENDING,
+            "category": category,
+            "website": websites[0] if websites else "",
+            "src": "cmc-auto",
+            "pending": True,
+            "checked": datetime.now(tz=KST).strftime("%Y-%m-%d"),
+        }
+    return None
+
+
+def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
+    """캐시의 프로젝트 설명을 붙이고, 캐시에 없는 신규 코인만 조회해 캐시에 추가한다."""
+    added = 0
+    for tok in tokens:
+        key = info_key(tok["chain"], tok["contract"], tok["symbol"])
+        info = cache.get(key)
+        if info is None:
+            info = cache.get(f"sym:{tok['symbol'].upper()}")
+        if info is None and lookup:
+            info = fetch_new_info({
+                "name": tok["name"], "symbol": tok["symbol"],
+                "contractAddress": tok["contract"],
+            })
+            if info is not None:
+                cache[key] = {"symbol": tok["symbol"], "name": tok["name"],
+                              "chain": tok["chain"], "contract": tok["contract"], **info}
+                added += 1
+        if info:
+            tok["purposeShort"] = info.get("purposeShort", "")
+            tok["purposeDetail"] = info.get("purposeDetail", "")
+            tok["website"] = info.get("website", "")
+            tok["category"] = info.get("category", "")
+        else:
+            tok["purposeShort"] = ""
+            tok["purposeDetail"] = ""
+            tok["website"] = ""
+            tok["category"] = ""
+    return added
+
+
+def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -307,6 +437,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True) -> dict:
             } if hl else None),
         })
 
+    info_cache = load_info_cache()
+    added = attach_info(tokens, info_cache, info_lookup)
+    if added:
+        INFO_CACHE.write_text(json.dumps(info_cache, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"신규 코인 프로젝트 정보 {added}건을 캐시에 추가했습니다.")
+
     tokens.sort(key=lambda x: -x["score"]["total"])
     for i, t in enumerate(tokens, 1):
         t["rank"] = i
@@ -336,6 +472,11 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True) -> dict:
             "avg_ratio": round(sum(ratios) / len(ratios), 4) if ratios else None,
             "source": API_URL,
             "highlights_count": sum(1 for t in tokens if t["highlight"]),
+            "purpose_count": sum(1 for t in tokens if t["purposeShort"]),
+            "purpose_detail_count": sum(
+                1 for t in tokens
+                if t["purposeDetail"] and t["purposeDetail"] != PLACEHOLDER_DETAIL),
+            "website_count": sum(1 for t in tokens if t["website"]),
         },
         "tokens": tokens,
     }
@@ -345,6 +486,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", help="저장된 API 응답 JSON (오프라인 생성용)")
     ap.add_argument("--no-icons", action="store_true", help="아이콘 내려받기 생략")
+    ap.add_argument("--no-info-lookup", action="store_true",
+                    help="캐시에 없는 신규 코인의 프로젝트 정보 조회 생략")
     args = ap.parse_args()
 
     if args.input:
@@ -355,7 +498,8 @@ def main() -> int:
         raw = fetch()
 
     now = datetime.now(tz=timezone.utc)
-    out = build(raw, now, fetch_icons=not args.no_icons)
+    out = build(raw, now, fetch_icons=not args.no_icons,
+                info_lookup=not args.no_info_lookup)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]

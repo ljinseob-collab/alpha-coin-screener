@@ -217,6 +217,11 @@
       // 스냅샷에 있던 로컬 아이콘·백커/이벤트는 유지, 스냅샷에 없던 코인은 API 아이콘
       icon: (prev && prev.icon) || raw.iconUrl || "",
       isNew: !prev,
+      // 프로젝트 설명·공식 사이트·분류는 스냅샷(alpha.json)에서 그대로 이어받는다
+      purposeShort: (prev && prev.purposeShort) || "",
+      purposeDetail: (prev && prev.purposeDetail) || "",
+      website: (prev && prev.website) || "",
+      category: (prev && prev.category) || "",
       price,
       eqPrice1B: eq1b === null ? null : pyRound(eq1b, 10),
       change24h: num(raw.percentChange24h),
@@ -385,8 +390,11 @@
   function passes(t) {
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
     if (state.q) {
+      // 심볼·이름·컨트랙트에 더해 프로젝트 설명과 분류(AI, DeFi, 게임 …)로도 찾는다
       const q = state.q.toLowerCase();
-      if (!(t.symbol.toLowerCase().includes(q) || (t.name || "").toLowerCase().includes(q) || (t.contract || "").toLowerCase().includes(q))) return false;
+      const hay = [t.symbol, t.name, t.contract, t.category, t.purposeShort, t.purposeDetail]
+        .map((x) => String(x || "").toLowerCase());
+      if (!hay.some((x) => x.includes(q))) return false;
     }
     if (t.ratio === null) return false;
     if (t.ratio * 100 > state.maxFloat) return false;
@@ -425,6 +433,7 @@
         <div class="coin-txt">
           <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
           <div class="coin-name">${esc(t.name)}</div>
+          ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
         </div>
       </div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
@@ -451,6 +460,7 @@
         <div class="c-txt">
           <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
           <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""} · <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+          ${t.purposeShort ? `<div class="c-purpose">${esc(t.purposeShort)}</div>` : ""}
         </div>
         <div class="c-score"><b>${t.score.total.toFixed(0)}</b><span>추천점수</span></div>
       </div>
@@ -648,6 +658,15 @@
         <div class="m-score"><b>${s.total.toFixed(0)}</b><span>추천점수 / 100+가점</span></div>
       </div>
       <div class="m-body">
+        <div class="m-sec">
+          <h3>📌 어떤 코인인가요?</h3>
+          <div class="m-purp">
+            ${t.category ? `<span class="cat-badge">${esc(t.category)}</span>` : ""}
+            ${t.purposeShort ? `<b class="purp-short">${esc(t.purposeShort)}</b>` : ""}
+            <p class="purp-detail">${esc(t.purposeDetail || "프로젝트 설명이 아직 확인되지 않았습니다.")}</p>
+            ${t.website ? `<div class="purp-actions"><a class="site-btn" href="${esc(t.website)}" target="_blank" rel="noopener nofollow">🌐 공식 사이트 ↗</a></div>` : ""}
+          </div>
+        </div>
         <div class="m-sec">
           <h3>점수 breakdown</h3>
           <div class="brk">
