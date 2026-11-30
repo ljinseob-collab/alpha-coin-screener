@@ -121,9 +121,12 @@
     return c === "BSC" ? "bsc" : c === "Ethereum" ? "eth" : c === "Solana" ? "sol" : c === "Base" ? "base" : "etc";
   }
 
-  function badgesHtml(list) {
+  function badgesHtml(list, limit) {
     if (!list || !list.length) return "";
-    return list.map((b) => `<span class="bdg ${b.k}" title="${b.w}점 가점">${BADGE_LBL[b.k] || esc(b.t)}${b.w ? " +" + b.w : ""}</span>`).join("");
+    const shown = limit ? list.slice(0, limit) : list;
+    const rest = list.length - shown.length;
+    const html = shown.map((b) => `<span class="bdg ${b.k}" title="${b.w}점 가점">${BADGE_LBL[b.k] || esc(b.t)}${b.w ? " +" + b.w : ""}</span>`).join("");
+    return html + (rest > 0 ? `<span class="bdg more" title="${esc(list.slice(limit).map((b) => b.t).join(", "))}">+${rest}</span>` : "");
   }
 
   /* ---------- 필터 ---------- */
