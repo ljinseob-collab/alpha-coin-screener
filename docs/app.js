@@ -19,6 +19,7 @@
     maxEqPrice: 0.2,
     maxPrice: Number.POSITIVE_INFINITY,
     minScore: 0,
+    buyOnly: false,
   };
 
   const PRESETS = {
@@ -572,6 +573,143 @@
     return t.price * (t.totalSupply / 1e9);
   }
 
+  /* ---------- 매수 · 매도 시점 기준 (crypto-whale-analyst) ----------
+     진입 시점 신호 → 분할 매수 3단계 → 원금 회수 + 시총 마일스톤 분할 익절 → 리스크 경고.
+     스냅샷(alpha.json)과 실시간 시세 모두 같은 토큰 필드로 계산하므로 값이 바뀌면 같이 바뀐다. */
+  const SIG_LBL = { buy: "🟢 매수검토", chase: "🔥 추격금지", watch: "🟡 관망", careful: "⛔ 주의" };
+  // 시총 마일스톤 후보 — 라운드 넘버. 작은 시총 구간도 있어야 +40%/+120%/+250% 세 단계가 채워진다.
+  const MCAP_LADDER = [
+    500e3, 1e6, 1.5e6, 2e6, 3e6,
+    5e6, 10e6, 15e6, 20e6, 30e6, 50e6,
+    100e6, 150e6, 200e6, 300e6, 500e6,
+    1e9, 2e9, 3e9, 5e9, 10e9, 20e9, 30e9, 50e9, 100e9,
+  ];
+  const MCAP_MIN_MULT = [1.4, 2.2, 3.5]; // 최소 +40% / +120% / +250%
+  const TP_SHARE = [40, 30, 30]; // 분할 익절 비중
+
+  function hasDelist(t) {
+    return (t.announcements || []).some((a) => a.type === "delist");
+  }
+
+  function pickMilestones(mcap) {
+    const out = [];
+    const near = MCAP_LADDER.filter((m) => m > mcap);
+    MCAP_MIN_MULT.forEach((mult) => {
+      const target = mcap * mult;
+      const pick = near.find((m) => m >= target && out.indexOf(m) < 0);
+      out.push(pick === undefined ? null : pick);
+    });
+    return out;
+  }
+
+  function getTradePlan(t) {
+    const liq = num(t.liquidity);
+    const chg = num(t.change24h);
+    const mcap = num(t.marketCap);
+    const fdv = num(t.fdv);
+    const price = num(t.price);
+    const ratioPct = t.ratio === null || t.ratio === undefined ? null : t.ratio * 100;
+    const eq = eq1b(t);
+    const vm = t.volMcap !== null && t.volMcap !== undefined ? num(t.volMcap) : mcap > 0 ? num(t.volume24h) / mcap : 0;
+    const delist = hasDelist(t);
+    const chgTxt = (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%";
+
+    /* 1) 진입 시점 신호 — 주의 > 추격금지 > 매수검토 > 관망 */
+    let key = "watch";
+    let why = [];
+    let reasons = [];
+    if (delist || liq < 100000) {
+      key = "careful";
+      if (delist) why.push("바이낸스 제거(상장폐지) 예고 공지가 있습니다.");
+      if (liq < 100000) why.push("유동성 " + fmtUsd(liq) + " — $100,000 미만이라 진입을 피합니다.");
+    } else if (chg >= 25) {
+      key = "chase";
+      why.push("24시간 " + chgTxt + " 급등 구간 — 추격 매수 금지, 눌림목을 기다립니다.");
+    } else {
+      if (vm >= 0.3 && chg >= -5 && chg < 20) {
+        reasons.push("거래량 유입/돌파 — 24h 거래량÷시총 " + (vm * 100).toFixed(0) + "% · 변동 " + chgTxt);
+      }
+      if (chg >= -15 && chg < 10 && ratioPct !== null && ratioPct <= 30 && eq !== null && eq <= 0.2) {
+        reasons.push("조용한 매집/조정 — 유통 " + ratioPct.toFixed(1) + "% · 1B 환산가 " + fmtPrice(eq) + " · 변동 " + chgTxt);
+      }
+      if (chg <= -15 && liq >= 500000) {
+        reasons.push("급락 후 안정 — 변동 " + chgTxt + " · 유동성 " + fmtUsd(liq) + " (지지 확인 후 소액 분할)");
+      }
+      if (reasons.length) {
+        key = "buy";
+        why = reasons.slice();
+      } else if (liq < 300000) {
+        why.push("유동성 " + fmtUsd(liq) + " ($100K-$300K) — 얇아서 관망합니다.");
+      } else {
+        why.push("뚜렷한 진입 신호가 없는 상승/횡보 구간이라 관망합니다.");
+      }
+    }
+    if (key === "buy") why.push("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
+
+    /* 2) 분할 매수 3단계 */
+    const pullback = chg >= 25; // 급등 구간이면 현재가 대신 눌림목만
+    const dcaDefs = pullback
+      ? [
+          { label: "1차", note: "-15% 눌림", mult: 0.85, share: null },
+          { label: "2차", note: "-25% 눌림", mult: 0.75, share: null },
+          { label: "3차", note: "-35% 눌림", mult: 0.65, share: null },
+        ]
+      : [
+          { label: "1차", note: "현재가 부근", mult: 1, share: 40 },
+          { label: "2차", note: "-15% 눌림", mult: 0.85, share: 35 },
+          { label: "3차", note: "-30% 눌림", mult: 0.7, share: 25 },
+        ];
+    const dcaRows = dcaDefs.map((d) => ({
+      label: d.label,
+      note: d.note,
+      price: price > 0 ? price * d.mult : null,
+      eq: eq !== null && price > 0 ? eq * d.mult : null,
+      share: d.share,
+    }));
+
+    /* 3) 매도 시점 — 원금 회수 +100%, 시총 마일스톤 3단계 */
+    const principal = price > 0 ? price * 2 : null;
+    const picks = mcap > 0 ? pickMilestones(mcap) : [null, null, null];
+    const milestones = picks.map((m, i) => {
+      const fallbackMult = [1.5, 2, 3][i];
+      const mult = m ? m / mcap : fallbackMult;
+      return {
+        label: (i + 1) + "단계",
+        mcap: m,
+        price: price > 0 ? price * mult : null,
+        ret: mult - 1,
+        share: TP_SHARE[i],
+        fallback: !m,
+      };
+    });
+
+    /* 4) 리스크 · 주의사항 */
+    const risks = [];
+    if (ratioPct !== null && ratioPct <= 25 && (fdv >= 100000000 || (mcap > 0 && fdv / mcap >= 4))) {
+      risks.push({ tone: "bad", text: "저유통·고FDV — 언락/매물 압력 주의, 장기 보유 비권장" });
+    }
+    if (liq < 300000 || (mcap > 0 && liq / mcap < 0.03)) {
+      risks.push({ tone: "warn", text: "유동성 얇음 — 슬리피지 주의, 소액 분할 필수" });
+    }
+    if (delist) {
+      risks.push({ tone: "bad", text: "제거(상장폐지) 예고 공지 — 거래 중단·가격 급락 위험" });
+    }
+
+    return {
+      key,
+      label: SIG_LBL[key],
+      why,
+      dca: { mode: pullback ? "pullback" : "standard", rows: dcaRows },
+      exit: { principal, milestones, fallback: picks.every((m) => !m) },
+      risks,
+    };
+  }
+
+  function sigChipHtml(t) {
+    const p = getTradePlan(t);
+    return `<span class="sig sig-${p.key}" title="${esc(p.why.join(" / "))}">${p.label}</span>`;
+  }
+
   /* ---------- 필터 ---------- */
   function passes(t) {
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
@@ -588,6 +726,7 @@
     if (eq === null || eq > state.maxEqPrice) return false;
     if (t.price > state.maxPrice) return false;
     if (t.score.total < state.minScore) return false;
+    if (state.buyOnly && getTradePlan(t).key !== "buy") return false;
     return true;
   }
 
@@ -622,6 +761,7 @@
           ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
         </div>
       </div>
+      <div class="col-sig">${sigChipHtml(t)}</div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
       <div class="score">
         <span class="score-v">${t.score.total.toFixed(0)}</span>
@@ -650,6 +790,7 @@
         </div>
         <div class="c-score"><b>${t.score.total.toFixed(0)}</b><span>추천점수</span></div>
       </div>
+      <div class="c-sig">${sigChipHtml(t)}</div>
       <div class="c-mid">
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
@@ -675,7 +816,7 @@
     }
     $("#list").innerHTML =
       `<div class="thead">
-        <div>#</div><div>코인</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
+        <div>#</div><div>코인</div><div>매수신호</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
         <div class="cell-n">실제 가격</div><div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
         <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
       </div>
@@ -889,6 +1030,74 @@
         </div>`;
   }
 
+  function fmtRetPct(r) {
+    return (r >= 0 ? "+" : "") + (r * 100).toFixed(0) + "%";
+  }
+
+  /* ---------- 상세: 매수 · 매도 시점 기준 ---------- */
+  function tradePlanHtml(t) {
+    const p = getTradePlan(t);
+    const why = p.why.map((w) => `<li>${esc(w)}</li>`).join("");
+    const dcaRows = p.dca.rows
+      .map((r) => `<tr>
+        <td class="tp-step">${r.label}</td>
+        <td>${esc(r.note)}</td>
+        <td class="num">${r.price === null ? "–" : fmtPrice(r.price)}</td>
+        <td class="num">${r.eq === null ? "–" : fmtPrice(r.eq)}</td>
+        <td class="num">${r.share === null ? "–" : r.share + "%"}</td>
+      </tr>`)
+      .join("");
+    const msRows = p.exit.milestones
+      .map((m) => {
+        const multTxt = String(Math.round((m.ret + 1) * 10) / 10);
+        return `<tr>
+        <td class="tp-step">${m.label}</td>
+        <td class="num">${m.mcap === null ? `<span class="tp-fb">가격 ×${multTxt}</span>` : fmtUsd(m.mcap)}</td>
+        <td class="num">${m.price === null ? "–" : fmtPrice(m.price)}</td>
+        <td class="num tp-ret">${fmtRetPct(m.ret)}</td>
+        <td class="num">${m.share}%</td>
+      </tr>`;
+      })
+      .join("");
+    const riskHtml = p.risks.length
+      ? `<div class="tp-risks">${p.risks
+          .map((r) => `<div class="tp-risk ${r.tone}"><span>${r.tone === "bad" ? "⛔" : "⚠️"}</span>${esc(r.text)}</div>`)
+          .join("")}</div>`
+      : `<p class="tp-note">특별한 위험 신호는 잡히지 않았습니다. 그래도 소액 분할과 손절 기준은 정해 두세요.</p>`;
+
+    return `<div class="m-sec tp-sec">
+        <h3>🐋 매수 · 매도 시점 기준</h3>
+        <div class="tp-card tp-${p.key}">
+          <span class="sig sig-${p.key}">${p.label}</span>
+          <ul class="tp-why">${why}</ul>
+        </div>
+        <div class="tp-block">
+          <div class="tp-sub">분할 매수 3단계 <span>${p.dca.mode === "pullback" ? "급등 구간 — 지금 추격 대신 눌림목 대기" : "현재가부터 40% / 35% / 25%로 나누어"}</span></div>
+          <table class="tp-table">
+            <thead><tr><th>단계</th><th>구분</th><th class="num">예상 가격</th><th class="num">1B 환산가</th><th class="num">비중</th></tr></thead>
+            <tbody>${dcaRows}</tbody>
+          </table>
+        </div>
+        <div class="tp-block">
+          <div class="tp-sub">매도 시점 — 원금 회수 우선 <span>2배에서 원금 100% 회수 → 수익금만 보유</span></div>
+          <div class="tp-principal">
+            <span class="tp-principal-k">원금 회수 +100% (2배)</span>
+            <b>${p.exit.principal === null ? "–" : fmtPrice(p.exit.principal)}</b>
+          </div>
+          <table class="tp-table">
+            <thead><tr><th>단계</th><th class="num">목표 시총</th><th class="num">예상 가격</th><th class="num">예상 수익률</th><th class="num">익절 비중</th></tr></thead>
+            <tbody>${msRows}</tbody>
+          </table>
+          <p class="tp-note">${p.exit.fallback ? "시총이 확인되지 않아 가격 배수(+50% / +100% / +200%)로 대체했습니다." : "시총이 오르면 같은 유통량을 가정해 개당 가격을 환산한 값입니다."}</p>
+        </div>
+        <div class="tp-block">
+          <div class="tp-sub">리스크 · 주의사항</div>
+          ${riskHtml}
+        </div>
+        <p class="tp-disc">참고용 기준 계산이며 투자 조언이 아닙니다.</p>
+      </div>`;
+  }
+
   function modalHtml(t) {
     const s = t.score;
     const slug = CHAIN_SLUG[t.chain] || (t.chain || "").toLowerCase();
@@ -911,6 +1120,7 @@
         <div class="m-score"><b>${s.total.toFixed(0)}</b><span>추천점수 / 100+가점</span></div>
       </div>
       <div class="m-body">
+${tradePlanHtml(t)}
         <div class="m-sec">
           <h3>📌 어떤 코인인가요?</h3>
           <div class="m-purp">
@@ -1036,6 +1246,8 @@ ${noticeSectionHtml(t)}
     $("#max-eq-price").value = Number.isFinite(state.maxEqPrice) ? state.maxEqPrice : "";
     $("#max-price").value = Number.isFinite(state.maxPrice) ? state.maxPrice : "";
     $("#min-score").value = state.minScore;
+    const bo = $("#buy-only");
+    if (bo) bo.checked = state.buyOnly;
   }
 
   function setPreset(p) {
@@ -1071,6 +1283,8 @@ ${noticeSectionHtml(t)}
       })
     );
     $("#q").addEventListener("input", debounce((e) => { state.q = e.target.value.trim(); render(); }, 160));
+    const buyOnly = $("#buy-only");
+    if (buyOnly) buyOnly.addEventListener("change", (e) => { state.buyOnly = e.target.checked; render(); });
     $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
     $("#toggle-cond").addEventListener("click", () => {
       const box = $("#cond-box");
@@ -1094,6 +1308,7 @@ ${noticeSectionHtml(t)}
       state.sort = "score"; $("#sort").value = "score";
       state.chain = "all";
       state.minScore = 0; $("#min-score").value = 0;
+      state.buyOnly = false;
       setPreset("core");
       renderCounts();
     });
@@ -1148,6 +1363,8 @@ ${noticeSectionHtml(t)}
     // 공지 매칭을 검증할 때 쓰는 읽기용 함수(같은 규칙을 스크립트와 공유하는지 확인)
     matchAnnouncements: matchAnnouncements,
     mergeNotices: mergeNotices,
+    // 매수·매도 시점 기준(검증용): getTradePlan(token)
+    getTradePlan: getTradePlan,
   };
 
   async function init() {
