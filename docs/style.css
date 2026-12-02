@@ -211,7 +211,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 표 ---------- */
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 84px 84px 72px 82px 62px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
+.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 84px 128px 72px 62px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
 .thead{
   height:38px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card-2);
   border-bottom:1px solid var(--line);letter-spacing:.01em;
@@ -287,6 +287,48 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .col-sig{justify-self:start}
 
+/* ---------- 가로형 [신호 | 추천점수] 통합 배지 ---------- */
+.sigscore{
+  display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;
+  border:1.5px solid transparent;border-radius:11px;background:var(--chip);
+  line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:middle;
+}
+.sigscore .ss-pill{
+  display:inline-block;border-radius:7px;padding:4px 8px;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;color:#fff;white-space:nowrap;
+}
+.sigscore .ss-num{display:inline-flex;align-items:baseline;gap:2px;font-size:15.5px;font-weight:850;letter-spacing:-.02em}
+.sigscore .ss-lbl{font-size:9px;font-weight:700;letter-spacing:0;opacity:.8}
+.col-sigscore{justify-self:start;min-width:0}
+
+/* 4가지 상태 색 */
+.sigscore.ss-buy{border-color:#10b981;background:#ecfdf5}
+.sigscore.ss-buy .ss-pill{background:#10b981;color:#fff}
+.sigscore.ss-buy .ss-num{color:#047857}
+.sigscore.ss-careful{border-color:#ef4444;background:#fef2f2}
+.sigscore.ss-careful .ss-pill{background:#ef4444;color:#fff}
+.sigscore.ss-careful .ss-num{color:#b91c1c}
+.sigscore.ss-chase{border-color:#f97316;background:#fff7ed}
+.sigscore.ss-chase .ss-pill{background:#f97316;color:#fff}
+.sigscore.ss-chase .ss-num{color:#c2410c}
+.sigscore.ss-watch{border-color:#d97706;background:#fffbeb}
+.sigscore.ss-watch .ss-pill{background:#d97706;color:#fff}
+.sigscore.ss-watch .ss-num{color:#b45309}
+@media (prefers-color-scheme: dark){
+  .sigscore.ss-buy{border-color:#10b981;background:#0d2a20}
+  .sigscore.ss-buy .ss-pill{background:#10b981;color:#04241a}
+  .sigscore.ss-buy .ss-num{color:#5fe0b0}
+  .sigscore.ss-careful{border-color:#ef4444;background:#2b1315}
+  .sigscore.ss-careful .ss-pill{background:#ef4444;color:#ffffff}
+  .sigscore.ss-careful .ss-num{color:#ff9b8a}
+  .sigscore.ss-chase{border-color:#f97316;background:#2b1a10}
+  .sigscore.ss-chase .ss-pill{background:#f97316;color:#2b1200}
+  .sigscore.ss-chase .ss-num{color:#ffa574}
+  .sigscore.ss-watch{border-color:#d97706;background:#2a2210}
+  .sigscore.ss-watch .ss-pill{background:#d97706;color:#241a02}
+  .sigscore.ss-watch .ss-num{color:#fbbf24}
+}
+
 /* 코인별 공지 뱃지 — 점수 가점이 아니라 '상태' 표시 */
 .bdg.notice{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
 .bdg.noticedel{background:var(--warn-soft);color:var(--bad);border-color:#f7cfc0}
@@ -331,6 +373,11 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .m-score b{display:block;font-size:24px;font-weight:850;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
 .m-score span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.m-sigscore{margin-left:auto;flex:0 0 auto}
+.sigscore.ss-modal{gap:9px;padding:5px 11px 5px 5px;border-radius:12px}
+.sigscore.ss-modal .ss-pill{font-size:11.5px;padding:5px 10px;border-radius:8px}
+.sigscore.ss-modal .ss-num{font-size:18px}
+.sigscore.ss-modal .ss-lbl{font-size:9.5px}
 /* 모달 헤더 아래 — 현재 실제 가격·24h 변동을 크게 */
 .m-pricebar{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:2px 20px 14px;margin-top:-4px}
 .mp-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
@@ -488,8 +535,11 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1150px){
-  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 82px 80px 66px 72px 58px 68px 80px 1fr;gap:6px}
+  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 80px 118px 66px 58px 68px 80px 1fr;gap:6px}
   .col-mcap,.col-since{display:none}
+  .sigscore{gap:5px;padding:2px 7px 2px 3px;border-radius:10px}
+  .sigscore .ss-pill{font-size:10px;padding:4px 6px}
+  .sigscore .ss-num{font-size:14px}
 }
 @media (max-width:820px){
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -513,20 +563,19 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-price{display:flex;align-items:baseline;gap:6px;margin-top:1px;font-size:17px;font-weight:850;letter-spacing:-.02em;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
   .c-price .chg{font-size:11.5px;font-weight:750}
   .c-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-  .c-score{text-align:right;line-height:1.05}
-  .c-score b{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--accent)}
-  .c-score span{display:block;font-size:10px;color:var(--muted);font-weight:700}
+  .c-sigscore{flex:0 0 auto;align-self:center;margin-left:2px}
+  .sigscore.ss-card{gap:5px;padding:2px 7px 2px 3px;border-radius:10px}
+  .sigscore.ss-card .ss-pill{font-size:10px;padding:3.5px 6px}
+  .sigscore.ss-card .ss-num{font-size:14.5px}
   .c-mid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin-top:10px}
   .c-mid>div{min-width:0}
   .c-k{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;letter-spacing:-.01em}
   .c-v{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
-  .c-sig{margin-top:7px}
-  .c-sig .sig{font-size:11.5px;padding:2px 8px}
   .c-bot{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}
   .c-bot .badges{justify-content:flex-start}
   .metrics{grid-template-columns:repeat(2,1fr)}
   .m-head{flex-wrap:wrap}
-  .m-score{margin-left:0}
+  .m-sigscore{margin-left:0}
   .topbar-inner{padding:10px 14px}
   main{padding:14px 14px 40px}
   .brand h1{font-size:16.5px}
@@ -545,4 +594,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-mid{gap:7px 3px}
   .c-k{font-size:9.5px}
   .c-v{font-size:11.5px}
+  .sigscore.ss-card{gap:4px;padding:2px 6px 2px 2px}
+  .sigscore.ss-card .ss-pill{font-size:9.5px;padding:3px 5px}
+  .sigscore.ss-card .ss-num{font-size:13.5px}
 }

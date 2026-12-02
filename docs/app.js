@@ -716,6 +716,20 @@
     return `<span class="sig sig-${p.key}" title="${esc(p.why.join(" / "))}">${p.label}</span>`;
   }
 
+  /* 가로형 [신호 | 추천점수] 통합 배지 — 목록·모바일 카드·상세 모달 공통 */
+  function sigScoreHtml(t, mode) {
+    const p = getTradePlan(t);
+    const n = t.score.total.toFixed(0);
+    const lbl = mode === "modal" ? `<span class="ss-lbl">추천점수</span>` : mode === "card" ? `<span class="ss-lbl">점</span>` : "";
+    const title = mode === "modal"
+      ? `추천점수 ${n}점 (기본 100점 만점 + 호재 가점) · ${p.why.join(" / ")}`
+      : `추천점수 ${n}점 · ${p.why.join(" / ")}`;
+    return `<span class="sigscore ss-${p.key}${mode ? " ss-" + mode : ""}" title="${esc(title)}">
+        <span class="ss-pill">${p.label}</span>
+        <span class="ss-num">${n}${lbl}</span>
+      </span>`;
+  }
+
   /* ---------- 필터 ---------- */
   function passes(t) {
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
@@ -768,12 +782,8 @@
         </div>
       </div>
       <div class="cell-n col-price"><b>${fmtPrice(t.price)}</b></div>
-      <div class="col-sig">${sigChipHtml(t)}</div>
+      <div class="col-sigscore">${sigScoreHtml(t, "row")}</div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-      <div class="score">
-        <span class="score-v">${t.score.total.toFixed(0)}</span>
-        <span class="score-bar"><i style="width:${Math.min(100, (t.score.total / 115) * 100).toFixed(0)}%"></i></span>
-      </div>
       <div class="cell-n">${fmtPct(t.ratio)}</div>
       <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
@@ -795,9 +805,8 @@
           <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""}</div>
           ${t.purposeShort ? `<div class="c-purpose">${esc(t.purposeShort)}</div>` : ""}
         </div>
-        <div class="c-score"><b>${t.score.total.toFixed(0)}</b><span>추천점수</span></div>
+        <div class="c-sigscore">${sigScoreHtml(t, "card")}</div>
       </div>
-      <div class="c-sig">${sigChipHtml(t)}</div>
       <div class="c-mid">
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
@@ -825,7 +834,7 @@
     }
     $("#list").innerHTML =
       `<div class="thead">
-        <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div>매수신호</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
+        <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div class="col-sigscore">매수신호·점수</div><div>체인</div><div class="cell-n">유통비율</div>
         <div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
         <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
       </div>
@@ -1128,7 +1137,7 @@
           <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
           <div class="m-name">${esc(t.name)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
         </div>
-        <div class="m-score"><b>${s.total.toFixed(0)}</b><span>추천점수 / 100+가점</span></div>
+        <div class="m-sigscore">${sigScoreHtml(t, "modal")}</div>
       </div>
       <div class="m-pricebar">
         <span class="mp-k">현재 실제 가격</span>
