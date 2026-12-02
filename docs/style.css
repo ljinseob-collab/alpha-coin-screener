@@ -211,7 +211,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 표 ---------- */
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 88px 72px 82px 62px 74px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
+.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 84px 84px 72px 82px 62px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
 .thead{
   height:38px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card-2);
   border-bottom:1px solid var(--line);letter-spacing:.01em;
@@ -254,6 +254,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .score-bar i{display:block;height:100%;border-radius:999px;background:var(--score-grad)}
 .cell-n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .cell-n small{color:var(--muted);font-size:11px}
+/* 실제 가격 — 코인명 바로 뒤에서 가장 먼저 눈에 들어오도록 기본 색·굵게 */
+.col-price b{font-weight:800;font-size:14px;color:var(--ink);letter-spacing:-.01em}
 .col-eq b{font-weight:800;color:var(--accent)}
 .float-cell{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .float-bar{width:100%;height:4px;border-radius:999px;background:var(--chip);overflow:hidden}
@@ -329,6 +331,17 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .m-score b{display:block;font-size:24px;font-weight:850;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
 .m-score span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+/* 모달 헤더 아래 — 현재 실제 가격·24h 변동을 크게 */
+.m-pricebar{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:2px 20px 14px;margin-top:-4px}
+.mp-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.mp-v{font-size:28px;font-weight:850;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.mp-chg{font-size:12.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:var(--chip);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mp-chg.up{background:#fdecec;color:var(--up);border:1px solid #f7d4d4}
+.mp-chg.down{background:#e9f0ff;color:var(--down);border:1px solid #d3e0fb}
+@media (prefers-color-scheme:dark){
+  .mp-chg.up{background:#2d1512;border-color:#52211c}
+  .mp-chg.down{background:#12213c;border-color:#1e3457}
+}
 
 .m-body{padding:0 20px 20px}
 .m-sec{margin-top:16px}
@@ -475,7 +488,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1000px){
-  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 84px 66px 72px 58px 68px 68px 80px 1fr;gap:8px}
+  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 78px 84px 66px 72px 58px 68px 80px 1fr;gap:8px}
   .col-mcap,.col-since{display:none}
 }
 @media (max-width:820px){
@@ -497,6 +510,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-txt{min-width:0;flex:1}
   .c-sym{font-weight:800;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
   .c-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-price{display:flex;align-items:baseline;gap:6px;margin-top:1px;font-size:17px;font-weight:850;letter-spacing:-.02em;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+  .c-price .chg{font-size:11.5px;font-weight:750}
   .c-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .c-score{text-align:right;line-height:1.05}
   .c-score b{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -504,6 +519,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-mid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px;margin-top:10px}
   .c-k{font-size:10.5px;color:var(--muted);font-weight:600}
   .c-v{font-size:12.5px;font-weight:750;font-variant-numeric:tabular-nums}
+  .c-v-hi{font-size:14px;font-weight:850;color:var(--ink)}
   .c-sig{margin-top:7px}
   .c-sig .sig{font-size:11.5px;padding:2px 8px}
   .c-bot{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}

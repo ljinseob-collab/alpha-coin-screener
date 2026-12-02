@@ -760,6 +760,7 @@
           ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
         </div>
       </div>
+      <div class="cell-n col-price"><b>${fmtPrice(t.price)}</b></div>
       <div class="col-sig">${sigChipHtml(t)}</div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
       <div class="score">
@@ -767,7 +768,6 @@
         <span class="score-bar"><i style="width:${Math.min(100, (t.score.total / 115) * 100).toFixed(0)}%"></i></span>
       </div>
       <div class="cell-n">${fmtPct(t.ratio)}</div>
-      <div class="cell-n">${fmtPrice(t.price)}</div>
       <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n">${fmtUsd(t.volume24h)}</div>
@@ -784,16 +784,17 @@
         ${iconHtml(t)}
         <div class="c-txt">
           <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-          <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""} · <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+          <div class="c-price">${fmtPrice(t.price)}<span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+          <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""}</div>
           ${t.purposeShort ? `<div class="c-purpose">${esc(t.purposeShort)}</div>` : ""}
         </div>
         <div class="c-score"><b>${t.score.total.toFixed(0)}</b><span>추천점수</span></div>
       </div>
       <div class="c-sig">${sigChipHtml(t)}</div>
       <div class="c-mid">
-        <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
+        <div><div class="c-k">실제 가격</div><div class="c-v c-v-hi">${fmtPrice(t.price)}</div></div>
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
-        <div><div class="c-k">실제 가격</div><div class="c-v">${fmtPrice(t.price)}</div></div>
+        <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
         <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)}</div></div>
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
@@ -815,8 +816,8 @@
     }
     $("#list").innerHTML =
       `<div class="thead">
-        <div>#</div><div>코인</div><div>매수신호</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
-        <div class="cell-n">실제 가격</div><div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
+        <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div>매수신호</div><div>체인</div><div>추천점수</div><div class="cell-n">유통비율</div>
+        <div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
         <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
       </div>
       <div class="cards">${rows.map(cardHtml).join("")}</div>
@@ -1109,6 +1110,8 @@
       bonusRows.push(`<div class="brk-row"><span class="brk-lbl">${BADGE_LBL[b.k] || esc(b.t)}</span><span class="brk-track"><i class="alt" style="width:${Math.min(100, b.w * 10)}%"></i></span><span class="brk-v">+${b.w}</span></div>`);
     });
     const hl = t.highlight;
+    const chg = t.change24h || 0;
+    const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
     return `
       <div class="m-head">
         ${iconHtml(t)}
@@ -1117,6 +1120,11 @@
           <div class="m-name">${esc(t.name)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
         </div>
         <div class="m-score"><b>${s.total.toFixed(0)}</b><span>추천점수 / 100+가점</span></div>
+      </div>
+      <div class="m-pricebar">
+        <span class="mp-k">현재 실제 가격</span>
+        <b class="mp-v">${fmtPrice(t.price)}</b>
+        <span class="mp-chg ${chgCls}">24h ${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span>
       </div>
       <div class="m-body">
 ${tradePlanHtml(t)}
