@@ -720,10 +720,20 @@
   function sigScoreHtml(t, mode) {
     const p = getTradePlan(t);
     const n = t.score.total.toFixed(0);
-    const lbl = mode === "modal" ? `<span class="ss-lbl">추천점수</span>` : mode === "card" ? `<span class="ss-lbl">점</span>` : "";
     const title = mode === "modal"
       ? `추천점수 ${n}점 (기본 100점 만점 + 호재 가점) · ${p.why.join(" / ")}`
       : `추천점수 ${n}점 · ${p.why.join(" / ")}`;
+    // 모바일 카드만 3줄 세로형 박스 — 위 상태 알약 / 가운데 큰 숫자 / 아래 작은 '추천점수'
+    // 알약은 진한 단색 배경이라 이모지가 묻히므로, 카드에서는 같은 문구를 흰 점으로 표시
+    if (mode === "card") {
+      const txt = p.label.replace(/^[^가-힣]+/, "");
+      return `<span class="sigscore ss-${p.key} ss-card" title="${esc(title)}">
+        <span class="ss-pill"><i class="ss-dot"></i>${txt}</span>
+        <span class="ss-num">${n}</span>
+        <span class="ss-lbl">추천점수</span>
+      </span>`;
+    }
+    const lbl = mode === "modal" ? `<span class="ss-lbl">추천점수</span>` : "";
     return `<span class="sigscore ss-${p.key}${mode ? " ss-" + mode : ""}" title="${esc(title)}">
         <span class="ss-pill">${p.label}</span>
         <span class="ss-num">${n}${lbl}</span>

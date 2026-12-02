@@ -564,9 +564,28 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-price .chg{font-size:11.5px;font-weight:750}
   .c-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .c-sigscore{flex:0 0 auto;align-self:center;margin-left:2px}
-  .sigscore.ss-card{gap:5px;padding:2px 7px 2px 3px;border-radius:10px}
-  .sigscore.ss-card .ss-pill{font-size:10px;padding:3.5px 6px}
-  .sigscore.ss-card .ss-num{font-size:14.5px}
+  /* 모바일 카드 전용 3줄 세로형 박스 — 1단 상태 알약 / 2단 큰 숫자 / 3단 '추천점수' */
+  .sigscore.ss-card{
+    display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;
+    width:102px;flex:0 0 102px;padding:5px 5px 6px;border-radius:12px;border-width:1.5px;
+    text-align:center;box-sizing:border-box;line-height:1;
+  }
+  .sigscore.ss-card .ss-pill{
+    display:block;width:100%;border-radius:8px;padding:5px 3px;margin:0;
+    font-size:10px;font-weight:800;letter-spacing:-.02em;text-align:center;
+  }
+  .sigscore.ss-card .ss-dot{
+    display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;
+    margin-right:4px;vertical-align:middle;position:relative;top:-.5px;
+  }
+  .sigscore.ss-card .ss-num{
+    display:block;margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;
+    line-height:1.02;text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .sigscore.ss-card .ss-lbl{
+    display:block;margin:0;font-size:9px;font-weight:700;letter-spacing:-.01em;
+    opacity:.6;text-align:center;
+  }
   .c-mid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin-top:10px}
   .c-mid>div{min-width:0}
   .c-k{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;letter-spacing:-.01em}
@@ -594,7 +613,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .c-mid{gap:7px 3px}
   .c-k{font-size:9.5px}
   .c-v{font-size:11.5px}
-  .sigscore.ss-card{gap:4px;padding:2px 6px 2px 2px}
-  .sigscore.ss-card .ss-pill{font-size:9.5px;padding:3px 5px}
-  .sigscore.ss-card .ss-num{font-size:13.5px}
+  .sigscore.ss-card{gap:2px;width:94px;flex:0 0 94px;padding:4px 3px 4px}
+  .sigscore.ss-card .ss-pill{font-size:9px;padding:3.5px 2px;letter-spacing:-.04em}
+  .sigscore.ss-card .ss-num{font-size:21px}
+  .sigscore.ss-card .ss-lbl{font-size:8px}
 }
