@@ -792,7 +792,6 @@
       </div>
       <div class="c-sig">${sigChipHtml(t)}</div>
       <div class="c-mid">
-        <div><div class="c-k">실제 가격</div><div class="c-v c-v-hi">${fmtPrice(t.price)}</div></div>
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
