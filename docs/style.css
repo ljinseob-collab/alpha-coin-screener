@@ -211,7 +211,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 표 ---------- */
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 84px 128px 72px 62px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
+.thead,.row{display:grid;grid-template-columns:36px minmax(160px,1.4fr) 84px 132px 72px 62px 74px 82px 86px 66px 1fr;align-items:center;gap:8px;padding:0 14px}
 .thead{
   height:38px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card-2);
   border-bottom:1px solid var(--line);letter-spacing:.01em;
@@ -299,7 +299,9 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .sigscore .ss-num{display:inline-flex;align-items:baseline;gap:2px;font-size:15.5px;font-weight:850;letter-spacing:-.02em}
 .sigscore .ss-lbl{font-size:9px;font-weight:700;letter-spacing:0;opacity:.75;margin-left:3px}
-.col-sigscore{justify-self:start;min-width:0}
+/* 목록 배지 — 칸 폭을 꽉 채워 4가지 상태 모두 같은 폭·같은 오른쪽 끝선 */
+.col-sigscore{justify-self:stretch;min-width:0}
+.row .col-sigscore .sigscore{width:100%;justify-content:space-between}
 
 /* 4가지 상태 색 */
 .sigscore.ss-buy{border-color:#10b981;background:#ecfdf5}
@@ -358,13 +360,19 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
   width:min(680px,100%);max-height:min(88vh,880px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);
 }
-.modal-x{
-  position:sticky;top:0;float:right;margin:10px 10px 0 0;width:32px;height:32px;border-radius:999px;
-  border:1px solid var(--line);background:var(--card-2);color:var(--muted);font-size:13px;z-index:2;
+/* 닫기 버튼 — 흐름에서 빠진 채 오른쪽 위에 고정. 히어로 내용 폭은 줄이지 않는다 */
+.modal-headbar{
+  position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
+  padding:10px 20px 0;margin-bottom:-42px;pointer-events:none;
 }
-/* 모달 상단 히어로 — 아이콘·제목 / 가격줄(좌) + 신호·점수 배지(우) */
-.m-hero{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;padding:20px 20px 14px}
-.m-head{display:flex;gap:12px;align-items:center;flex:1 1 auto;min-width:0;padding:0}
+.modal-x{
+  width:32px;height:32px;border-radius:999px;padding:0;line-height:1;
+  border:1px solid var(--line);background:var(--card-2);color:var(--muted);font-size:13px;
+  display:flex;align-items:center;justify-content:center;pointer-events:auto;
+}
+/* 모달 상단 히어로 — 아이콘·제목(1줄) / 가격줄(좌) + 신호·점수 배지(우) */
+.m-hero{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:12px;row-gap:0;padding:20px 20px 14px}
+.m-head{display:flex;gap:12px;align-items:center;flex:1 0 100%;min-width:0;padding:0 44px 0 0}
 .m-hd-txt{min-width:0}
 .m-head img,.m-head .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--chip);flex:0 0 46px}
 .m-head .ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted)}
@@ -376,13 +384,16 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .m-score b{display:block;font-size:24px;font-weight:850;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
 .m-score span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
-.m-sigscore{margin-left:auto;flex:0 0 auto}
+.m-sigscore{order:3;margin-left:auto;flex:0 0 auto}
 .sigscore.ss-modal{gap:9px;padding:5px 11px 5px 5px;border-radius:12px}
 .sigscore.ss-modal .ss-pill{font-size:11.5px;padding:5px 10px;border-radius:8px}
 .sigscore.ss-modal .ss-num{font-size:18px;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.05}
 .sigscore.ss-modal .ss-lbl{font-size:9px;margin-left:0;opacity:.7;letter-spacing:.02em}
 /* 모달 헤더 아래 — 현재 실제 가격·24h 변동을 크게 */
-.m-pricebar{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;flex:1 0 100%;padding:0;margin-top:10px}
+.m-pricebar{
+  order:2;display:flex;align-items:baseline;column-gap:9px;row-gap:2px;flex-wrap:wrap;
+  flex:1 1 0%;min-width:0;padding:0;margin-top:10px;
+}
 .mp-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .mp-v{font-size:28px;font-weight:850;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .mp-chg{font-size:12.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:var(--chip);color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -598,13 +609,9 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .metrics{grid-template-columns:repeat(2,1fr)}
   /* 모바일 상세 모달 — 가격과 신호·점수 배지를 한 줄에 나란히 */
   .m-hero{padding:14px 20px 12px;column-gap:6px;align-items:flex-end;row-gap:0}
-  .m-head{flex:1 0 100%;gap:10px}
+  .m-head{gap:10px;padding-right:40px}
   .m-head img,.m-head .ph{width:40px;height:40px;flex:0 0 40px}
-  .m-sigscore{order:3;margin-left:0;flex:0 0 auto}
-  .m-pricebar{
-    order:2;flex:1 1 0%;min-width:0;margin-top:8px;
-    display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px;
-  }
+  .m-pricebar{margin-top:8px;align-items:center;column-gap:6px}
   .mp-k{flex:1 0 100%;font-size:9.5px;line-height:1.15;letter-spacing:.01em}
   .mp-v{font-size:clamp(18px,5.1vw,21px);line-height:1.1;white-space:nowrap}
   .mp-chg{font-size:10px;padding:2px 6px;border-radius:6px;white-space:nowrap;align-self:center}
