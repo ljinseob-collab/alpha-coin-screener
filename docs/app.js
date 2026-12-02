@@ -625,7 +625,7 @@
     } else if (chg >= 25) {
       key = "chase";
       why.push("24시간 " + chgTxt + " 급등 구간 — 추격 매수 금지, 눌림목을 기다립니다.");
-    } else {
+    } else if (liq >= 300000) {
       if (vm >= 0.3 && chg >= -5 && chg < 20) {
         reasons.push("거래량 유입/돌파 — 24h 거래량÷시총 " + (vm * 100).toFixed(0) + "% · 변동 " + chgTxt);
       }
@@ -637,14 +637,13 @@
       }
       if (reasons.length) {
         key = "buy";
-        why = reasons.slice();
-      } else if (liq < 300000) {
-        why.push("유동성 " + fmtUsd(liq) + " ($100K-$300K) — 얇아서 관망합니다.");
+        why = reasons.concat("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
       } else {
         why.push("뚜렷한 진입 신호가 없는 상승/횡보 구간이라 관망합니다.");
       }
+    } else {
+      why.push("유동성 " + fmtUsd(liq) + " ($100K-$300K) — 얇아서 관망합니다.");
     }
-    if (key === "buy") why.push("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
 
     /* 2) 분할 매수 3단계 */
     const pullback = chg >= 25; // 급등 구간이면 현재가 대신 눌림목만
