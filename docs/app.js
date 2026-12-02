@@ -357,6 +357,13 @@
     return String(v);
   }
 
+  // 보유자 수 — 카드 칸이 좁아 13.7K · 2.27M 처럼 짧게. 값이 없으면 –
+  function fmtHolders(v) {
+    const n = num(v);
+    if (!n) return "–";
+    return fmtNum(n);
+  }
+
   function fmtPct(r) {
     if (r === null || r === undefined) return "–";
     const v = r * 100;
@@ -794,7 +801,10 @@
       <div class="c-mid">
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
+        <div><div class="c-k">유동성</div><div class="c-v">${fmtUsd(t.liquidity)}</div></div>
+        <div><div class="c-k">홀더</div><div class="c-v">${fmtHolders(t.holders)}</div></div>
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
+        <div><div class="c-k">FDV</div><div class="c-v">${fmtUsd(t.fdv)}</div></div>
         <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)}</div></div>
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
