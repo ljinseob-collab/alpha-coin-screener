@@ -488,7 +488,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1150px){
-  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 82px 80px 66px 72px 58px 68px 80px 1fr;gap:8px}
+  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 82px 80px 66px 72px 58px 68px 80px 1fr;gap:6px}
   .col-mcap,.col-since{display:none}
 }
 @media (max-width:820px){
