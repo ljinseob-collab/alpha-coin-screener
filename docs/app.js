@@ -1141,18 +1141,20 @@
     const chg = t.change24h || 0;
     const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
     return `
-      <div class="m-head">
-        ${iconHtml(t)}
-        <div>
-          <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-          <div class="m-name">${esc(t.name)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
+      <div class="m-hero">
+        <div class="m-head">
+          ${iconHtml(t)}
+          <div class="m-hd-txt">
+            <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
+            <div class="m-name">${esc(t.name)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
+          </div>
         </div>
         <div class="m-sigscore">${sigScoreHtml(t, "modal")}</div>
-      </div>
-      <div class="m-pricebar">
-        <span class="mp-k">현재 실제 가격</span>
-        <b class="mp-v">${fmtPrice(t.price)}</b>
-        <span class="mp-chg ${chgCls}">24h ${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span>
+        <div class="m-pricebar">
+          <span class="mp-k">현재 실제 가격</span>
+          <b class="mp-v">${fmtPrice(t.price)}</b>
+          <span class="mp-chg ${chgCls}">24h ${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span>
+        </div>
       </div>
       <div class="m-body">
 ${tradePlanHtml(t)}
