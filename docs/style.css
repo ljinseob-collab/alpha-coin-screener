@@ -549,7 +549,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1150px){
-  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 80px 118px 66px 58px 68px 80px 1fr;gap:6px}
+  .thead,.row{grid-template-columns:36px minmax(130px,1.3fr) 80px 126px 66px 58px 68px 80px 1fr;gap:6px}
   .col-mcap,.col-since{display:none}
   .sigscore{gap:5px;padding:2px 7px 2px 3px;border-radius:10px}
   .sigscore .ss-pill{font-size:10px;padding:4px 6px}
