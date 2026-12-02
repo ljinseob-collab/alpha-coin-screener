@@ -550,6 +550,61 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .foot b{color:var(--ink-2)}
 .foot-links a{color:var(--accent);font-weight:700;text-decoration:none}
 
+/* ---------- 바이낸스 Web3 지갑 레퍼럴 카드 (푸터·상세 모달) ---------- */
+.ref-card{
+  display:flex;align-items:center;gap:16px;
+  border:1px solid var(--accent-line);background:var(--accent-soft);
+  border-radius:12px;padding:13px 14px;margin-top:6px;
+  color:var(--ink-2);line-height:1.5;text-align:left;
+}
+.ref-main{flex:1 1 auto;min-width:0}
+.ref-title{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.35;margin:0 0 3px;word-break:keep-all}
+.ref-desc{font-size:12px;margin:0;color:var(--ink-2);word-break:keep-all}
+.ref-desc b{color:var(--ink);font-weight:800}
+.ref-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px}
+.ref-btn{
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  background:var(--accent-2);color:#1a1400;border-radius:8px;padding:7px 12px;
+  font-size:12px;font-weight:800;line-height:1.2;text-decoration:none;
+}
+.ref-btn:hover{filter:brightness(.95)}
+.ref-copy{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--accent-line);background:var(--card);border-radius:8px;
+  padding:6px 9px;font-size:12px;color:var(--ink-2);line-height:1.2;
+}
+.ref-copy code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink);
+}
+.ref-copy-lbl{font-size:10.5px;font-weight:700;color:var(--accent);border-left:1px solid var(--accent-line);padding-left:6px;white-space:nowrap}
+.ref-copy.done{border-color:var(--ok)}
+.ref-copy.done .ref-copy-lbl{color:var(--ok);border-left-color:var(--ok)}
+.ref-note{font-size:10.5px;color:var(--muted);margin:7px 0 0;word-break:keep-all}
+.ref-note a{color:var(--accent);font-weight:700;text-decoration:none}
+.ref-qr{
+  flex:0 0 auto;display:block;background:#fff;padding:4px;border-radius:9px;
+  border:1px solid var(--line);line-height:0;
+}
+.ref-qr img{display:block;width:104px;height:104px;border-radius:5px}
+/* 상세 모달 맨 아래 — 카드 안에 들어가므로 배경·여백을 한 단계 낮춘다 */
+.ref-card--modal{margin-top:18px;padding:12px;gap:12px;background:var(--card-2);border-color:var(--line)}
+.ref-card--modal .ref-title{font-size:12.5px}
+.ref-card--modal .ref-desc{font-size:11.5px}
+.ref-card--modal .ref-actions{margin-top:8px}
+.ref-card--modal .ref-btn{font-size:11.5px;padding:6px 10px}
+.ref-card--modal .ref-note{font-size:10px;margin-top:6px}
+.ref-card--modal .ref-qr img{width:80px;height:80px}
+@media (max-width:520px){
+  .ref-card{gap:11px;padding:12px}
+  .ref-qr img{width:68px;height:68px}
+  .ref-qr{padding:3px;border-radius:8px}
+  .ref-title{font-size:12px}
+  .ref-desc{font-size:11.5px}
+  .ref-btn{font-size:11.5px;padding:6px 10px}
+  .ref-card--modal .ref-qr img{width:76px;height:76px}
+}
+
 /* ---------- 반응형 ---------- */
 @media (max-width:1150px){
   .thead,.row{grid-template-columns:36px minmax(128px,1.3fr) 92px 132px 66px 58px 68px 80px 1fr;gap:6px}

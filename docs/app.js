@@ -80,6 +80,15 @@
   const AUTO_KEY = "alphaScreener.liveAuto";
   const CHAIN_GROUPS = ["BSC", "Ethereum", "Solana", "Base"];
 
+  /* ---------- 바이낸스 Web3 지갑 레퍼럴 ----------
+     알파코인은 바이낸스 Web3 지갑에서 거래하므로 상세 창·푸터에 같은 레퍼럴을 둡니다.
+     코드 FJ42B7BW = Web3 지갑 수수료 최대 10% 할인 (tistory-blogger-rules.md에서 확인한 링크). */
+  const REF_CODE = "FJ42B7BW";
+  const REF_WEB3_URL = "https://web3.binance.com/m/referral?ref=" + REF_CODE;
+  const REF_CEX_URL =
+    "https://www.binance.com/referral/earn-together/refer2earn-usdc/claim?hl=en&ref=GRO_28502_14HTX&utm_medium=web_share_copy&utm_source=referral_entrance";
+  const REF_QR = "assets/binance-web3-referral-qr.png";
+
   function num(v) {
     const x = typeof v === "number" ? v : parseFloat(v);
     return Number.isFinite(x) ? x : 0;
@@ -1232,7 +1241,29 @@ ${noticeSectionHtml(t)}
           </div>
           <p class="m-note">점수는 이 사이트의 개인 기준으로 계산한 값이며 투자 권유가 아닙니다. 상장 폐지·유동성 급감·컨트랙트 위험이 있는 코인이 있으니 직접 확인하세요.</p>
         </div>
+${refCardHtml()}
       </div>`;
+  }
+
+  /* 상세 창 맨 아래 — 바이낸스 Web3 지갑 레퍼럴 카드(QR·코드 복사). 푸터와 같은 내용입니다. */
+  function refCardHtml() {
+    return `
+        <section class="ref-card ref-card--modal" aria-labelledby="m-ref-title">
+          <div class="ref-main">
+            <h3 class="ref-title" id="m-ref-title">바이낸스 Web3 지갑으로 알파코인 거래하기</h3>
+            <p class="ref-desc">레퍼럴 코드 <b>${REF_CODE}</b> · 스왑·거래 수수료 <b>최대 10% 할인</b></p>
+            <div class="ref-actions">
+              <a class="ref-btn" href="${REF_WEB3_URL}" target="_blank" rel="noopener noreferrer">Web3 지갑 열기 / 가입하기 ↗</a>
+              <button type="button" class="ref-copy" data-copy-code="${REF_CODE}" aria-label="바이낸스 Web3 지갑 레퍼럴 코드 ${REF_CODE} 복사">
+                <code>${REF_CODE}</code><span class="ref-copy-lbl">복사</span>
+              </button>
+            </div>
+            <p class="ref-note">휴대폰 카메라로 QR을 찍어도 같은 링크로 갑니다. 일반 거래소 가입은 <a href="${REF_CEX_URL}" target="_blank" rel="noopener noreferrer">리워드형 최대 400 USDC 링크</a>를 쓰세요.</p>
+          </div>
+          <a class="ref-qr" href="${REF_WEB3_URL}" target="_blank" rel="noopener noreferrer" aria-label="바이낸스 Web3 지갑 레퍼럴 QR — 새 창에서 열기">
+            <img src="${REF_QR}" width="80" height="80" alt="바이낸스 Web3 지갑 추천인 ${REF_CODE} QR 코드" loading="lazy" decoding="async">
+          </a>
+        </section>`;
   }
 
   function findToken(sym, contract) {
@@ -1368,6 +1399,26 @@ ${noticeSectionHtml(t)}
           cp.textContent = "복사됨";
           setTimeout(() => (cp.textContent = "복사"), 1400);
         }).catch(() => {});
+      }
+    });
+    // 레퍼럴 코드 복사 — 상세 창·푸터 공통(누르고 1.6초 동안 '복사됨' 표시)
+    document.addEventListener("click", (e) => {
+      const cp = e.target.closest("[data-copy-code]");
+      if (!cp) return;
+      const lbl = cp.querySelector(".ref-copy-lbl");
+      const done = (ok) => {
+        if (!lbl) return;
+        cp.classList.toggle("done", ok);
+        lbl.textContent = ok ? "복사됨 ✓" : "복사 실패";
+        setTimeout(() => {
+          cp.classList.remove("done");
+          lbl.textContent = "복사";
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cp.dataset.copyCode).then(() => done(true)).catch(() => done(false));
+      } else {
+        done(false);
       }
     });
     document.addEventListener("keydown", (e) => {
