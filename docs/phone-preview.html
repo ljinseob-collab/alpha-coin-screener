@@ -2,19 +2,21 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>mobile preview 1120 / 390 / 360</title>
+<title>width preview</title>
 <style>
-  html,body{margin:0;padding:0;background:#2a2d33}
-  body{display:flex;justify-content:center;align-items:flex-start;gap:20px;padding:10px}
-  iframe{border:0;background:#fff;display:block;height:1500px}
-  #f1120{width:1120px}
-  #f390{width:390px}
-  #f360{width:360px}
+  html,body{margin:0;padding:0;background:#2a2d33;overflow:hidden}
+  iframe{border:0;background:#fff;display:block;position:absolute;top:0;left:0}
 </style>
 </head>
 <body>
-<iframe id="f1120" src="./index.html" title="1120px 미리보기"></iframe>
-<iframe id="f390" src="./index.html" title="390px 미리보기"></iframe>
-<iframe id="f360" src="./index.html" title="360px 미리보기"></iframe>
+<iframe id="f" src="./index.html" title="width preview"></iframe>
+<script>
+  var p = new URLSearchParams(location.search);
+  var w = parseInt(p.get('w') || '390', 10);
+  var h = parseInt(p.get('h') || '1400', 10);
+  var f = document.getElementById('f');
+  f.style.width = w + 'px';
+  f.style.height = h + 'px';
+</script>
 </body>
 </html>
