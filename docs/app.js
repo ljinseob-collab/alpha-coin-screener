@@ -13,6 +13,7 @@
     openContract: null,
     preset: "core",
     chain: "all",
+    kind: "all", // 전체 · 일반 코인 · 주식 코인
     q: "",
     sort: "score",
     maxFloat: 25,
@@ -48,6 +49,23 @@
     hot: "🔥 핫",
     backer: "🏢 백커",
   };
+
+  const KIND_LBL = { all: "", coin: " \u00b7 \uc77c\ubc18 \ucf54\uc778", stock: " \u00b7 \ud83d\udcc8 \uc8fc\uc2dd \ucf54\uc778" };
+
+  /* ---------- 주식 코인(토큰화 주식·ETF) 판별 ----------
+     바이낸스 알파에는 Ondo가 발행한 토큰화 주식·ETF가 섞여 있고, 이름이 "(Ondo)"로 끝납니다
+     (예: SNOWon = Snowflake (Ondo), UBERon, SQQQon). 심볼이 on으로 끝나는지만 보면
+     Anon(HeyAnon, AI)·AEON·RION 같은 일반 코인을 잘못 잡으므로 이름의 "(Ondo)" 표기를 기준으로 봅니다. */
+  const STOCK_RE = /\(\s*Ondo\b[^)]*\)/i;
+
+  function isStockCoin(t) {
+    return STOCK_RE.test(String((t && t.name) || ""));
+  }
+
+  function stockTagHtml(t, cls) {
+    if (!isStockCoin(t)) return "";
+    return `<span class="bdg stock${cls ? " " + cls : ""}" title="Ondo\uac00 \ubc1c\ud589\ud55c \ud1a0\ud070\ud654 \uc8fc\uc2dd\u00b7ETF">\ud83d\udcc8 \uc8fc\uc2dd</span>`;
+  }
 
   /* ---------- 바이낸스 공지(코인별 매칭) ----------
      scripts/update_data.py 와 같은 API·같은 규칙입니다. 스냅샷(alpha.json)의 공지를
@@ -750,13 +768,21 @@
   }
 
   /* ---------- 필터 ---------- */
-  function passes(t) {
+  function kindOf(t) {
+    return isStockCoin(t) ? "stock" : "coin";
+  }
+
+  // skipKind: 분류(전체·일반·주식)만 빼고 나머지 조건으로 거른다 — 분류 버튼의 종목 수를 셀 때
+  function passes(t, skipKind) {
+    if (!skipKind && state.kind !== "all" && kindOf(t) !== state.kind) return false;
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
     if (state.q) {
       // 심볼·이름·컨트랙트에 더해 프로젝트 설명과 분류(AI, DeFi, 게임 …)로도 찾는다
+      // 주식 코인은 "주식"으로도 검색되게 한다
       const q = state.q.toLowerCase();
       const hay = [t.symbol, t.name, t.contract, t.category, t.purposeShort, t.purposeDetail, t.descriptionEn]
         .map((x) => String(x || "").toLowerCase());
+      if (isStockCoin(t)) hay.push("\uc8fc\uc2dd \ud1a0\ud070\ud654\uc8fc\uc2dd \ud1a0\ud070\ud654 \uc8fc\uc2dd\ucf54\uc778");
       if (!hay.some((x) => x.includes(q))) return false;
     }
     if (t.ratio === null) return false;
@@ -795,7 +821,7 @@
       <div class="coin">
         ${iconHtml(t)}
         <div class="coin-txt">
-          <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
+          <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} ${stockTagHtml(t)} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
           <div class="coin-name">${esc(t.name)}</div>
           ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
         </div>
@@ -837,18 +863,39 @@
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
       <div class="c-bot">
-        <div class="badges">${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
+        <div class="badges">${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
   }
 
+  // 프리셋(유통·환산가·점수) 조건만 잠시 풀어 보고 세는 함수 — 빈 목록에서 '전체 활성' 안내에 쓴다
+  function countWithoutPreset() {
+    const saved = { maxFloat: state.maxFloat, maxEqPrice: state.maxEqPrice, maxPrice: state.maxPrice, minScore: state.minScore };
+    state.maxFloat = 100;
+    state.maxEqPrice = Number.POSITIVE_INFINITY;
+    state.maxPrice = Number.POSITIVE_INFINITY;
+    state.minScore = 0;
+    const n = state.tokens.filter((t) => passes(t, false)).length;
+    Object.assign(state, saved);
+    return n;
+  }
+
   function render() {
-    const rows = sorted(state.tokens.filter(passes));
+    renderCounts();
+    const rows = sorted(state.tokens.filter((t) => passes(t, false)));
     const base = PRESETS[state.preset] ? PRESETS[state.preset].title : "직접 설정한 조건";
-    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base;
+    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + (KIND_LBL[state.kind] || "");
     $("#list-count").textContent = `${rows.length}종목`;
     if (!rows.length) {
-      $("#list").innerHTML = `<div class="empty">조건에 맞는 코인이 없습니다. 조건을 조금 풀어 보세요.</div>`;
+      const alt = countWithoutPreset();
+      const kindTxt = state.kind === "stock" ? "주식 코인" : state.kind === "coin" ? "일반 코인" : "";
+      const why = state.kind === "stock"
+        ? `<p class="empty-why">주식 코인은 유통비율이 100%로 잡혀 유통·1B 환산가 조건을 거는 프리셋에는 걸리지 않습니다.</p>`
+        : "";
+      const more = alt > 0
+        ? `<button type="button" class="empty-more" data-act="relax">${kindTxt || "전체 활성"} 전체 보기 (${alt}종목)</button>`
+        : "";
+      $("#list").innerHTML = `<div class="empty">조건에 맞는 코인이 없습니다. 조건을 조금 풀어 보세요.${why}${more}</div>`;
       return;
     }
     $("#list").innerHTML =
@@ -1027,11 +1074,23 @@
   function renderCounts() {
     const all = state.tokens;
     const inChain = (t) => state.chain === "all" || t.chainGroup === state.chain;
-    const core = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.25 && eq1b(t) !== null && eq1b(t) <= 0.2).length;
-    const loose = all.filter((t) => inChain(t) && t.ratio !== null && t.ratio <= 0.3 && eq1b(t) !== null && eq1b(t) <= 0.25).length;
+    const ofKind = (t) => state.kind === "all" || kindOf(t) === state.kind;
+
+    // 분류 세그먼트 — 지금 걸린 조건(프리셋·체인·검색·매수검토·조건 직접 조정)에서
+    // 분류만 빼고 세어, 전체 = 일반 + 주식 이 되도록 한다
+    const base = all.filter((t) => passes(t, true));
+    const nStock = base.filter(isStockCoin).length;
+    const segAll = $("#kind-all"), segCoin = $("#kind-coin"), segStock = $("#kind-stock");
+    if (segAll) segAll.textContent = base.length;
+    if (segCoin) segCoin.textContent = base.length - nStock;
+    if (segStock) segStock.textContent = nStock;
+
+    // 프리셋 — 지금 고른 분류·체인에서 그 기준을 통과하는 종목 수
+    const core = all.filter((t) => ofKind(t) && inChain(t) && t.ratio !== null && t.ratio <= 0.25 && eq1b(t) !== null && eq1b(t) <= 0.2).length;
+    const loose = all.filter((t) => ofKind(t) && inChain(t) && t.ratio !== null && t.ratio <= 0.3 && eq1b(t) !== null && eq1b(t) <= 0.25).length;
     $("#cnt-core").textContent = core;
     $("#cnt-loose").textContent = loose;
-    $("#cnt-all").textContent = all.filter(inChain).length;
+    $("#cnt-all").textContent = all.filter((t) => ofKind(t) && inChain(t)).length;
     $("#chain-all").textContent = all.length;
     $("#chain-bsc").textContent = all.filter((t) => t.chainGroup === "BSC").length;
   }
@@ -1155,7 +1214,7 @@
           ${iconHtml(t)}
           <div class="m-hd-txt">
             <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-            <div class="m-name">${esc(t.name)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
+            <div class="m-name">${esc(t.name)} ${stockTagHtml(t)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
           </div>
         </div>
         <div class="m-sigscore">${sigScoreHtml(t, "modal")}</div>
@@ -1170,8 +1229,11 @@ ${tradePlanHtml(t)}
         <div class="m-sec">
           <h3>📌 어떤 코인인가요?</h3>
           <div class="m-purp">
-            ${t.category ? `<span class="cat-badge">${esc(t.category)}</span>` : ""}
+            ${isStockCoin(t)
+              ? `<span class="cat-badge stock" title="Ondo가 발행한 토큰화 주식·ETF">📈 주식</span>${t.category ? `<span class="cat-badge sub">${esc(t.category)}</span>` : ""}`
+              : (t.category ? `<span class="cat-badge">${esc(t.category)}</span>` : "")}
             ${t.purposeShort ? `<b class="purp-short">${esc(t.purposeShort)}</b>` : ""}
+            ${isStockCoin(t) ? `<p class="purp-note">Ondo가 발행한 토큰화 주식·ETF입니다. 일반 RWA 프로토콜 코인과 구분해 표시합니다.</p>` : ""}
             ${t.purposeDetail
               ? `<p class="purp-detail">${esc(t.purposeDetail)}</p>`
               : (t.descriptionEn
@@ -1310,6 +1372,11 @@ ${refCardHtml()}
   function syncControls() {
     document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
     document.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.chain === state.chain));
+    document.querySelectorAll(".seg-btn").forEach((b) => {
+      const on = b.dataset.kind === state.kind;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     $("#max-float").value = state.maxFloat;
     $("#max-eq-price").value = Number.isFinite(state.maxEqPrice) ? state.maxEqPrice : "";
     $("#max-price").value = Number.isFinite(state.maxPrice) ? state.maxPrice : "";
@@ -1346,7 +1413,13 @@ ${refCardHtml()}
       b.addEventListener("click", () => {
         state.chain = b.dataset.chain;
         syncControls();
-        renderCounts();
+        render();
+      })
+    );
+    document.querySelectorAll(".seg-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.kind = b.dataset.kind;
+        syncControls();
         render();
       })
     );
@@ -1375,6 +1448,7 @@ ${refCardHtml()}
       state.q = ""; $("#q").value = "";
       state.sort = "score"; $("#sort").value = "score";
       state.chain = "all";
+      state.kind = "all";
       state.minScore = 0; $("#min-score").value = 0;
       state.buyOnly = false;
       setPreset("core");
@@ -1382,6 +1456,7 @@ ${refCardHtml()}
     });
 
     $("#list").addEventListener("click", (e) => {
+      if (e.target.closest("[data-act='relax']")) { setPreset("all"); return; }
       const el = e.target.closest("[data-sym]");
       if (el) openModal(el.dataset.sym, el.dataset.contract);
     });
@@ -1453,6 +1528,9 @@ ${refCardHtml()}
     mergeNotices: mergeNotices,
     // 매수·매도 시점 기준(검증용): getTradePlan(token)
     getTradePlan: getTradePlan,
+    // 분류 필터 검증용: isStockCoin(token), state는 getter로만
+    isStockCoin: isStockCoin,
+    get kind() { return state.kind; },
   };
 
   async function init() {
