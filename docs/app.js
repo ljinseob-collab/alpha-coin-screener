@@ -611,6 +611,9 @@
      진입 시점 신호 → 분할 매수 3단계 → 원금 회수 + 시총 마일스톤 분할 익절 → 리스크 경고.
      스냅샷(alpha.json)과 실시간 시세 모두 같은 토큰 필드로 계산하므로 값이 바뀌면 같이 바뀐다. */
   const SIG_LBL = { buy: "🟢 매수검토", chase: "🔥 추격금지", watch: "🟡 관망", careful: "⛔ 주의" };
+  // 토큰화 주식(isStockCoin)은 바이낸스 알파 API가 유동성을 $0으로 내려줘 유동성 조건을 쓸 수 없다.
+  // 신호·리스크 계산에서 유동성 기준을 빼고, 그 사실만 짧게 알린다.
+  const STOCK_LIQ_NOTE = "토큰화 주식(유동성 데이터 미제공 · 유동성 조건 제외)";
   // 시총 마일스톤 후보 — 라운드 넘버. 작은 시총 구간도 있어야 +40%/+120%/+250% 세 단계가 채워진다.
   const MCAP_LADDER = [
     500e3, 1e6, 1.5e6, 2e6, 3e6,
@@ -646,32 +649,40 @@
     const eq = eq1b(t);
     const vm = t.volMcap !== null && t.volMcap !== undefined ? num(t.volMcap) : mcap > 0 ? num(t.volume24h) / mcap : 0;
     const delist = hasDelist(t);
+    const stock = isStockCoin(t); // 토큰화 주식: 유동성 값이 $0으로 내려오므로 유동성 기준 제외
     const chgTxt = (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%";
 
-    /* 1) 진입 시점 신호 — 주의 > 추격금지 > 매수검토 > 관망 */
+    /* 1) 진입 시점 신호 — 주의 > 추격금지 > 매수검토 > 관망
+       일반 코인은 기존 그대로 계산하고, 토큰화 주식(stock)만 유동성 조건을 건너뛴다.
+       (주의 <$100K · 매수검토 >=$300K · 급락 후 안정 >=$500K 세 곳) */
     let key = "watch";
     let why = [];
     let reasons = [];
-    if (delist || liq < 100000) {
+    if (delist || (!stock && liq < 100000)) {
       key = "careful";
       if (delist) why.push("바이낸스 제거(상장폐지) 예고 공지가 있습니다.");
-      if (liq < 100000) why.push("유동성 " + fmtUsd(liq) + " — $100,000 미만이라 진입을 피합니다.");
+      if (!stock && liq < 100000) why.push("유동성 " + fmtUsd(liq) + " — $100,000 미만이라 진입을 피합니다.");
     } else if (chg >= 25) {
       key = "chase";
       why.push("24시간 " + chgTxt + " 급등 구간 — 추격 매수 금지, 눌림목을 기다립니다.");
-    } else if (liq >= 300000) {
+    } else if (stock || liq >= 300000) {
       if (vm >= 0.3 && chg >= -5 && chg < 20) {
         reasons.push("거래량 유입/돌파 — 24h 거래량÷시총 " + (vm * 100).toFixed(0) + "% · 변동 " + chgTxt);
       }
       if (chg >= -15 && chg < 10 && ratioPct !== null && ratioPct <= 30 && eq !== null && eq <= 0.2) {
         reasons.push("조용한 매집/조정 — 유통 " + ratioPct.toFixed(1) + "% · 1B 환산가 " + fmtPrice(eq) + " · 변동 " + chgTxt);
       }
-      if (chg <= -15 && liq >= 500000) {
-        reasons.push("급락 후 안정 — 변동 " + chgTxt + " · 유동성 " + fmtUsd(liq) + " (지지 확인 후 소액 분할)");
+      if (chg <= -15 && (stock || liq >= 500000)) {
+        reasons.push(stock
+          ? "급락 후 안정 — 변동 " + chgTxt + " (지지 확인 후 소액 분할)"
+          : "급락 후 안정 — 변동 " + chgTxt + " · 유동성 " + fmtUsd(liq) + " (지지 확인 후 소액 분할)");
       }
       if (reasons.length) {
         key = "buy";
-        why = reasons.concat("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
+        // 주식 코인은 유동성 문장을 붙이지 않고, 조건 제외 안내를 note로 따로 보여 준다
+        why = stock
+          ? reasons
+          : reasons.concat("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
       } else {
         why.push("뚜렷한 진입 신호가 없는 상승/횡보 구간이라 관망합니다.");
       }
@@ -721,7 +732,7 @@
     if (ratioPct !== null && ratioPct <= 25 && (fdv >= 100000000 || (mcap > 0 && fdv / mcap >= 4))) {
       risks.push({ tone: "bad", text: "저유통·고FDV — 언락/매물 압력 주의, 장기 보유 비권장" });
     }
-    if (liq < 300000 || (mcap > 0 && liq / mcap < 0.03)) {
+    if (!stock && (liq < 300000 || (mcap > 0 && liq / mcap < 0.03))) {
       risks.push({ tone: "warn", text: "유동성 얇음 — 슬리피지 주의, 소액 분할 필수" });
     }
     if (delist) {
@@ -735,21 +746,23 @@
       dca: { mode: pullback ? "pullback" : "standard", rows: dcaRows },
       exit: { principal, milestones, fallback: picks.every((m) => !m) },
       risks,
+      note: stock ? STOCK_LIQ_NOTE : "",
     };
   }
 
   function sigChipHtml(t) {
     const p = getTradePlan(t);
-    return `<span class="sig sig-${p.key}" title="${esc(p.why.join(" / "))}">${p.label}</span>`;
+    return `<span class="sig sig-${p.key}" title="${esc(p.why.concat(p.note ? [p.note] : []).join(" / "))}">${p.label}</span>`;
   }
 
   /* 가로형 [신호 | 추천점수] 통합 배지 — 목록·모바일 카드·상세 모달 공통 */
   function sigScoreHtml(t, mode) {
     const p = getTradePlan(t);
     const n = t.score.total.toFixed(0);
+    const planWhy = p.why.concat(p.note ? [p.note] : []).join(" / ");
     const title = mode === "modal"
-      ? `추천점수 ${n}점 (기본 100점 만점 + 호재 가점) · ${p.why.join(" / ")}`
-      : `추천점수 ${n}점 · ${p.why.join(" / ")}`;
+      ? `추천점수 ${n}점 (기본 100점 만점 + 호재 가점) · ${planWhy}`
+      : `추천점수 ${n}점 · ${planWhy}`;
     // 모바일 카드만 3줄 세로형 박스 — 위 상태 알약 / 가운데 큰 숫자 / 아래 작은 '추천점수'
     // 알약은 진한 단색 배경이라 이모지가 묻히므로, 카드에서는 같은 문구를 흰 점으로 표시
     if (mode === "card") {
@@ -1134,6 +1147,7 @@
   function tradePlanHtml(t) {
     const p = getTradePlan(t);
     const why = p.why.map((w) => `<li>${esc(w)}</li>`).join("");
+    const planNote = p.note ? `<p class="tp-note">📈 ${esc(p.note)}</p>` : "";
     const dcaRows = p.dca.rows
       .map((r) => `<tr>
         <td class="tp-step">${r.label}</td>
@@ -1166,6 +1180,7 @@
         <div class="tp-card tp-${p.key}">
           <span class="sig sig-${p.key}">${p.label}</span>
           <ul class="tp-why">${why}</ul>
+          ${planNote}
         </div>
         <div class="tp-block">
           <div class="tp-sub">분할 매수 3단계 <span>${p.dca.mode === "pullback" ? "급등 구간 — 지금 추격 대신 눌림목 대기" : "현재가부터 40% / 35% / 25%로 나누어"}</span></div>
