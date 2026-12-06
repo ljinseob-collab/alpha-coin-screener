@@ -1575,7 +1575,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206e";
+  const PERF_V = "20261206f";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -1832,7 +1832,8 @@ ${refCardHtml()}
     if (!snaps.length) { sel.innerHTML = '<option>기록 없음</option>'; return; }
     sel.innerHTML = snaps.slice().reverse().map((s) => {
       const t = String(s.t || "").replace("T", " ").slice(0, 16);
-      return `<option value="${s.ts}">${esc(t)} · ${s.n}종목</option>`;
+      const coins = s.n - (s.stock || 0);   // 토큰화 주식은 성과 검증에서 제외하므로 일반 코인 수로 표시
+      return `<option value="${s.ts}">${esc(t)} · ${coins}종목</option>`;
     }).join("");
     perfState.snapSel = perfState.snapSel || snaps[snaps.length - 1].ts;
     sel.value = String(perfState.snapSel);
