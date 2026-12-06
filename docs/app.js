@@ -451,7 +451,8 @@
     if (n >= 100) return Math.round(n) + "x";
     if (n >= 10) return n.toFixed(0) + "x";
     if (n >= 1) return n.toFixed(1) + "x";
-    return n.toFixed(2) + "x";
+    if (n >= 0.1) return n.toFixed(1) + "x";
+    return n > 0 ? "<0.1x" : "0x";
   }
 
   // 회전율 배지 — 3배 이상이면 '높음'으로 강조(유동성 대비 거래가 활발)
@@ -460,6 +461,14 @@
     if (v === null) return "";
     const hot = v >= 3;
     return `<span class="bdg turn${hot ? " hi" : ""}${extraCls ? " " + extraCls : ""}" title="회전율 ${fmtTurnover(v)} = 24h 거래량 ÷ 유동성${hot ? " · 유동성 대비 거래가 많이 도는 구간입니다" : ""}">회전 ${fmtTurnover(v)}</span>`;
+  }
+
+  // PC 목록의 유통비율 칸 아래에 붙는 작은 회전율 표시(배지와 같은 정보를 좁은 칸에 맞춘 것)
+  function turnPillHtml(t) {
+    const v = turnoverOf(t);
+    if (v === null) return "";
+    const hot = v >= 3;
+    return `<span class="turn-pill${hot ? " hi" : ""}" title="회전율 ${fmtTurnover(v)} = 24h 거래량 ÷ 유동성${hot ? " · 유동성 대비 거래가 많이 도는 구간입니다" : ""}">회전 ${fmtTurnover(v)}</span>`;
   }
 
   function fmtDays(d) {
@@ -907,13 +916,13 @@
       <div class="cell-n col-price"><b>${fmtPrice(t.price)}</b></div>
       <div class="col-sigscore">${sigScoreHtml(t, "row")}</div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
-      <div class="cell-n">${fmtPct(t.ratio)}</div>
+      <div class="cell-n col-float">${fmtPct(t.ratio)}${turnPillHtml(t)}</div>
       <div class="cell-n col-hld"><b>${fmtHolders(t.holders)}</b>${deltaHtml(t.holderChangePct)}</div>
       <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n col-vol"><b>${fmtUsd(t.volume24h)}</b>${deltaHtml(t.volChangePct)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
-      <div class="badges">${turnBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
+      <div class="badges">${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 
@@ -979,10 +988,10 @@
     }
     $("#list").innerHTML =
       `<div class="thead">
-        <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div class="col-sigscore">매수신호·점수</div><div>체인</div><div class="cell-n">유통비율</div>
+        <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div class="col-sigscore">매수신호·점수</div><div>체인</div><div class="cell-n col-float">유통·회전</div>
         <div class="cell-n col-hld">홀더</div>
         <div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n col-vol">24h 거래량</div>
-        <div class="col-since cell-n">상장</div><div style="text-align:right">호재·회전</div>
+        <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
       </div>
       <div class="cards">${rows.map(cardHtml).join("")}</div>
       ${rows.map(rowHtml).join("")}`;
@@ -1690,7 +1699,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206g";
+  const PERF_V = "20261206h";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;

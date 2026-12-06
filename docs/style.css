@@ -233,7 +233,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 표 ---------- */
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.thead,.row{display:grid;grid-template-columns:36px minmax(150px,1.35fr) 100px 134px 66px 58px 66px 76px 78px 82px 62px 1fr;align-items:center;gap:8px;padding:0 14px}
+.thead,.row{display:grid;grid-template-columns:36px minmax(148px,1.35fr) 100px 134px 64px 74px 66px 76px 76px 80px 60px 1fr;align-items:center;gap:8px;padding:0 14px}
 .thead{
   height:38px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card-2);
   border-bottom:1px solid var(--line);letter-spacing:.01em;
@@ -298,9 +298,15 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .metric-v .dlt{font-size:11px;margin-left:4px}
 .bdg.turn{background:var(--chip);color:var(--ink-2);border-color:var(--line);font-variant-numeric:tabular-nums}
 .bdg.turn.hi{background:#fff1e8;color:#c2410c;border-color:#ffddc7;font-weight:800}
+/* 목록 유통비율 칸 아래 작은 회전율 표시 */
+.turn-pill{display:inline-block;margin-top:1px;padding:0 4px;border-radius:5px;background:var(--chip);color:var(--muted);border:1px solid var(--line);font-size:9px;font-weight:700;line-height:1.5;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.turn-pill.hi{background:#fff1e8;color:#c2410c;border-color:#ffddc7;font-weight:800}
+.col-float .turn-pill{white-space:nowrap}
 @media (prefers-color-scheme: dark){
   .bdg.turn{background:#1d2531;color:var(--ink-2);border-color:#2b3546}
   .bdg.turn.hi{background:#2d1a10;color:#ffa574;border-color:#4a2a17}
+  .turn-pill{background:#1d2531;border-color:#2b3546}
+  .turn-pill.hi{background:#2d1a10;color:#ffa574;border-color:#4a2a17}
 }
 /* 상단 기준 시각 줄의 시장 컨텍스트(비트코인·공포탐욕) */
 .mk-item{white-space:nowrap}
@@ -671,7 +677,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1150px){
-  .thead,.row{grid-template-columns:36px minmax(128px,1.3fr) 92px 132px 60px 56px 64px 82px 1fr;gap:6px}
+  .thead,.row{grid-template-columns:36px minmax(120px,1.3fr) 92px 132px 58px 66px 62px 80px 1fr;gap:6px}
   .col-mcap,.col-since,.col-hld{display:none}
   .col-price b{font-size:15px}
   .sigscore{gap:5px;padding:2px 7px 2px 3px;border-radius:10px}
