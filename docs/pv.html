@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뷰포트 확인용 (임시)</title>
-<script>
-  // 캐시된 index.html 을 다시 쓰지 않도록 항상 새 쿼리를 붙인다
-  var Q = "?pv=" + Date.now();
-  document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("pv-pc").src = "index.html" + Q;
-    document.getElementById("pv-mob").src = "index.html" + Q;
-  });
-</script>
 <style>
   body{margin:0;background:#20242b;font-family:sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
   figure{margin:0}
@@ -22,5 +14,20 @@
 <body>
   <figure><figcaption>PC 1280×900</figcaption><iframe id="pv-pc" width="1280" height="900"></iframe></figure>
   <figure><figcaption>Mobile 390×844</figcaption><iframe id="pv-mob" width="390" height="844"></iframe></figure>
+<script>
+  // 확인용 임시 페이지: 캐시를 피하려고 쿼리를 붙이고, ?py= / ?my= 로 스크롤 위치를 지정한다
+  var q = new URLSearchParams(location.search);
+  var bust = "?pv=" + (q.get("v") || Date.now());
+  var pc = document.getElementById("pv-pc");
+  var mob = document.getElementById("pv-mob");
+  pc.src = "index.html" + bust;
+  mob.src = "index.html" + bust;
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      try { if (q.get("py")) pc.contentWindow.scrollTo(0, Number(q.get("py"))); } catch (e) {}
+      try { if (q.get("my")) mob.contentWindow.scrollTo(0, Number(q.get("my"))); } catch (e) {}
+    }, 2500);
+  });
+</script>
 </body>
 </html>
