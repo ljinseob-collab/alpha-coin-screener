@@ -828,6 +828,14 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .perf-scroll{max-height:440px}
   .perf-table th,.perf-table td{padding:8px 10px}
 }
+@media (max-width:560px){
+  /* 요약 표는 모바일에서 표시·표본·승률·평균만 보이게 (가로 스크롤 없이) */
+  #perf-table{min-width:0}
+  #perf-table th:nth-child(5),#perf-table td:nth-child(5),
+  #perf-table th:nth-child(6),#perf-table td:nth-child(6){display:none}
+  #perf-table th,#perf-table td{padding:8px 6px}
+  #perf-table .perf-win{width:34px;margin-right:5px}
+}
 @media (max-width:520px){
   .perf-lead{font-size:12.5px}
   .perf-sel{flex:0 1 auto}
