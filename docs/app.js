@@ -1575,7 +1575,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206d";
+  const PERF_V = "20261206e";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -2013,6 +2013,7 @@ ${refCardHtml()}
           <button type="button" class="ghost ghost-reset" data-shot-del="${esc(shot.id)}" aria-label="이 기록 삭제">삭제</button>
         </div>
         <div class="shot-stats">${chip("all", "전체")}${chip("buy", "🟢 매수검토")}${chip("watch", "🟡 관망")}</div>
+        ${Date.now() - shot.t < 15 * 60 * 1000 ? '<p class="perf-sub">방금 기록이라 수익률이 0%입니다. 시간이 지난 뒤 이 화면을 다시 열면 그 시점 대비 수익률이 채워집니다.</p>' : ""}
         <details><summary>코인별 수익률 보기 (${detail.length}종목)</summary>
           <div class="perf-table-wrap"><table class="perf-table">
             <thead><tr><th scope="col">코인</th><th scope="col">신호</th><th scope="col" class="num">기록 가격</th><th scope="col" class="num">지금 가격</th><th scope="col" class="num">수익률</th></tr></thead>
