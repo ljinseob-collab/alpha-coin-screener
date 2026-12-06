@@ -1573,7 +1573,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206a";
+  const PERF_V = "20261206b";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -1616,6 +1616,11 @@ ${refCardHtml()}
     if (r === null || r === undefined) return "–";
     const v = r * 100;
     return (v >= 0 ? "+" : "") + (Math.abs(v) < 10 ? v.toFixed(1) : v.toFixed(0)) + "%";
+  }
+
+  function fmtWin(w) {
+    if (w === null || w === undefined) return "–";
+    return (w * 100).toFixed(1) + "%";
   }
 
   function retCls(r) {
@@ -1729,7 +1734,7 @@ ${refCardHtml()}
     const card = (k, v, s, cls) => `<div class="stat perf-card ${cls || ""}"><span class="stat-k">${k}</span>` +
       `<strong class="stat-v">${v}</strong><span class="stat-s">${s}</span></div>`;
     box.innerHTML =
-      card("최고 승률", bestWin ? fmtPct(bestWin.s.win) : "–",
+      card("최고 승률", bestWin ? fmtWin(bestWin.s.win) : "–",
         bestWin ? `${bestWin.x.label} · ${hLabel} · ${bestWin.s.n}건` : "표본이 더 쌓이면 나옵니다", "good") +
       card("최고 평균 수익률", bestAvg ? fmtRet(bestAvg.s.avg) : "–",
         bestAvg ? `${bestAvg.x.label} · ${hLabel}` : "–") +
@@ -1768,9 +1773,9 @@ ${refCardHtml()}
       }
       const barW = Math.max(0, Math.min(100, s.win * 100));
       return `<tr class="perf-row ${g.kind}${isBest ? " best" : ""}">
-        <th scope="row"><span class="perf-lbl">${esc(g.label)}</span>${isBest ? '<span class="perf-best">최고</span>' : ""}</th>
+        <th scope="row"><span class="perf-lbl">${esc(g.label)}</span>${isBest ? ' <span class="perf-best">최고</span>' : ""}</th>
         <td class="num">${s.n.toLocaleString("en-US")}</td>
-        <td class="num"><span class="perf-win"><i style="width:${barW.toFixed(1)}%"></i></span>${fmtPct(s.win)}</td>
+        <td class="num"><span class="perf-win"><i style="width:${barW.toFixed(1)}%"></i></span>${fmtWin(s.win)}</td>
         <td class="num ${retCls(s.avg)}">${fmtRet(s.avg)}</td>
         <td class="num ${retCls(s.med)}">${fmtRet(s.med)}</td>
         <td class="num">${fmtRet(s.max)}</td>
@@ -1783,9 +1788,12 @@ ${refCardHtml()}
     const note = $("#perf-note");
     if (note) {
       const cov = list.filter((g) => g.stats[perfState.horizon] && g.stats[perfState.horizon].n).length;
+      const base = list.find((g) => g.key === "all");
       note.innerHTML = `<b>${esc(hs.label || "")}</b> 기준 · 표본 = 그 표시가 뜬 코인×회차 수 · ` +
         `승률 = 수익률 0% 초과 비율 · 최고 = 가장 좋았던 1건 · 같은 코인이 여러 회차에 잡히면 각각 셉니다. ` +
-        `기록이 쌓여야 +7·+14·+30일이 채워집니다(현재 ${cov}개 표시에 데이터).`;
+        `기록이 쌓여야 +7·+14·+30일이 채워집니다(현재 ${cov}개 표시에 데이터).` +
+        `<br>평균 경과 ${base && base.stats[perfState.horizon] && base.stats[perfState.horizon].days != null
+          ? base.stats[perfState.horizon].days.toFixed(1) + "일" : "–"} 기준입니다.`;
     }
   }
 
@@ -1805,7 +1813,7 @@ ${refCardHtml()}
         return `<div class="perf-bar">
           <span class="pb-lbl">${esc(g.label)}</span>
           <span class="pb-track"><i class="pb-win" style="width:${w.toFixed(1)}%"></i></span>
-          <span class="pb-winv">${fmtPct(s.win)}</span>
+          <span class="pb-winv">${fmtWin(s.win)}</span>
           <span class="pb-track pb-avg"><i class="${a >= 0 ? "pos" : "neg"}" style="${a >= 0
             ? `left:50%;width:${aw.toFixed(1)}%`
             : `right:50%;width:${aw.toFixed(1)}%`}"></i></span>
@@ -1877,7 +1885,7 @@ ${refCardHtml()}
       if (sumEl) {
         sumEl.innerHTML = `<b>${esc(String(snap.t).replace("T", " ").slice(0, 16))}</b> 기준 · ` +
           `${rows.length}종목 · 지금 가격과 비교 ${rets.length}건 · 평균 <b class="${retCls(avg)}">${fmtRet(avg)}</b> · ` +
-          `승률 <b>${win === null ? "–" : fmtPct(win)}</b> · 현재 가격은 화면의 실시간/스냅샷 시세`;
+          `승률 <b>${win === null ? "–" : fmtWin(win)}</b> · 현재 가격은 화면의 실시간/스냅샷 시세`;
       }
       const shown = rows.slice(0, 300);
       table.innerHTML = `<thead><tr>
@@ -1988,7 +1996,7 @@ ${refCardHtml()}
       const chip = (k, label) => {
         const s = st[k];
         if (!s) return "";
-        return `<span class="shot-chip"><b>${label}</b> ${s.n}건 · 승률 ${fmtPct(s.win)} · 평균 <span class="${retCls(s.avg)}">${fmtRet(s.avg)}</span></span>`;
+        return `<span class="shot-chip"><b>${label}</b> ${s.n}건 · 승률 ${fmtWin(s.win)} · 평균 <span class="${retCls(s.avg)}">${fmtRet(s.avg)}</span></span>`;
       };
       const detail = (shot.rows || [])
         .filter((r) => !(r[3] & F_STOCK))

@@ -806,6 +806,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .pb-avgv.up{color:var(--up)}
 .pb-avgv.down{color:var(--down)}
 .perf-badges .bdg{margin-right:3px}
+.perf-scroll{max-height:560px;overflow:auto}
+#snap-table thead th{position:sticky;top:0;z-index:2}
 .perf-shotbar{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .shot-card{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .shot-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px}
@@ -823,6 +825,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .perf-cards{grid-template-columns:repeat(2,1fr)}
   .perf-bar{grid-template-columns:96px 1fr 42px 1fr 52px;gap:6px;font-size:11.5px}
   .perf-table{font-size:12.5px;min-width:520px}
+  .perf-scroll{max-height:440px}
   .perf-table th,.perf-table td{padding:8px 10px}
 }
 @media (max-width:520px){
