@@ -2,7 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뷰포트 확인용 (임시)</title>
+<script>
+  // 캐시된 index.html 을 다시 쓰지 않도록 항상 새 쿼리를 붙인다
+  var Q = "?pv=" + Date.now();
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("pv-pc").src = "index.html" + Q;
+    document.getElementById("pv-mob").src = "index.html" + Q;
+  });
+</script>
 <style>
   body{margin:0;background:#20242b;font-family:sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
   figure{margin:0}
@@ -11,7 +20,7 @@
 </style>
 </head>
 <body>
-  <figure><figcaption>PC 1280×900</figcaption><iframe id="pv-pc" src="index.html" width="1280" height="900"></iframe></figure>
-  <figure><figcaption>Mobile 390×844</figcaption><iframe id="pv-mob" src="index.html" width="390" height="844"></iframe></figure>
+  <figure><figcaption>PC 1280×900</figcaption><iframe id="pv-pc" width="1280" height="900"></iframe></figure>
+  <figure><figcaption>Mobile 390×844</figcaption><iframe id="pv-mob" width="390" height="844"></iframe></figure>
 </body>
 </html>
