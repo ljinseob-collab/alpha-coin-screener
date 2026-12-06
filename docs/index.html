@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="style.css?v=20261206a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -37,6 +37,12 @@
 </header>
 
 <main>
+  <nav class="viewtabs" role="tablist" aria-label="화면 전환">
+    <button type="button" class="viewtab active" role="tab" aria-selected="true" data-view="screen">🪙 스크리너</button>
+    <button type="button" class="viewtab" role="tab" aria-selected="false" data-view="perf">📊 성과 검증</button>
+  </nav>
+
+  <div id="view-screen">
   <section class="notice" aria-label="안내">
     <p><strong>개인 기준 스크리너입니다.</strong> 유통비율이 낮고, <b>1B(10억 개) 기준으로 환산한 가격</b>이 낮으며 상장 초기인 코인을 눈으로 고르기 위한 화면이고, <b>투자 권유·매수 추천이 아닙니다.</b> 점수는 아래 기준을 그대로 계산한 값이며, 코인 가격은 언제든 크게 움직입니다.</p>
     <p class="notice-sub"><span id="as-of">기준 시각 확인 중…</span> · 출처: 바이낸스 알파 공개 API · 6시간 스냅샷 + 화면에서 바로 실시간 새로고침 · 코인 설명·공식 사이트는 공식 문서/CoinMarketCap에서 확인한 내용입니다</p>
@@ -139,6 +145,67 @@
 
   <div id="list" class="list" aria-live="polite"></div>
 
+  </div>
+
+  <section class="perf" id="view-perf" hidden aria-label="성과 검증">
+    <div class="perf-head">
+      <h2>📊 성과 검증</h2>
+      <p class="perf-lead">신호·기준·이벤트가 뜬 <b>그 시점의 가격</b>을 기록해 두고, 그 뒤 <b>+1 · +3 · +7 · +14 · +30일</b>과 <b>최신</b> 가격까지 수익률을 계산합니다. 어떤 표시일 때 승률과 평균 수익률이 높았는지 비교해 점수 기준을 다듬는 데 씁니다.</p>
+      <p class="perf-meta" id="perf-meta">성과 데이터 불러오는 중…</p>
+    </div>
+
+    <p class="perf-sub perf-excl">📈 토큰화 주식 코인(Ondo)은 성과 측정에서 제외하고 <b>일반 코인만</b> 집계합니다. 스크리너 목록의 주식 코인 탭은 그대로 있습니다.</p>
+    <div class="perf-controls">
+      <label class="perf-sel">기간 <select id="perf-horizon" aria-label="측정 기간"></select></label>
+      <label class="perf-sel">정렬
+        <select id="perf-sort" aria-label="정렬">
+          <option value="kind">신호 → 기준 → 이벤트 순</option>
+          <option value="win">승률 높은 순</option>
+          <option value="avg">평균 수익률 높은 순</option>
+          <option value="n">표본 많은 순</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="perf-cards" id="perf-cards" aria-label="요약"></div>
+
+    <div class="perf-table-wrap">
+      <table class="perf-table" id="perf-table"></table>
+    </div>
+    <p class="perf-note" id="perf-note"></p>
+
+    <div class="perf-chart" id="perf-chart" aria-label="승률·평균 수익률 비교"></div>
+
+    <h3 class="perf-h3">🕘 시기별 스냅샷 조회</h3>
+    <p class="perf-sub">그때 잡힌 코인과 당시 가격 → 지금 가격(수익률)을 봅니다. <b>현재 가격</b>은 화면의 실시간 시세(없으면 스냅샷)입니다.</p>
+    <div class="perf-controls">
+      <label class="perf-sel">회차 <select id="snap-select" aria-label="스냅샷 선택"></select></label>
+      <label class="perf-sel">표시
+        <select id="snap-filter" aria-label="표시 필터">
+          <option value="all">전체</option>
+          <option value="buy">🟢 매수검토</option>
+          <option value="watch">🟡 관망</option>
+          <option value="chase">🔥 추격금지</option>
+          <option value="careful">⛔ 주의</option>
+          <option value="core">핵심 기준 통과</option>
+          <option value="event">이벤트 있음</option>
+        </select>
+      </label>
+    </div>
+    <p class="perf-sub" id="snap-summary"></p>
+    <div class="perf-table-wrap">
+      <table class="perf-table" id="snap-table"></table>
+    </div>
+
+    <h3 class="perf-h3">📸 지금 시점 기록</h3>
+    <p class="perf-sub">지금 화면의 신호·가격을 이 브라우저에 저장해 두면, 나중에 다시 열었을 때 <b>그 시점 대비</b> 실시간 수익률을 바로 계산합니다. (기기·브라우저마다 따로 저장)</p>
+    <div class="perf-shotbar">
+      <button type="button" class="ref-btn" id="shot-btn">📸 지금 시점 기록</button>
+      <span class="perf-sub" id="shot-status" aria-live="polite"></span>
+    </div>
+    <div id="shot-list"></div>
+  </section>
+
   <footer class="foot">
     <p><b>점수 기준</b> — 신규성 35점: 상장 30일 이내 만점, 90·180·365·730일로 갈수록 감점. 저유통 35점: 유통비율 5% 이하 만점, 30%에서 크게 낮아짐. 저가격·가성비 30점: <b>1B 환산 가격(실제 가격 × 총발행량 ÷ 10억)</b> 로그 스케일 + 시총/FDV 부담. 여기에 호재 가점을 더합니다 — 🐳 24시간 거래량÷시총(수급) 최대 +10, 🎁 에어드랍 +4, 🎉 TGE +4, 🔥 핫태그 +2, 🏢 백커·이벤트 +5.</p>
     <p>데이터는 바이낸스 알파 공식 공개 API의 활성 토큰 목록(가격·시총·FDV·유통량·총발행량·보유자수)입니다. 기본 화면은 6시간마다 GitHub Actions가 만드는 스냅샷을 먼저 보여주고, 곧바로 브라우저에서 같은 API를 직접 호출해 <b>가격·거래량·유통량에 따라 점수를 다시 계산</b>합니다. <b>🔄 실시간 새로고침</b> 버튼이나 <b>30초 자동</b> 으로 언제든 최신 시세를 반영할 수 있습니다. 점수·뱃지는 이 사이트가 계산한 값이고 바이낸스의 공식 평가가 아닙니다. <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
@@ -172,6 +239,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261204b"></script>
+<script src="app.js?v=20261206a"></script>
 </body>
 </html>

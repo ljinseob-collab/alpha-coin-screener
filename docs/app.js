@@ -21,6 +21,7 @@
     maxPrice: Number.POSITIVE_INFINITY,
     minScore: 0,
     buyOnly: false,
+    view: "screen",
   };
 
   const PRESETS = {
@@ -964,6 +965,7 @@
     renderCounts();
     render();
     refreshOpenModal();
+    refreshPerfLive();   // 성과 검증 탭이 열려 있으면 '지금 가격'도 함께 갱신
   }
 
   async function fetchAlphaList() {
@@ -1515,6 +1517,40 @@ ${refCardHtml()}
       if (e.key === "Escape" && !$("#modal").hidden) closeModal();
     });
 
+    // 화면 전환 · 성과 검증 탭
+    document.querySelectorAll(".viewtab").forEach((b) =>
+      b.addEventListener("click", () => setView(b.dataset.view))
+    );
+    const ph = $("#perf-horizon");
+    if (ph) ph.addEventListener("change", (e) => {
+      perfState.horizon = e.target.value;
+      renderPerfCards(); renderPerfTable(); renderPerfChart();
+    });
+    const psort = $("#perf-sort");
+    if (psort) psort.addEventListener("change", (e) => {
+      perfState.sort = e.target.value;
+      renderPerfTable(); renderPerfChart();
+    });
+    const ssel = $("#snap-select");
+    if (ssel) ssel.addEventListener("change", (e) => {
+      perfState.snapSel = Number(e.target.value);
+      renderSnapshot();
+    });
+    const sfilt = $("#snap-filter");
+    if (sfilt) sfilt.addEventListener("change", (e) => {
+      perfState.snapFilter = e.target.value;
+      renderSnapshot();
+    });
+    const shotBtn = $("#shot-btn");
+    if (shotBtn) shotBtn.addEventListener("click", recordShot);
+    const shotList = $("#shot-list");
+    if (shotList) shotList.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-shot-del]");
+      if (!del) return;
+      saveShots(loadShots().filter((s) => s.id !== del.dataset.shotDel));
+      renderShots();
+    });
+
     const liveBtn = $("#live-btn");
     if (liveBtn) liveBtn.addEventListener("click", () => { refreshLive(); });
     const autoBox = $("#live-auto");
@@ -1527,6 +1563,466 @@ ${refCardHtml()}
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && autoBox && autoBox.checked) refreshLive();
     });
+  }
+
+  /* ---------- 📊 성과 검증 (신호·조건·이벤트별 수익률·승률) ----------
+     scripts/update_data.py 가 6시간(일별) 스냅샷을 docs/data/history/ 에 쌓고,
+     docs/data/performance.json 에 기간별 승률·평균·중앙값·최고를 미리 계산해 둔다.
+     이 화면은 그 집계를 표·차트로 보여 주고, 시기별 원본(월 파일)은 선택할 때만 받아 온다.
+     — 토큰화 주식(Ondo)은 측정에서 제외한다(2026-12-06 사용자 지시). */
+  const PERF_URL = "data/performance.json";
+  const HISTORY_INDEX_URL = "data/history/index.json";
+  const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
+  const PERF_V = "20261206a";
+  const SHOT_KEY = "alphaScreener.perfShots";
+  const SHOT_MAX = 30;
+  const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
+  const F_WHALE = 32, F_TGE = 64, F_AIRDROP = 128, F_HOT = 256, F_BACKER = 512;
+  const SIG_FROM_CODE = { b: "buy", w: "watch", c: "chase", x: "careful" };
+  const SIG_TO_CODE = { buy: "b", watch: "w", chase: "c", careful: "x" };
+  const FLAG_BADGES = [
+    [F_CORE, "핵심", "core"], [F_LOOSE, "언저리", "loose"], [F_STOCK, "📈 주식", "stock"],
+    [F_NOTICE, "📢 공지", "notice"], [F_DELIST, "⚠️ 제거", "delist"],
+    [F_WHALE, "🐳 수급", "whale"], [F_TGE, "🎉 TGE", "tge"], [F_AIRDROP, "🎁 에어드랍", "airdrop"],
+    [F_HOT, "🔥 핫", "hot"], [F_BACKER, "🏢 백커", "backer"],
+  ];
+  const PERF_GROUPS = ["all", "buy", "watch", "chase", "careful", "core", "loose",
+    "notice", "delist", "whale", "tge", "airdrop", "hot", "backer"];
+
+  const perfState = {
+    loaded: false, loading: null, data: null, idx: null,
+    horizon: "1d", sort: "kind",
+    snapSel: null, snapFilter: "all", months: new Map(), snapBusy: false,
+  };
+
+  // 이력 키 — scripts/update_data.py 의 token_key 와 같은 규칙(심볼 + 컨트랙트 끝 6자리)
+  function tokenKey(t) {
+    const sym = String((t && t.symbol) || "").toUpperCase();
+    const tail = String((t && t.contract) || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(-6);
+    return tail ? sym + "·" + tail : sym;
+  }
+
+  function symOfKey(k) {
+    return String(k || "").split("·")[0];
+  }
+
+  async function fetchJSON(url) {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  function fmtRet(r) {
+    if (r === null || r === undefined) return "–";
+    const v = r * 100;
+    return (v >= 0 ? "+" : "") + (Math.abs(v) < 10 ? v.toFixed(1) : v.toFixed(0)) + "%";
+  }
+
+  function retCls(r) {
+    if (r === null || r === undefined) return "";
+    return r > 0 ? "up" : r < 0 ? "down" : "";
+  }
+
+  function currentMap() {
+    const m = new Map();
+    state.tokens.forEach((t) => m.set(tokenKey(t), t.price));
+    return m;
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function setView(v) {
+    state.view = v;
+    document.querySelectorAll(".viewtab").forEach((b) => {
+      const on = b.dataset.view === v;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    $("#view-screen").hidden = v !== "screen";
+    $("#view-perf").hidden = v !== "perf";
+    if (v === "perf") {
+      ensurePerf();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  function ensurePerf() {
+    if (perfState.loaded) { renderPerfAll(); return Promise.resolve(); }
+    if (perfState.loading) return perfState.loading;
+    perfState.loading = (async () => {
+      try {
+        const [data, idx] = await Promise.all([
+          fetchJSON(PERF_URL + "?v=" + PERF_V),
+          fetchJSON(HISTORY_INDEX_URL + "?v=" + PERF_V).catch(() => null),
+        ]);
+        perfState.data = data;
+        perfState.idx = idx;
+        perfState.loaded = true;
+        buildHorizonSelect();
+        buildSnapSelect();
+        renderPerfAll();
+      } catch (err) {
+        const el = $("#perf-meta");
+        if (el) el.textContent = "성과 데이터를 불러오지 못했습니다 (" + err.message + "). 잠시 후 다시 열어 주세요.";
+      } finally {
+        perfState.loading = null;
+      }
+    })();
+    return perfState.loading;
+  }
+
+  function renderPerfAll() {
+    if (!perfState.data) return;
+    renderPerfMeta();
+    renderPerfCards();
+    renderPerfTable();
+    renderPerfChart();
+    renderSnapshot();
+    renderShots();
+  }
+
+  /* ---------- 1) 요약·비교표 ---------- */
+  function buildHorizonSelect() {
+    const sel = $("#perf-horizon");
+    if (!sel) return;
+    sel.innerHTML = perfState.data.horizons
+      .map((h) => `<option value="${h.k}">${h.label}${h.d ? "" : " (지금까지)"}</option>`)
+      .join("");
+    sel.value = perfState.horizon;
+  }
+
+  function groupList() {
+    const g = perfState.data.classes.coin.groups;
+    return PERF_GROUPS.map((k) => Object.assign({ key: k }, g[k])).filter((x) => x && x.label);
+  }
+
+  function renderPerfMeta() {
+    const c = perfState.data.coverage;
+    const total = perfState.data.classes.coin.groups.all;
+    const el = $("#perf-meta");
+    if (!el) return;
+    const first = (c.first || "").replace("T", " ").slice(0, 16);
+    const last = (c.last || "").replace("T", " ").slice(0, 16);
+    el.innerHTML = `기록 <b>${c.snapshots}회</b> · ${c.days}일 (${esc(first)} ~ ${esc(last)}) · ` +
+      `일반 코인 <b>${total.tokens}종목</b> 추적 · 측정 ${total.points.toLocaleString("en-US")}건 ` +
+      `<span class="perf-dim">· 주식 코인 제외</span>`;
+  }
+
+  function bestGroup(list, key, minN) {
+    return list
+      .filter((x) => x.key !== "all" && x.kind !== "base")
+      .map((x) => ({ x, s: x.stats[perfState.horizon] }))
+      .filter((o) => o.s && o.s.n >= (minN || 20))
+      .sort((a, b) => (key === "win" ? b.s.win - a.s.win : b.s.avg - a.s.avg))[0];
+  }
+
+  function renderPerfCards() {
+    const box = $("#perf-cards");
+    if (!box) return;
+    const list = groupList();
+    const hLabel = (perfState.data.horizons.find((h) => h.k === perfState.horizon) || {}).label || "";
+    const bestWin = bestGroup(list, "win");
+    const bestAvg = bestGroup(list, "avg");
+    const worst = list
+      .filter((x) => x.stats[perfState.horizon] && x.stats[perfState.horizon].n >= 20)
+      .map((x) => ({ x, s: x.stats[perfState.horizon] }))
+      .sort((a, b) => a.s.avg - b.s.avg)[0];
+    const card = (k, v, s, cls) => `<div class="stat perf-card ${cls || ""}"><span class="stat-k">${k}</span>` +
+      `<strong class="stat-v">${v}</strong><span class="stat-s">${s}</span></div>`;
+    box.innerHTML =
+      card("최고 승률", bestWin ? fmtPct(bestWin.s.win) : "–",
+        bestWin ? `${bestWin.x.label} · ${hLabel} · ${bestWin.s.n}건` : "표본이 더 쌓이면 나옵니다", "good") +
+      card("최고 평균 수익률", bestAvg ? fmtRet(bestAvg.s.avg) : "–",
+        bestAvg ? `${bestAvg.x.label} · ${hLabel}` : "–") +
+      card("가장 나쁜 평균", worst ? fmtRet(worst.s.avg) : "–",
+        worst ? `${worst.x.label} · ${hLabel}` : "–", "bad") +
+      card("기록 기간", perfState.data.coverage.snapshots + "회",
+        `${perfState.data.coverage.days}일 · 하루 1회 이상 누적`);
+  }
+
+  function sortedGroups() {
+    const list = groupList();
+    if (perfState.sort === "kind") return list;
+    return list.slice().sort((a, b) => {
+      const sa = a.stats[perfState.horizon] || {};
+      const sb = b.stats[perfState.horizon] || {};
+      if (perfState.sort === "n") return (sb.n || 0) - (sa.n || 0);
+      if (!sa.n && !sb.n) return 0;
+      if (!sa.n) return 1;
+      if (!sb.n) return -1;
+      return perfState.sort === "win" ? sb.win - sa.win : sb.avg - sa.avg;
+    });
+  }
+
+  function renderPerfTable() {
+    const table = $("#perf-table");
+    if (!table) return;
+    const list = sortedGroups();
+    const hs = perfState.data.horizons.find((h) => h.k === perfState.horizon) || {};
+    const bestWin = bestGroup(groupList(), "win");
+    const rows = list.map((g) => {
+      const s = g.stats[perfState.horizon];
+      const isBest = bestWin && bestWin.x.key === g.key && s && s.n >= 20;
+      if (!s) {
+        return `<tr class="perf-row ${g.kind}"><th scope="row">${esc(g.label)}</th>` +
+          `<td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>`;
+      }
+      const barW = Math.max(0, Math.min(100, s.win * 100));
+      return `<tr class="perf-row ${g.kind}${isBest ? " best" : ""}">
+        <th scope="row"><span class="perf-lbl">${esc(g.label)}</span>${isBest ? '<span class="perf-best">최고</span>' : ""}</th>
+        <td class="num">${s.n.toLocaleString("en-US")}</td>
+        <td class="num"><span class="perf-win"><i style="width:${barW.toFixed(1)}%"></i></span>${fmtPct(s.win)}</td>
+        <td class="num ${retCls(s.avg)}">${fmtRet(s.avg)}</td>
+        <td class="num ${retCls(s.med)}">${fmtRet(s.med)}</td>
+        <td class="num">${fmtRet(s.max)}</td>
+      </tr>`;
+    }).join("");
+    table.innerHTML = `<thead><tr>
+        <th scope="col">표시</th><th scope="col" class="num">표본</th><th scope="col" class="num">승률</th>
+        <th scope="col" class="num">평균</th><th scope="col" class="num">중앙값</th><th scope="col" class="num">최고</th>
+      </tr></thead><tbody>${rows}</tbody>`;
+    const note = $("#perf-note");
+    if (note) {
+      const cov = list.filter((g) => g.stats[perfState.horizon] && g.stats[perfState.horizon].n).length;
+      note.innerHTML = `<b>${esc(hs.label || "")}</b> 기준 · 표본 = 그 표시가 뜬 코인×회차 수 · ` +
+        `승률 = 수익률 0% 초과 비율 · 최고 = 가장 좋았던 1건 · 같은 코인이 여러 회차에 잡히면 각각 셉니다. ` +
+        `기록이 쌓여야 +7·+14·+30일이 채워집니다(현재 ${cov}개 표시에 데이터).`;
+    }
+  }
+
+  function renderPerfChart() {
+    const box = $("#perf-chart");
+    if (!box) return;
+    const hs = perfState.data.horizons.find((h) => h.k === perfState.horizon) || {};
+    const rows = sortedGroups().filter((g) => g.stats[perfState.horizon] && g.stats[perfState.horizon].n);
+    if (!rows.length) { box.innerHTML = ""; return; }
+    const maxAbs = Math.max(0.05, ...rows.map((g) => Math.abs(g.stats[perfState.horizon].avg)));
+    box.innerHTML = `<div class="perf-chart-t">${esc(hs.label || "")} 승률 · 평균 수익률 비교</div>` +
+      rows.map((g) => {
+        const s = g.stats[perfState.horizon];
+        const w = Math.max(0, Math.min(100, s.win * 100));
+        const a = Math.max(-1, Math.min(1, s.avg / maxAbs));
+        const aw = Math.abs(a) * 50;
+        return `<div class="perf-bar">
+          <span class="pb-lbl">${esc(g.label)}</span>
+          <span class="pb-track"><i class="pb-win" style="width:${w.toFixed(1)}%"></i></span>
+          <span class="pb-winv">${fmtPct(s.win)}</span>
+          <span class="pb-track pb-avg"><i class="${a >= 0 ? "pos" : "neg"}" style="${a >= 0
+            ? `left:50%;width:${aw.toFixed(1)}%`
+            : `right:50%;width:${aw.toFixed(1)}%`}"></i></span>
+          <span class="pb-avgv ${retCls(s.avg)}">${fmtRet(s.avg)}</span>
+        </div>`;
+      }).join("");
+  }
+
+  /* ---------- 2) 시기별 스냅샷 조회 ---------- */
+  function buildSnapSelect() {
+    const sel = $("#snap-select");
+    if (!sel) return;
+    const snaps = (perfState.idx && perfState.idx.snaps) || [];
+    if (!snaps.length) { sel.innerHTML = '<option>기록 없음</option>'; return; }
+    sel.innerHTML = snaps.slice().reverse().map((s) => {
+      const t = String(s.t || "").replace("T", " ").slice(0, 16);
+      return `<option value="${s.ts}">${esc(t)} · ${s.n}종목</option>`;
+    }).join("");
+    perfState.snapSel = perfState.snapSel || snaps[snaps.length - 1].ts;
+    sel.value = String(perfState.snapSel);
+  }
+
+  async function loadMonth(m) {
+    if (perfState.months.has(m)) return perfState.months.get(m);
+    const data = await fetchJSON(HISTORY_MONTH_URL(m) + "?v=" + PERF_V);
+    perfState.months.set(m, data);
+    return data;
+  }
+
+  async function renderSnapshot() {
+    const table = $("#snap-table");
+    const sumEl = $("#snap-summary");
+    if (!table || !perfState.idx) return;
+    const snaps = perfState.idx.snaps || [];
+    if (!snaps.length) {
+      table.innerHTML = "";
+      if (sumEl) sumEl.textContent = "아직 기록이 없습니다.";
+      return;
+    }
+    const row = snaps.find((s) => s.ts === perfState.snapSel) || snaps[snaps.length - 1];
+    const want = row.ts;
+    try {
+      const monthObj = await loadMonth(row.m);
+      if (perfState.snapSel !== want && perfState.snapSel !== null) return;  // 그 사이 다른 회차 선택
+      const snap = (monthObj.snaps || []).find((s) => s.ts === row.ts);
+      if (!snap) throw new Error("스냅샷을 찾지 못했습니다");
+      const cur = currentMap();
+      const rows = [];
+      for (let i = 0; i < (snap.sym || []).length; i++) {
+        const flags = (snap.fl || [])[i] || 0;
+        if (flags & F_STOCK) continue;            // 주식 코인은 성과 검증에서 제외
+        if (perfState.snapFilter === "event" && !(flags & (F_NOTICE | F_WHALE | F_TGE | F_AIRDROP | F_HOT | F_BACKER))) continue;
+        if (perfState.snapFilter === "core" && !(flags & F_CORE)) continue;
+        if (["buy", "watch", "chase", "careful"].indexOf(perfState.snapFilter) >= 0 &&
+            SIG_FROM_CODE[(snap.sg || [])[i]] !== perfState.snapFilter) continue;
+        const key = snap.sym[i];
+        const p0 = snap.px[i];
+        const now = cur.get(key);
+        rows.push({
+          key, p0, flags, sig: SIG_FROM_CODE[(snap.sg || [])[i]] || "watch",
+          cur: now === undefined ? null : now,
+          ret: now !== undefined && p0 > 0 ? now / p0 - 1 : null,
+        });
+      }
+      rows.sort((a, b) => (b.ret === null ? -9 : b.ret) - (a.ret === null ? -9 : a.ret));
+      const rets = rows.filter((r) => r.ret !== null).map((r) => r.ret);
+      const avg = rets.length ? rets.reduce((x, y) => x + y, 0) / rets.length : null;
+      const win = rets.length ? rets.filter((r) => r > 0).length / rets.length : null;
+      if (sumEl) {
+        sumEl.innerHTML = `<b>${esc(String(snap.t).replace("T", " ").slice(0, 16))}</b> 기준 · ` +
+          `${rows.length}종목 · 지금 가격과 비교 ${rets.length}건 · 평균 <b class="${retCls(avg)}">${fmtRet(avg)}</b> · ` +
+          `승률 <b>${win === null ? "–" : fmtPct(win)}</b> · 현재 가격은 화면의 실시간/스냅샷 시세`;
+      }
+      const shown = rows.slice(0, 300);
+      table.innerHTML = `<thead><tr>
+          <th scope="col">코인</th><th scope="col">당시 신호</th><th scope="col" class="num">당시 가격</th>
+          <th scope="col">상태</th><th scope="col" class="num">지금 가격</th><th scope="col" class="num">수익률</th>
+        </tr></thead><tbody>` + shown.map((r) => `<tr>
+          <th scope="row">${esc(symOfKey(r.key))}</th>
+          <td><span class="sig sig-${r.sig}">${SIG_LBL[r.sig]}</span></td>
+          <td class="num">${fmtPrice(r.p0)}</td>
+          <td class="perf-badges">${FLAG_BADGES.filter((b) => r.flags & b[0] && b[0] !== F_STOCK)
+            .map((b) => `<span class="bdg ${b[2]}">${b[1]}</span>`).join("")}</td>
+          <td class="num">${r.cur === null ? "–" : fmtPrice(r.cur)}</td>
+          <td class="num ${retCls(r.ret)}"><b>${r.ret === null ? "–" : fmtRet(r.ret)}</b></td>
+        </tr>`).join("") + `</tbody>`;
+      if (rows.length > shown.length && sumEl) {
+        sumEl.innerHTML += ` <span class="perf-dim">· 수익률 높은 ${shown.length}종목만 표시(전체 ${rows.length})</span>`;
+      }
+    } catch (err) {
+      table.innerHTML = `<tbody><tr><td>스냅샷을 불러오지 못했습니다 (${esc(err.message)})</td></tr></tbody>`;
+    }
+  }
+
+  /* ---------- 3) 지금 시점 수동 기록(localStorage) ---------- */
+  function flagsOfToken(t) {
+    let f = 0;
+    const ratio = t.ratio;
+    const eq = eq1b(t);
+    if (ratio !== null && ratio !== undefined && eq !== null) {
+      if (ratio <= 0.25 && eq <= 0.20) f |= F_CORE;
+      if (ratio <= 0.30 && eq <= 0.25) f |= F_LOOSE;
+    }
+    if (isStockCoin(t)) f |= F_STOCK;
+    if ((t.announcements || []).length) {
+      f |= F_NOTICE;
+      if (hasDelist(t)) f |= F_DELIST;
+    }
+    (t.badges || []).forEach((b) => {
+      f |= { whale: F_WHALE, tge: F_TGE, airdrop: F_AIRDROP, hot: F_HOT, backer: F_BACKER }[b.k] || 0;
+    });
+    return f;
+  }
+
+  function loadShots() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SHOT_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+
+  function saveShots(list) {
+    try { localStorage.setItem(SHOT_KEY, JSON.stringify(list.slice(0, SHOT_MAX))); }
+    catch (e) { /* 저장 공간이 없으면 화면만 갱신 */ }
+  }
+
+  function recordShot() {
+    const rows = state.tokens
+      .filter((t) => !isStockCoin(t) && t.price > 0)   // 주식 코인은 성과 측정에서 제외
+      .map((t) => [tokenKey(t), t.price, SIG_TO_CODE[getTradePlan(t).key] || "w", flagsOfToken(t)]);
+    if (!rows.length) {
+      $("#shot-status").textContent = "기록할 시세가 아직 없습니다. 잠시 후 다시 눌러 주세요.";
+      return;
+    }
+    const list = loadShots();
+    list.unshift({
+      id: "s" + Date.now(),
+      t: Date.now(),
+      asof: (state.meta && state.meta.as_of_kst) || kstStamp(new Date()),
+      live: !!state.liveAt,
+      rows,
+    });
+    saveShots(list);
+    $("#shot-status").textContent = `✅ ${rows.length}종목을 이 브라우저에 기록했습니다.`;
+    renderShots();
+  }
+
+  function shotStats(rows, cur) {
+    const bySig = { all: [], buy: [], watch: [], chase: [], careful: [] };
+    rows.forEach((r) => {
+      const now = cur.get(r[0]);
+      if (now === undefined || !r[1]) return;
+      const ret = now / r[1] - 1;
+      bySig.all.push(ret);
+      const sig = SIG_FROM_CODE[r[2]];
+      if (bySig[sig]) bySig[sig].push(ret);
+    });
+    const pack = (a) => a.length ? {
+      n: a.length,
+      avg: a.reduce((x, y) => x + y, 0) / a.length,
+      win: a.filter((x) => x > 0).length / a.length,
+    } : null;
+    return { all: pack(bySig.all), buy: pack(bySig.buy), watch: pack(bySig.watch),
+      chase: pack(bySig.chase), careful: pack(bySig.careful) };
+  }
+
+  function renderShots() {
+    const box = $("#shot-list");
+    if (!box) return;
+    const list = loadShots();
+    if (!list.length) {
+      box.innerHTML = `<p class="perf-sub">아직 기록이 없습니다. 위 버튼을 누르면 지금 화면의 신호·가격을 저장합니다.</p>`;
+      return;
+    }
+    const cur = currentMap();
+    box.innerHTML = list.map((shot) => {
+      const st = shotStats(shot.rows || [], cur);
+      const when = new Date(shot.t);
+      const stamp = kstStamp(when).slice(0, 16);
+      const chip = (k, label) => {
+        const s = st[k];
+        if (!s) return "";
+        return `<span class="shot-chip"><b>${label}</b> ${s.n}건 · 승률 ${fmtPct(s.win)} · 평균 <span class="${retCls(s.avg)}">${fmtRet(s.avg)}</span></span>`;
+      };
+      const detail = (shot.rows || [])
+        .filter((r) => !(r[3] & F_STOCK))
+        .map((r) => ({ key: r[0], p: r[1], sig: SIG_FROM_CODE[r[2]] || "watch", flags: r[3], now: cur.get(r[0]) }))
+        .filter((r) => r.now !== undefined)
+        .map((r) => Object.assign(r, { ret: r.now / r.p - 1 }))
+        .sort((a, b) => b.ret - a.ret).slice(0, 200);
+      return `<div class="shot-card" data-shot="${esc(shot.id)}">
+        <div class="shot-head">
+          <b>📸 ${esc(stamp)}</b>
+          <span class="perf-dim">${(shot.rows || []).length}종목 · 기준 ${esc(String(shot.asof || "").replace(" KST", ""))}${shot.live ? " · 실시간" : ""}</span>
+          <button type="button" class="ghost ghost-reset" data-shot-del="${esc(shot.id)}" aria-label="이 기록 삭제">삭제</button>
+        </div>
+        <div class="shot-stats">${chip("all", "전체")}${chip("buy", "🟢 매수검토")}${chip("watch", "🟡 관망")}</div>
+        <details><summary>코인별 수익률 보기 (${detail.length}종목)</summary>
+          <div class="perf-table-wrap"><table class="perf-table">
+            <thead><tr><th scope="col">코인</th><th scope="col">신호</th><th scope="col" class="num">기록 가격</th><th scope="col" class="num">지금 가격</th><th scope="col" class="num">수익률</th></tr></thead>
+            <tbody>${detail.map((r) => `<tr>
+              <th scope="row">${esc(symOfKey(r.key))}</th>
+              <td><span class="sig sig-${r.sig}">${SIG_LBL[r.sig]}</span></td>
+              <td class="num">${fmtPrice(r.p)}</td>
+              <td class="num">${fmtPrice(r.now)}</td>
+              <td class="num ${retCls(r.ret)}"><b>${fmtRet(r.ret)}</b></td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        </details>
+      </div>`;
+    }).join("");
+  }
+
+  function refreshPerfLive() {
+    if (state.view !== "perf" || !perfState.loaded) return;
+    renderSnapshot();
+    renderShots();
   }
 
   /* ---------- 시작 ---------- */

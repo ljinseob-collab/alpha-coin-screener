@@ -18,10 +18,14 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import io
 import json
 import math
+import os
 import re
+import statistics
+import subprocess
 import sys
 import time
 import urllib.error
@@ -34,6 +38,8 @@ API_URL = ("https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet
            "cex/alpha/all/token/list")
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "alpha.json"
+HISTORY = ROOT / "docs" / "data" / "history.json"
+PERF = ROOT / "docs" / "data" / "performance.json"
 ICON_DIR = ROOT / "docs" / "icons"
 ICON_SIZE = 64
 HIGHLIGHTS = ROOT / "scripts" / "highlights.json"
@@ -860,6 +866,568 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     }
 
 
+# ======================= 성과 검증(신호·점수 백테스트) =======================
+#
+# 화면의 진입 신호·핵심 기준·이벤트가 '그때' 떴다는 사실을 가격과 함께 기록해 두고,
+# 그 뒤 +1·3·7·14·30일과 최신 시점의 수익률·승률을 계산한다.
+#
+# 저장 구조(파일이 몇 년 쌓여도 브라우저가 가볍게 동작하도록 분리):
+#   docs/data/performance.json        집계만 (표·차트가 바로 쓰는 요약, 수십 KB)
+#   docs/data/history/index.json      회차 목록(시각·종목수·신호별 개수) — 시기 선택용
+#   docs/data/history/YYYY-MM.json    그 달의 원본 기록(설명문 제외, 숫자·플래그만)
+#
+# 원본 기록은 코인마다 다음만 담는다(화면에 쓰는 설명·아이콘·공지 제목 등은 뺀다):
+#   px 가격 · sg 신호 · sc 점수[총점, 신규, 유통, 가격, 가점] · fl 플래그(핵심/언저리/주식/이벤트)
+#   rt 유통비율(%) · eq 1B 환산가 · lq 유동성 · ch 24h 변동(%) · vm 거래량/시총
+# 앞으로 점수 가중치를 바꿔도 이 기록이 있으면 "어떤 점수대가 실제로 더 맞았는지"를 다시 계산할 수 있다.
+
+HISTORY_DIR = ROOT / "docs" / "data" / "history"
+HISTORY_INDEX = HISTORY_DIR / "index.json"
+HISTORY_VERSION = 1
+HISTORY_KEEP_DAYS = 1        # 최근 하루는 6시간 스냅샷을 모두 보관(오늘 안의 변화)
+HISTORY_DAILY_DAYS = 180     # 그 뒤 180일은 하루 1회(그날 마지막), 이후는 주 1회
+HISTORY_MAX = 2000           # 회차 상한(넘으면 오래된 것부터 정리)
+HORIZONS = (("1d", 1), ("3d", 3), ("7d", 7), ("14d", 14), ("30d", 30))
+
+# 신호 코드(한 글자) — 파일 크기를 줄이면서도 읽을 수 있게
+SIG_CODE = {"buy": "b", "watch": "w", "chase": "c", "careful": "x"}
+SIG_FROM_CODE = {v: k for k, v in SIG_CODE.items()}
+SIG_LABEL = {"buy": "🟢 매수검토", "watch": "🟡 관망", "chase": "🔥 추격금지", "careful": "⛔ 주의"}
+
+# 플래그 비트 — 한 정수에 조건·이벤트를 모두 담는다
+F_CORE, F_LOOSE, F_STOCK = 1, 2, 4
+F_NOTICE, F_DELIST, F_WHALE, F_TGE = 8, 16, 32, 64
+F_AIRDROP, F_HOT, F_BACKER = 128, 256, 512
+
+# 성과 표에 보여 줄 그룹(순서 고정)
+GROUP_DEFS = (
+    ("all", "base", "전체 (기준선)"),
+    ("buy", "signal", SIG_LABEL["buy"]),
+    ("watch", "signal", SIG_LABEL["watch"]),
+    ("chase", "signal", SIG_LABEL["chase"]),
+    ("careful", "signal", SIG_LABEL["careful"]),
+    ("core", "criteria", "핵심 기준 통과"),
+    ("loose", "criteria", "그 언저리"),
+    ("notice", "event", "📢 공지"),
+    ("delist", "event", "⚠️ 제거예고"),
+    ("whale", "event", "🐳 거래량 급증"),
+    ("tge", "event", "🎉 TGE"),
+    ("airdrop", "event", "🎁 에어드랍"),
+    ("hot", "event", "🔥 핫"),
+    ("backer", "event", "🏢 백커"),
+)
+# 2026-12-06 사용자 지시: 성과 측정은 토큰화 주식(Ondo)을 빼고 일반 코인만 한다.
+# (스크리너 목록의 주식 코인 탭은 그대로 두고, 기록·집계에서만 제외)
+CLASS_DEFS = (("coin", "일반 코인"),)
+
+STOCK_RE = re.compile(r"\(\s*Ondo\b[^)]*\)", re.I)
+
+
+def is_stock_coin(tok: dict) -> bool:
+    """Ondo가 발행한 토큰화 주식·ETF — 이름에 '(Ondo)'가 붙는다(docs/app.js 와 같은 규칙)."""
+    return bool(STOCK_RE.search(str(tok.get("name") or "")))
+
+
+def signal_key(tok: dict) -> str:
+    """진입 신호 — docs/app.js 의 getTradePlan 과 같은 순서·같은 조건.
+
+    주의 > 추격금지 > 매수검토 > 관망. 토큰화 주식은 유동성이 $0으로 내려오므로
+    유동성 조건을 건너뛴다(2026-12-04 사용자 요청).
+    """
+    liq = num(tok.get("liquidity"))
+    chg = num(tok.get("change24h"))
+    mcap = num(tok.get("marketCap"))
+    ratio = tok.get("ratio")
+    ratio_pct = None if ratio is None else num(ratio) * 100
+    eq = tok.get("eqPrice1B")
+    vm = num(tok.get("volMcap"))
+    if not vm and mcap > 0:
+        vm = num(tok.get("volume24h")) / mcap
+    delist = any((a or {}).get("type") == "delist" for a in tok.get("announcements") or [])
+    stock = is_stock_coin(tok)
+
+    if delist or (not stock and liq < 100000):
+        return "careful"
+    if chg >= 25:
+        return "chase"
+    if stock or liq >= 300000:
+        hit = False
+        if vm >= 0.3 and -5 <= chg < 20:
+            hit = True
+        if (-15 <= chg < 10 and ratio_pct is not None and ratio_pct <= 30
+                and eq is not None and eq <= 0.2):
+            hit = True
+        if chg <= -15 and (stock or liq >= 500000):
+            hit = True
+        return "buy" if hit else "watch"
+    return "watch"
+
+
+def flags_for(tok: dict) -> int:
+    f = 0
+    ratio = tok.get("ratio")
+    eq = tok.get("eqPrice1B")
+    if ratio is not None and eq is not None:
+        if ratio <= 0.25 and eq <= 0.20:
+            f |= F_CORE
+        if ratio <= 0.30 and eq <= 0.25:
+            f |= F_LOOSE
+    if is_stock_coin(tok):
+        f |= F_STOCK
+    if tok.get("announcements"):
+        f |= F_NOTICE
+        if any((a or {}).get("type") == "delist" for a in tok["announcements"]):
+            f |= F_DELIST
+    for b in tok.get("badges") or []:
+        k = (b or {}).get("k")
+        f |= {"whale": F_WHALE, "tge": F_TGE, "airdrop": F_AIRDROP,
+              "hot": F_HOT, "backer": F_BACKER}.get(k, 0)
+    return f
+
+
+def parse_as_of(text) -> int | None:
+    """meta.as_of(KST ISO) → epoch 초. 파싱이 안 되면 None."""
+    if not text:
+        return None
+    try:
+        d = datetime.fromisoformat(str(text))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=KST)
+        return int(d.timestamp())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def token_key(sym: str, contract: str) -> str:
+    """이력에서 코인을 구분하는 키 — 심볼이 같은 코인이 둘 이상 있어서(BOB 등)
+    컨트랙트 주소 끝 6자리를 붙인다. 주소가 없으면 심볼만 쓴다.
+    (docs/app.js 의 tokenKey 와 같은 규칙)
+    """
+    sym = str(sym or "").upper()
+    tail = re.sub(r"[^a-z0-9]", "", str(contract or "").lower())[-6:]
+    return f"{sym}·{tail}" if tail else sym
+
+
+def r_sig(x, digits=8):
+    """파일에 넣을 숫자 — 유효숫자로 줄여 크기를 아낀다(가격 자릿수가 제각각이라)."""
+    try:
+        return float(f"{float(x):.{digits}g}")
+    except (TypeError, ValueError):
+        return None
+
+
+def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
+    """alpha.json 한 벌에서 성과 기록용 스냅샷을 만든다(설명문·아이콘·공지 제목 제외)."""
+    meta = data.get("meta") or {}
+    ts = parse_as_of(meta.get("as_of"))
+    if ts is None:
+        return None
+    (syms, px, sg, sc, fl, rt, eqs, lq, chs) = ([], [], [], [], [], [], [], [], [])
+    (mcs, fds, vls, hlds, dss, ans, hbs) = ([], [], [], [], [], [], [])
+    seen: set[str] = set()
+    for t in data.get("tokens") or []:
+        sym = str(t.get("symbol") or "").upper()
+        price = num(t.get("price"))
+        if not sym or price <= 0:
+            continue
+        key = token_key(sym, t.get("contract") or t.get("contractAddress") or "")
+        if key in seen:          # 같은 키(심볼+주소)가 두 번 나오면 첫 것만
+            continue
+        seen.add(key)
+        ratio = t.get("ratio")
+        if ratio is None:
+            total = num(t.get("totalSupply"))
+            circ = num(t.get("circulatingSupply"))
+            ratio = (circ / total) if total > 0 else None
+        eq = t.get("eqPrice1B")
+        if eq is None:
+            total = num(t.get("totalSupply"))
+            eq = (price * total / 1e9) if total > 0 else None
+        tok = {
+            "name": t.get("name"), "liquidity": t.get("liquidity"),
+            "change24h": t.get("change24h"), "marketCap": t.get("marketCap"),
+            "volume24h": t.get("volume24h"), "volMcap": t.get("volMcap"),
+            "ratio": ratio, "eqPrice1B": eq,
+            "announcements": t.get("announcements") or [], "badges": t.get("badges") or [],
+        }
+        score = t.get("score") or {}
+        syms.append(key)
+        px.append(r_sig(price, 10))
+        sg.append(SIG_CODE.get(signal_key(tok), "w"))
+        sc.append([round(num(score.get("total"))), round(num(score.get("new"))),
+                   round(num(score.get("float"))), round(num(score.get("price"))),
+                   round(num(score.get("bonus")))])
+        fl.append(flags_for(tok))
+        rt.append(r_sig(num(ratio) * 100, 4) if ratio is not None else None)
+        eqs.append(r_sig(eq, 8) if eq is not None else None)
+        lq.append(round(num(t.get("liquidity"))))
+        chs.append(r_sig(num(t.get("change24h")), 4))
+        # 화면에서 보던 핵심 지표를 빠짐없이 — 긴 설명문만 뺀다
+        mcs.append(round(num(t.get("marketCap"))))
+        fds.append(round(num(t.get("fdv"))))
+        vls.append(round(num(t.get("volume24h"))))
+        hlds.append(int(num(t.get("holders"))))
+        dss.append(r_sig(t.get("days"), 4) if t.get("days") is not None else None)
+        ans.append(len(t.get("announcements") or []))
+        hbs.append(1 if t.get("highlight") else 0)
+    if not syms:
+        return None
+    return {
+        "t": datetime.fromtimestamp(ts, KST).isoformat(timespec="seconds"),
+        "ts": ts, "src": src, "n": len(syms),
+        "sym": syms, "px": px, "sg": sg, "sc": sc, "fl": fl,
+        "rt": rt, "eq": eqs, "lq": lq, "ch": chs,
+        "mc": mcs, "fd": fds, "vl": vls, "hld": hlds, "ds": dss,
+        "an": ans, "hb": hbs,
+    }
+
+
+def month_key(ts: int) -> str:
+    return datetime.fromtimestamp(ts, KST).strftime("%Y-%m")
+
+
+def load_json(path: Path, default):
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  {path.name} 읽기 실패(무시): {exc}", file=sys.stderr)
+        return default
+
+
+def load_all_snapshots() -> dict[str, list[dict]]:
+    """월 파일(history/YYYY-MM.json)을 모두 읽어 {월: [스냅샷]} 로 돌려준다."""
+    months: dict[str, list[dict]] = {}
+    if not HISTORY_DIR.exists():
+        return months
+    for path in sorted(HISTORY_DIR.glob("*.json")):
+        if path.name == "index.json":
+            continue
+        obj = load_json(path, {})
+        snaps = obj.get("snaps") if isinstance(obj, dict) else None
+        if isinstance(snaps, list):
+            months[path.stem] = snaps
+    return months
+
+
+def prune_snapshots(snaps: list[dict], now_ts: int) -> list[dict]:
+    """용량 관리 — 최근 하루는 6시간 스냅샷을 모두, 180일까지 하루 1회, 그 뒤는 주 1회만 남긴다.
+
+    '그날 마지막' 스냅샷을 남겨 하루를 대표하게 한다(가격은 그날 종가에 가깝다).
+    """
+    snaps = sorted(snaps, key=lambda s: s.get("ts") or 0)
+    out: list[dict] = []
+    seen: set[str] = set()
+    for s in snaps:
+        ts = s.get("ts") or 0
+        age_days = (now_ts - ts) / 86400
+        if age_days <= HISTORY_KEEP_DAYS:
+            key = f"{ts // 60}"          # 1분 단위 중복 제거
+        elif age_days <= HISTORY_DAILY_DAYS:
+            key = f"d{datetime.fromtimestamp(ts, KST).strftime('%Y-%m-%d')}"
+        else:
+            iso = datetime.fromtimestamp(ts, KST).isocalendar()
+            key = f"w{iso[0]}-{iso[1]}"
+        if key in seen:
+            out[-1] = s                 # 같은 구간이면 더 나중 것(그날 마지막)으로 교체
+            continue
+        seen.add(key)
+        out.append(s)
+    if len(out) > HISTORY_MAX:
+        out = out[-HISTORY_MAX:]
+    return out
+
+
+def timeline_row(snap: dict) -> dict:
+    sg = snap.get("sg") or []
+    fl = snap.get("fl") or []
+    return {
+        "m": month_key(snap.get("ts") or 0),
+        "t": snap.get("t"), "ts": snap.get("ts"), "n": snap.get("n") or len(sg),
+        "b": sg.count("b"), "w": sg.count("w"),
+        "c": sg.count("c"), "x": sg.count("x"),
+        "core": sum(1 for f in fl if f & F_CORE),
+        "ev": sum(1 for f in fl if f & (F_NOTICE | F_WHALE | F_TGE | F_AIRDROP | F_HOT | F_BACKER)),
+        "stock": sum(1 for f in fl if f & F_STOCK),
+    }
+
+
+def save_history(months: dict[str, list[dict]], now_ts: int) -> None:
+    """바뀐 월 파일만 다시 쓰고, index.json(회차 목록)을 갱신한다."""
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    all_snaps: list[dict] = []
+    for m in sorted(months):
+        snaps = prune_snapshots(months[m], now_ts)
+        months[m] = snaps
+        if not snaps:
+            continue
+        path = HISTORY_DIR / f"{m}.json"
+        payload = json.dumps({"v": HISTORY_VERSION, "m": m, "snaps": snaps},
+                             ensure_ascii=False, separators=(",", ":"))
+        if not path.exists() or path.read_text(encoding="utf-8") != payload:
+            path.write_text(payload, encoding="utf-8")
+            try:
+                shown = path.relative_to(ROOT)
+            except ValueError:
+                shown = path.name
+            print(f"  이력 저장: {shown} ({path.stat().st_size / 1024:.1f} KB)")
+        all_snaps.extend(snaps)
+    all_snaps.sort(key=lambda s: s.get("ts") or 0)
+    rows = [timeline_row(s) for s in all_snaps]
+    idx = {
+        "v": HISTORY_VERSION,
+        "updated": datetime.fromtimestamp(now_ts, KST).isoformat(timespec="seconds"),
+        "months": [{"m": m, "n": len(months[m]),
+                    "first": months[m][0]["t"], "last": months[m][-1]["t"]}
+                   for m in sorted(months) if months[m]],
+        "snaps": rows,
+    }
+    payload = json.dumps(idx, ensure_ascii=False, separators=(",", ":"))
+    if not HISTORY_INDEX.exists() or HISTORY_INDEX.read_text(encoding="utf-8") != payload:
+        HISTORY_INDEX.write_text(payload, encoding="utf-8")
+
+
+def add_snapshot(snap: dict, now_ts: int) -> bool:
+    """현재 스냅샷을 이력에 누적한다. 같은 시각(3분 이내)이면 건너뛴다."""
+    months = load_all_snapshots()
+    m = month_key(snap["ts"])
+    bucket = months.setdefault(m, [])
+    for prev in bucket:
+        if abs((prev.get("ts") or 0) - snap["ts"]) < 180:
+            return False
+    bucket.append(snap)
+    save_history(months, now_ts)
+    return True
+
+
+def rebuild_from_git() -> int:
+    """저장소 전체 이력에서 docs/data/alpha.json 커밋을 모두 꺼내 초기 이력을 만든다.
+
+    GitHub Actions 체크아웃은 보통 depth 1이라 실행 중에는 쓸 수 없고,
+    로컬에서 `--rebuild-history` 로 한 번 돌려 history/ 폴더를 커밋해 두면 된다.
+    """
+    try:
+        log = subprocess.run(
+            ["git", "log", "--reverse", "--format=%H"], cwd=str(ROOT),
+            capture_output=True, text=True, check=True).stdout.split()
+    except Exception as exc:  # noqa: BLE001
+        print(f"git 이력도 읽지 못했습니다: {exc}", file=sys.stderr)
+        return 0
+    months = load_all_snapshots()
+    existing = {(s.get("ts") or 0) for snaps in months.values() for s in snaps}
+    added = 0
+    for sha in log:
+        r = subprocess.run(["git", "show", f"{sha}:docs/data/alpha.json"], cwd=str(ROOT),
+                           capture_output=True, text=True)
+        if r.returncode != 0 or not r.stdout.strip():
+            continue
+        try:
+            data = json.loads(r.stdout)
+        except Exception:  # noqa: BLE001
+            continue
+        snap = snapshot_from_data(data, src=f"git:{sha[:7]}")
+        if not snap or snap["ts"] in existing:
+            continue
+        months.setdefault(month_key(snap["ts"]), []).append(snap)
+        existing.add(snap["ts"])
+        added += 1
+    now_ts = int(time.time())
+    save_history(months, now_ts)
+    return added
+
+
+def _pct(v):
+    return None if v is None else round(v, 5)
+
+
+def _stats(vals: list[float], days: list[float]) -> dict | None:
+    if not vals:
+        return None
+    return {
+        "n": len(vals),
+        "win": round(sum(1 for v in vals if v > 0) / len(vals), 4),
+        "avg": _pct(sum(vals) / len(vals)),
+        "med": _pct(statistics.median(vals)),
+        "max": _pct(max(vals)),
+        "min": _pct(min(vals)),
+        "days": round(sum(days) / len(days), 2) if days else None,
+    }
+
+
+def compute_performance(snaps: list[dict]) -> dict:
+    """스냅샷 이력 → 표·차트용 집계(performance.json).
+
+    각 회차의 코인 하나하나를 '추적 포인트'로 보고, 그 시점 가격 대비
+    +1·3·7·14·30일 뒤(가장 가까운 스냅샷)와 최신 스냅샷의 수익률을 낸다.
+    같은 코인이 여러 회차에 잡히면 회차마다 따로 센다(그때마다 신호가 새로 뜬 것).
+    """
+    snaps = sorted([s for s in snaps if s.get("px") and s.get("ts")], key=lambda s: s["ts"])
+    ts_all = [s["ts"] for s in snaps]
+    # 코인별 가격 시계열(빠른 조회용)
+    series: dict[str, tuple[list[int], list[float]]] = {}
+    for s in snaps:
+        for sym, p in zip(s.get("sym") or [], s.get("px") or []):
+            if p is None or p <= 0:
+                continue
+            entry = series.setdefault(sym, ([], []))
+            entry[0].append(s["ts"])
+            entry[1].append(p)
+
+    last_ts = ts_all[-1]
+    # 집계 버킷: class → group → horizon → [수익률], days, symbols
+    bucket = {c: {g: {} for g, _, _ in GROUP_DEFS} for c, _ in CLASS_DEFS}
+    for c, _ in CLASS_DEFS:
+        for g, _, _ in GROUP_DEFS:
+            for hk, _ in HORIZONS:
+                bucket[c][g][hk] = ([], [], set())
+            bucket[c][g]["latest"] = ([], [], set())
+
+    def add(cls: str, group: str, hk: str, ret: float, elapsed_days: float, sym: str):
+        vals, days, syms = bucket[cls][group][hk]
+        vals.append(ret)
+        days.append(elapsed_days)
+        syms.add(sym)
+
+    for s in snaps:
+        t0 = s["ts"]
+        fl = s.get("fl") or []
+        sg = s.get("sg") or []
+        syms = s.get("sym") or []
+        px = s.get("px") or []
+        for i, sym in enumerate(syms):
+            p0 = px[i] if i < len(px) else None
+            if not p0 or p0 <= 0:
+                continue
+            flags = fl[i] if i < len(fl) else 0
+            code = sg[i] if i < len(sg) else "w"
+            groups = ["all", SIG_FROM_CODE.get(code, "watch")]
+            if flags & F_CORE:
+                groups.append("core")
+            if flags & F_LOOSE:
+                groups.append("loose")
+            for key, bit in (("notice", F_NOTICE), ("delist", F_DELIST), ("whale", F_WHALE),
+                             ("tge", F_TGE), ("airdrop", F_AIRDROP), ("hot", F_HOT),
+                             ("backer", F_BACKER)):
+                if flags & bit:
+                    groups.append(key)
+            # 토큰화 주식(Ondo)은 성과 측정에서 제외 — 일반 코인만 집계한다
+            if flags & F_STOCK:
+                continue
+            classes = ["coin"]
+
+            tsl, pxl = series[sym]
+            lo = bisect.bisect_right(tsl, t0 + 3600)   # 최소 1시간 뒤부터
+            for hk, d in HORIZONS:
+                if lo >= len(tsl):
+                    continue
+                target = t0 + d * 86400
+                pos = bisect.bisect_left(tsl, target, lo)
+                cand = [q for q in (pos, pos - 1) if lo <= q < len(tsl)]
+                if not cand:
+                    continue
+                q = min(cand, key=lambda x: abs(tsl[x] - target))
+                elapsed = (tsl[q] - t0) / 86400
+                tol = 0.75 if d <= 3 else 0.35 * d
+                if abs(tsl[q] - target) > tol * 86400:
+                    continue
+                ret = pxl[q] / p0 - 1
+                for cls in classes:
+                    for g in groups:
+                        add(cls, g, hk, ret, elapsed, sym)
+            # 최신 시점(마지막 스냅샷) 수익률
+            if last_ts > t0 and (last_ts - t0) >= 21600 and tsl and tsl[-1] == last_ts:
+                ret = pxl[-1] / p0 - 1
+                elapsed = (last_ts - t0) / 86400
+                for cls in classes:
+                    for g in groups:
+                        add(cls, g, "latest", ret, elapsed, sym)
+
+    out_horizons = [{"k": hk, "d": d, "label": f"+{d}일"} for hk, d in HORIZONS]
+    out_horizons.append({"k": "latest", "d": None, "label": "최신"})
+    classes = {}
+    for c, clabel in CLASS_DEFS:
+        groups = {}
+        for g, kind, label in GROUP_DEFS:
+            stats = {}
+            syms: set[str] = set()
+            points = 0
+            for h in out_horizons:
+                vals, days, ss = bucket[c][g][h["k"]]
+                stats[h["k"]] = _stats(vals, days)
+                syms |= ss
+                points = max(points, len(vals))
+            groups[g] = {"kind": kind, "label": label, "points": points,
+                         "tokens": len(syms), "stats": stats}
+        classes[c] = {"label": clabel, "groups": groups}
+
+    rows = [timeline_row(s) for s in snaps]
+    first, last = (rows[0]["t"] if rows else None), (rows[-1]["t"] if rows else None)
+    span_days = round((rows[-1]["ts"] - rows[0]["ts"]) / 86400, 2) if len(rows) > 1 else 0
+    return {
+        "generated_at": datetime.now(tz=KST).isoformat(timespec="seconds"),
+        "horizons": out_horizons,
+        "coverage": {"snapshots": len(rows), "first": first, "last": last,
+                     "days": span_days, "points": rows[-1].get("n") if rows else 0},
+        "classes": classes,
+        "timeline": rows,
+    }
+
+
+def update_history(data: dict, now: datetime) -> None:
+    """현재 alpha.json 을 이력에 누적하고 성과 집계를 다시 쓴다(매 실행)."""
+    now_ts = int(now.timestamp())
+    snap = snapshot_from_data(data, src="ci")
+    if snap:
+        added = add_snapshot(snap, now_ts)
+        print(f"성과 이력: {'추가' if added else '같은 시각이라 건너뜀'} ({snap['t']}, {snap['n']}종목)")
+    months = load_all_snapshots()
+    snaps = [s for m in sorted(months) for s in months[m]]
+    perf = compute_performance(snaps)
+    payload = json.dumps(perf, ensure_ascii=False, separators=(",", ":"))
+    if not PERF.exists() or PERF.read_text(encoding="utf-8") != payload:
+        PERF.write_text(payload, encoding="utf-8")
+    cov = perf["coverage"]
+    print(f"성과 집계: 회차 {cov['snapshots']} · 기간 {cov['days']}일 ({cov['first']} ~ {cov['last']})"
+          f" · performance.json {PERF.stat().st_size / 1024:.1f} KB")
+
+
+def maybe_commit_data() -> None:
+    """GitHub Actions 안에서 alpha.json·이력·집계를 함께 커밋한다.
+
+    워크플로(.github/workflows/update.yml)는 alpha.json 과 icons 만 커밋하므로,
+    이력 파일이 매 실행마다 사라지지 않도록 스크립트가 같은 일을 먼저 끝낸다.
+    (워크플로 파일은 GitHub App 에 workflows 권한이 없어 고칠 수 없다.)
+    로컬 실행에서는 아무것도 하지 않는다.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    git = lambda *a: subprocess.run(["git", *a], cwd=str(ROOT), capture_output=True, text=True)
+    try:
+        git("add", "docs/data/alpha.json", "docs/data/performance.json",
+            "docs/data/history", "docs/icons")
+        if git("diff", "--cached", "--quiet").returncode == 0:
+            print("커밋할 데이터 변경 없음")
+            return
+        msg = "data: " + datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%MZ") + " 알파코인 데이터 갱신"
+        c = git("-c", "user.name=github-actions[bot]",
+                "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                "commit", "-m", msg)
+        if c.returncode != 0:
+            print(f"  데이터 커밋 실패(워크플로 단계에 맡김): {c.stderr[-300:]}", file=sys.stderr)
+            return
+        for _ in range(5):
+            if (git("pull", "--rebase", "--autostash", "origin", "main").returncode == 0
+                    and git("push", "origin", "main").returncode == 0):
+                print("데이터 커밋·푸시 완료 — Pages가 자동 재배포합니다")
+                return
+            time.sleep(5)
+        git("reset", "--soft", "HEAD~1")
+        print("  데이터 푸시 실패 — 커밋을 되돌리고 워크플로 단계에 맡깁니다", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  데이터 자동 커밋 실패(무시): {exc}", file=sys.stderr)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", help="저장된 API 응답 JSON (오프라인 생성용)")
@@ -869,7 +1437,20 @@ def main() -> int:
     ap.add_argument("--no-announcements", action="store_true",
                     help="바이낸스 공지 수집 생략(이전 스냅샷의 코인별 공지 유지)")
     ap.add_argument("--announcements", help="저장된 공지 JSON 으로 오프라인 생성")
+    ap.add_argument("--rebuild-history", action="store_true",
+                    help="git 이력의 alpha.json 커밋에서 성과 이력을 다시 만든다")
     args = ap.parse_args()
+
+    if args.rebuild_history:
+        n = rebuild_from_git()
+        months = load_all_snapshots()
+        snaps = [s for m in sorted(months) for s in months[m]]
+        perf = compute_performance(snaps)
+        PERF.write_text(json.dumps(perf, ensure_ascii=False, separators=(",", ":")),
+                        encoding="utf-8")
+        print(f"이력 재구성: 스냅샷 {len(snaps)}회(새로 {n}회) · "
+              f"기간 {perf['coverage']['days']}일 · performance.json 갱신")
+        return 0
 
     if args.input:
         raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
@@ -909,6 +1490,13 @@ def main() -> int:
               f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}/가격 {t['score']['price']:.0f}"
               f"+가점 {t['score']['bonus']}) 유통 {(t['ratio'] or 0) * 100:.1f}% "
               f"1B환산 ${t['eqPrice1B'] or 0:.4g} (실제 ${t['price']:.4g})")
+    # 성과 검증 — 이번 스냅샷을 이력에 누적하고 집계를 다시 계산
+    try:
+        update_history(out, now)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  성과 이력 갱신 실패(화면 데이터는 정상): {exc}", file=sys.stderr)
+    # Actions 에서는 이력·집계까지 같은 커밋에 넣는다
+    maybe_commit_data()
     return 0
 
 
