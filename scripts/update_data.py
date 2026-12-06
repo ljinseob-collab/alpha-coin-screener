@@ -137,6 +137,93 @@ def fetch(retries: int = 3) -> list[dict]:
     raise RuntimeError(f"바이낸스 알파 API 호출 실패: {last}")
 
 
+# ---------- 시장 컨텍스트 (비트코인·공포탐욕지수) ----------
+# 갱신 시점의 시장 분위기를 스냅샷에 함께 남긴다. 무료 공개 API만 쓰고,
+# 한 곳이 막히면 다른 곳으로 넘어가며, 모두 실패해도 본 작업(코인 목록)은 그대로 진행한다.
+CG_BTC_URL = ("https://api.coingecko.com/api/v3/simple/price"
+              "?ids=bitcoin&vs_currencies=usd&include_24hr_change=true")
+COINBASE_BTC_URL = "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+UPBIT_BTC_URL = "https://api.upbit.com/v1/ticker?markets=KRW-BTC"
+FNG_URL = "https://api.alternative.me/fng/?limit=1"
+FNG_LABEL_KO = {
+    "Extreme Fear": "극단적 공포", "Fear": "공포", "Neutral": "중립",
+    "Greed": "탐욕", "Extreme Greed": "극단적 탐욕",
+}
+
+
+def get_json(url: str, timeout: int = 15, retries: int = 2):
+    """공개 API 한 번 호출 — 실패하면 예외를 던진다(호출한 쪽에서 항목별로 처리)."""
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={
+                "accept": "application/json", "user-agent": HEADERS["user-agent"]})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(2 * (i + 1))
+    raise RuntimeError(f"{url.split('?')[0]} 실패: {last}")
+
+
+def fetch_market_context() -> dict | None:
+    """갱신 시점 시장 지표 — 비트코인 현재가·24h 등락률·공포탐욕지수.
+
+    비트코인은 CoinGecko(가격+24h 등락) → Coinbase(가격)+Upbit(등락) 순서로 시도하고,
+    공포탐욕지수는 alternative.me 를 쓴다. 값마다 실패하면 null 로 둔다.
+    """
+    out: dict = {
+        "btcPrice": None, "btcChange24h": None,
+        "fngValue": None, "fngLabel": None,
+        "asOf": datetime.now(tz=KST).isoformat(timespec="seconds"),
+        "src": [],
+    }
+    try:
+        d = get_json(CG_BTC_URL)
+        b = (d or {}).get("bitcoin") or {}
+        if b.get("usd"):
+            out["btcPrice"] = round(float(b["usd"]), 2)
+            chg = b.get("usd_24h_change")
+            out["btcChange24h"] = round(float(chg), 2) if chg is not None else None
+            out["src"].append("coingecko")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  비트코인 시세(CoinGecko) 실패: {exc}", file=sys.stderr)
+    if out["btcPrice"] is None:
+        try:
+            d = get_json(COINBASE_BTC_URL)
+            out["btcPrice"] = round(float((d.get("data") or {}).get("amount")), 2)
+            out["src"].append("coinbase")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  비트코인 시세(Coinbase) 실패: {exc}", file=sys.stderr)
+    if out["btcChange24h"] is None:
+        try:
+            d = get_json(UPBIT_BTC_URL)
+            row = (d or [{}])[0]
+            rate = row.get("signed_change_rate")
+            if out["btcPrice"] is None and row.get("trade_price"):
+                out["btcPrice"] = round(float(row["trade_price"]) / 1380.0, 2)  # 참고 환산
+                out["src"].append("upbit-krw")
+            if rate is not None:
+                out["btcChange24h"] = round(float(rate) * 100, 2)
+                out["src"].append("upbit")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  비트코인 등락률(Upbit) 실패: {exc}", file=sys.stderr)
+    try:
+        d = get_json(FNG_URL)
+        row = ((d or {}).get("data") or [{}])[0]
+        val = row.get("value")
+        if val is not None:
+            out["fngValue"] = int(val)
+            cls = str(row.get("value_classification") or "")
+            out["fngLabel"] = FNG_LABEL_KO.get(cls, cls)
+            out["src"].append("alternative.me")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  공포탐욕지수 실패: {exc}", file=sys.stderr)
+    if out["btcPrice"] is None and out["fngValue"] is None:
+        return None
+    return out
+
+
 def lerp(x, x0, x1, y0, y1):
     if x1 == x0:
         return y1
@@ -695,7 +782,8 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
 
 
 def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True,
-          announcements: list[dict] | None = None) -> dict:
+          announcements: list[dict] | None = None, baseline: dict | None = None,
+          market: dict | None = None) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -826,6 +914,35 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
         print(f"코인별 공지 매칭 {len(ann_map)}종목 · 공지 {sum(len(v) for v in ann_map.values())}건"
               f" (받은 공지 {len(announcements)}건 중)")
 
+    # ---------- 전일(직전 스냅샷) 대비 변화율 · 회전율 ----------
+    # 기준은 '지금에서 24시간 전과 가장 가까운 스냅샷'(없으면 2시간 이상 지난 가장 최근것).
+    base_map: dict[str, tuple] = {}
+    if baseline:
+        for sym, h, v in zip(baseline.get("sym") or [], baseline.get("hld") or [],
+                             baseline.get("vl") or []):
+            base_map[sym] = (h, v)
+    changed_h = changed_v = 0
+    for tok in tokens:
+        key = token_key(tok["symbol"], tok["contract"])
+        ph, pv = base_map.get(key, (None, None))
+        tok["prevHolders"] = int(ph) if ph else None
+        tok["prevVolume24h"] = float(pv) if pv else None
+        if ph and tok["holders"]:
+            tok["holderChangePct"] = round((tok["holders"] / float(ph) - 1) * 100, 2)
+            changed_h += 1
+        else:
+            tok["holderChangePct"] = None
+        if pv and pv > 0:
+            tok["volChangePct"] = round((tok["volume24h"] / float(pv) - 1) * 100, 2)
+            changed_v += 1
+        else:
+            tok["volChangePct"] = None
+        liq = num(tok["liquidity"])
+        tok["turnoverRatio"] = round(tok["volume24h"] / liq, 4) if liq > 0 else None
+    if baseline:
+        print(f"전일 대비 변화율: 홀더 {changed_h}종목 · 거래량 {changed_v}종목"
+              f" (기준 {baseline.get('t')})")
+
     tokens.sort(key=lambda x: -x["score"]["total"])
     for i, t in enumerate(tokens, 1):
         t["rank"] = i
@@ -861,6 +978,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 if t["purposeDetail"] and t["purposeDetail"] != PLACEHOLDER_DETAIL),
             "website_count": sum(1 for t in tokens if t["website"]),
             "notice_count": sum(1 for t in tokens if t["announcements"]),
+            "marketContext": market,
+            "prev_as_of": baseline.get("t") if baseline else None,
+            "prev_age_h": (round((now.timestamp() - baseline["ts"]) / 3600, 1)
+                           if baseline and baseline.get("ts") else None),
         },
         "tokens": tokens,
     }
@@ -1072,14 +1193,32 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         hbs.append(1 if t.get("highlight") else 0)
     if not syms:
         return None
+    mk = meta.get("marketContext") or None
     return {
         "t": datetime.fromtimestamp(ts, KST).isoformat(timespec="seconds"),
         "ts": ts, "src": src, "n": len(syms),
+        "mk": mk,
         "sym": syms, "px": px, "sg": sg, "sc": sc, "fl": fl,
         "rt": rt, "eq": eqs, "lq": lq, "ch": chs,
         "mc": mcs, "fd": fds, "vl": vls, "hld": hlds, "ds": dss,
         "an": ans, "hb": hbs,
     }
+
+
+def baseline_snapshot(now_ts: int) -> tuple[dict | None, float | None]:
+    """전일 대비 변화율의 기준이 될 스냅샷 — 지금에서 24시간 전과 가장 가까운 것.
+
+    같은 실행분이나 방금 쌓인 스냅샷을 쓰지 않도록 2시간 이상 지난 것만 후보로 본다.
+    후보가 없으면 (None, None). 두 번째 값은 기준 시점이 몇 시간 전인지(시간).
+    """
+    months = load_all_snapshots()
+    snaps = [s for m in sorted(months) for s in months[m] if s.get("ts")]
+    older = [s for s in snaps if (now_ts - s["ts"]) >= 2 * 3600]
+    if not older:
+        return None, None
+    target = now_ts - 86400
+    best = min(older, key=lambda s: abs(s["ts"] - target))
+    return best, (now_ts - best["ts"]) / 3600
 
 
 def month_key(ts: int) -> str:
@@ -1364,8 +1503,11 @@ def compute_performance(snaps: list[dict]) -> dict:
     rows = [timeline_row(s) for s in snaps]
     first, last = (rows[0]["t"] if rows else None), (rows[-1]["t"] if rows else None)
     span_days = round((rows[-1]["ts"] - rows[0]["ts"]) / 86400, 2) if len(rows) > 1 else 0
+    # 마지막 회차의 시장 컨텍스트(비트코인·공포탐욕) — 화면 '성과 검증' 요약에 같이 보여 준다
+    market = snaps[-1].get("mk") if snaps else None
     return {
         "generated_at": datetime.now(tz=KST).isoformat(timespec="seconds"),
+        "market": market,
         "horizons": out_horizons,
         "coverage": {"snapshots": len(rows), "first": first, "last": last,
                      "days": span_days, "points": rows[-1].get("n") if rows else 0},
@@ -1461,6 +1603,24 @@ def main() -> int:
 
     now = datetime.now(tz=timezone.utc)
 
+    # 시장 컨텍스트(비트코인·공포탐욕) — 실패해도 null 로 두고 본 작업은 계속한다
+    print("시장 지표(BTC·공포탐욕지수) 수집 중…")
+    args.market = fetch_market_context()
+    if args.market:
+        mk = args.market
+        print(f"  BTC ${mk['btcPrice'] or '–'} ({mk['btcChange24h'] if mk['btcChange24h'] is not None else '–'}%) · "
+              f"공포탐욕 {mk['fngValue'] if mk['fngValue'] is not None else '–'}"
+              f" {mk['fngLabel'] or ''} · 출처 {','.join(mk['src']) or '없음'}")
+    else:
+        print("  시장 지표를 받지 못했습니다 — null 로 저장합니다.", file=sys.stderr)
+
+    # 전일 대비 변화율의 기준(직전 스냅샷)
+    args.baseline_snap, age_h = baseline_snapshot(int(now.timestamp()))
+    if args.baseline_snap:
+        print(f"변화율 기준 스냅샷: {args.baseline_snap.get('t')} ({age_h:.1f}시간 전)")
+    else:
+        print("변화율 기준 스냅샷이 없습니다 — 이번 회차는 증감률이 null 입니다.")
+
     announcements = None
     if args.announcements:
         announcements = json.loads(Path(args.announcements).read_text(encoding="utf-8"))
@@ -1474,7 +1634,8 @@ def main() -> int:
             print(f"  공지 수집 실패 — 이전 스냅샷의 코인별 공지를 유지합니다: {exc}", file=sys.stderr)
 
     out = build(raw, now, fetch_icons=not args.no_icons,
-                info_lookup=not args.no_info_lookup, announcements=announcements)
+                info_lookup=not args.no_info_lookup, announcements=announcements,
+                baseline=args.baseline_snap, market=args.market)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]

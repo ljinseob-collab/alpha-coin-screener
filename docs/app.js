@@ -243,6 +243,15 @@
 
     const vr = mcap > 0 ? vol / mcap : 0.0;
     const wh = whaleBonus(vr);
+    // 전일(직전 스냅샷) 대비 — 기준값은 스냅샷 토큰이 들고 있는 prevHolders·prevVolume24h
+    const liq = num(raw.liquidity);
+    const holders = Math.trunc(num(raw.holders));
+    const baseHolders = prev ? num(prev.prevHolders) : 0;
+    const baseVol = prev ? num(prev.prevVolume24h) : 0;
+    const holderChangePct = baseHolders > 0 && holders > 0
+      ? pyRound((holders / baseHolders - 1) * 100, 2) : null;
+    const volChangePct = baseVol > 0 ? pyRound((vol / baseVol - 1) * 100, 2) : null;
+    const turnoverRatio = liq > 0 ? pyRound(vol / liq, 4) : null;
     let ev = 0;
     const badges = [];
     if (raw.onlineAirdrop) { ev += 4; badges.push({ k: "airdrop", t: "🎁 에어드랍", w: 4 }); }
@@ -280,6 +289,11 @@
       fdv,
       volume24h: vol,
       liquidity: num(raw.liquidity),
+      holderChangePct,
+      volChangePct,
+      turnoverRatio,
+      prevHolders: baseHolders > 0 ? baseHolders : null,
+      prevVolume24h: baseVol > 0 ? baseVol : null,
       totalSupply: total,
       supplyB: total > 0 ? pyRound(total / 1e9, 4) : null,
       circulatingSupply: circ,
@@ -334,6 +348,10 @@
       avg_ratio: ratios.length ? pyRound(ratios.reduce((a, b) => a + b, 0) / ratios.length, 4) : null,
       source: API_URL,
       highlights_count: tokens.filter((t) => t.highlight).length,
+      // 기준 스냅샷의 시장 컨텍스트·변화율 기준 시점은 그대로 이어받는다
+      marketContext: (state.snapshotMeta && state.snapshotMeta.marketContext) || null,
+      prev_as_of: (state.snapshotMeta && state.snapshotMeta.prev_as_of) || null,
+      prev_age_h: state.snapshotMeta ? state.snapshotMeta.prev_age_h : null,
     };
   }
 
@@ -396,6 +414,52 @@
     if (r === null || r === undefined) return "–";
     const v = r * 100;
     return (v < 10 ? v.toFixed(1) : v.toFixed(0)) + "%";
+  }
+
+  /* ---------- 전일 대비 증감률 · 회전율 (2026-12-06 추가) ----------
+     증감률은 스냅샷을 만들 때 서버가 전일(직전 24시간 전과 가장 가까운 회차) 기준으로 계산해
+     holderChangePct·volChangePct 로 넣어 두고, 실시간 새로고침 때는 스냅샷이 들고 있는
+     기준값(prevHolders·prevVolume24h)으로 다시 계산합니다. */
+  function fmtDelta(v) {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return "";
+    const n = Number(v);
+    const a = Math.abs(n);
+    return (n > 0 ? "▲" : n < 0 ? "▼" : "") + (a < 10 ? a.toFixed(1) : a.toFixed(0)) + "%";
+  }
+
+  function deltaCls(v) {
+    const n = Number(v);
+    return n > 0 ? "up" : n < 0 ? "down" : "flat";
+  }
+
+  // 작은 증감 표시 — 값이 없으면 아무것도 그리지 않는다(null 은 '–' 대신 생략)
+  function deltaHtml(v, extraCls) {
+    const txt = fmtDelta(v);
+    if (!txt) return "";
+    return `<em class="dlt ${deltaCls(v)}${extraCls ? " " + extraCls : ""}">${txt}</em>`;
+  }
+
+  function turnoverOf(t) {
+    if (t.turnoverRatio !== null && t.turnoverRatio !== undefined) return Number(t.turnoverRatio);
+    const liq = num(t.liquidity);
+    return liq > 0 ? num(t.volume24h) / liq : null;
+  }
+
+  function fmtTurnover(v) {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return "–";
+    const n = Number(v);
+    if (n >= 100) return Math.round(n) + "x";
+    if (n >= 10) return n.toFixed(0) + "x";
+    if (n >= 1) return n.toFixed(1) + "x";
+    return n.toFixed(2) + "x";
+  }
+
+  // 회전율 배지 — 3배 이상이면 '높음'으로 강조(유동성 대비 거래가 활발)
+  function turnBadgeHtml(t, extraCls) {
+    const v = turnoverOf(t);
+    if (v === null) return "";
+    const hot = v >= 3;
+    return `<span class="bdg turn${hot ? " hi" : ""}${extraCls ? " " + extraCls : ""}" title="회전율 ${fmtTurnover(v)} = 24h 거래량 ÷ 유동성${hot ? " · 유동성 대비 거래가 많이 도는 구간입니다" : ""}">회전 ${fmtTurnover(v)}</span>`;
   }
 
   function fmtDays(d) {
@@ -844,11 +908,12 @@
       <div class="col-sigscore">${sigScoreHtml(t, "row")}</div>
       <div><span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
       <div class="cell-n">${fmtPct(t.ratio)}</div>
+      <div class="cell-n col-hld"><b>${fmtHolders(t.holders)}</b>${deltaHtml(t.holderChangePct)}</div>
       <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
-      <div class="cell-n">${fmtUsd(t.volume24h)}</div>
+      <div class="cell-n col-vol"><b>${fmtUsd(t.volume24h)}</b>${deltaHtml(t.volChangePct)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
-      <div class="badges">${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
+      <div class="badges">${turnBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 
@@ -870,14 +935,14 @@
         <div><div class="c-k">1B 환산가</div><div class="c-v">${fmtPrice(eq1b(t))}</div></div>
         <div><div class="c-k">유통비율</div><div class="c-v">${fmtPct(t.ratio)}</div></div>
         <div><div class="c-k">유동성</div><div class="c-v">${fmtUsd(t.liquidity)}</div></div>
-        <div><div class="c-k">홀더</div><div class="c-v">${fmtHolders(t.holders)}</div></div>
+        <div><div class="c-k">홀더</div><div class="c-v">${fmtHolders(t.holders)} ${deltaHtml(t.holderChangePct)}</div></div>
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
         <div><div class="c-k">FDV</div><div class="c-v">${fmtUsd(t.fdv)}</div></div>
-        <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)}</div></div>
+        <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)} ${deltaHtml(t.volChangePct)}</div></div>
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
       <div class="c-bot">
-        <div class="badges">${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
+        <div class="badges">${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
   }
@@ -915,8 +980,9 @@
     $("#list").innerHTML =
       `<div class="thead">
         <div>#</div><div>코인</div><div class="cell-n col-price">실제 가격</div><div class="col-sigscore">매수신호·점수</div><div>체인</div><div class="cell-n">유통비율</div>
-        <div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n">24h 거래량</div>
-        <div class="col-since cell-n">상장</div><div style="text-align:right">호재</div>
+        <div class="cell-n col-hld">홀더</div>
+        <div class="cell-n col-eq">1B 환산가</div><div class="cell-n col-mcap">시총</div><div class="cell-n col-vol">24h 거래량</div>
+        <div class="col-since cell-n">상장</div><div style="text-align:right">호재·회전</div>
       </div>
       <div class="cards">${rows.map(cardHtml).join("")}</div>
       ${rows.map(rowHtml).join("")}`;
@@ -1001,6 +1067,25 @@
     $("#st-core").textContent = meta.core + "종목";
     $("#st-bsc").textContent = meta.count ? Math.round((meta.bsc / meta.count) * 100) + "%" : "–";
     $("#st-ratio").textContent = meta.avg_ratio != null ? (meta.avg_ratio * 100).toFixed(1) + "%" : "–";
+    updateMarketDisplay(meta);
+  }
+
+  // 갱신 시점의 시장 분위기(비트코인·공포탐욕) — 기준 시각 줄에 가볍게 붙인다
+  function updateMarketDisplay(meta) {
+    const el = $("#mkt");
+    if (!el) return;
+    const mk = (meta && meta.marketContext) || (state.snapshotMeta && state.snapshotMeta.marketContext) || null;
+    if (!mk || (mk.btcPrice == null && mk.fngValue == null)) { el.innerHTML = ""; return; }
+    const parts = [];
+    if (mk.btcPrice != null) {
+      parts.push(`<span class="mk-item" title="스냅샷 시점 비트코인 가격·24h 등락률 (${esc(mk.asOf || "")})">₿ BTC $${Number(mk.btcPrice).toLocaleString("en-US", { maximumFractionDigits: 0 })} ${deltaHtml(mk.btcChange24h)}</span>`);
+    }
+    if (mk.fngValue != null) {
+      const v = Number(mk.fngValue);
+      const tone = v <= 25 ? "fear" : v >= 75 ? "greed" : "neutral";
+      parts.push(`<span class="mk-item ${tone}" title="공포탐욕지수 ${v} · ${esc(mk.fngLabel || "")} (갱신 시점 ${esc(mk.asOf || "")})">공포탐욕 ${v} ${esc(mk.fngLabel || "")}</span>`);
+    }
+    el.innerHTML = " · " + parts.join(" · ");
   }
 
   function updateAsOf() {
@@ -1286,15 +1371,21 @@ ${noticeSectionHtml(t)}
             <div class="metric"><div class="metric-k">유통비율</div><div class="metric-v">${fmtPct(t.ratio)}</div></div>
             <div class="metric"><div class="metric-k">시가총액</div><div class="metric-v">${fmtUsd(t.marketCap)}</div></div>
             <div class="metric"><div class="metric-k">FDV (완전희석)</div><div class="metric-v">${fmtUsd(t.fdv)}</div></div>
-            <div class="metric"><div class="metric-k">24h 거래량</div><div class="metric-v">${fmtUsd(t.volume24h)}</div></div>
+            <div class="metric"><div class="metric-k">24h 거래량</div><div class="metric-v">${fmtUsd(t.volume24h)} ${deltaHtml(t.volChangePct)}</div></div>
             <div class="metric"><div class="metric-k">유동성</div><div class="metric-v">${fmtUsd(t.liquidity)}</div></div>
-            <div class="metric"><div class="metric-k">보유자수</div><div class="metric-v">${t.holders ? t.holders.toLocaleString("en-US") : "–"}</div></div>
+            <div class="metric" title="회전율 = 24h 거래량 ÷ 유동성 · 유동성 대비 거래가 얼마나 도는지"><div class="metric-k">회전율</div><div class="metric-v">${fmtTurnover(turnoverOf(t))}</div></div>
+            <div class="metric"><div class="metric-k">보유자수</div><div class="metric-v">${t.holders ? t.holders.toLocaleString("en-US") : "–"} ${deltaHtml(t.holderChangePct)}</div></div>
             <div class="metric"><div class="metric-k">24h 거래건수</div><div class="metric-v">${t.count24h ? t.count24h.toLocaleString("en-US") : "–"}</div></div>
             <div class="metric hi"><div class="metric-k">총발행량</div><div class="metric-v">${fmtNum(t.totalSupply)}${t.totalSupply ? ` <small>(${(t.totalSupply / 1e9).toFixed(2)}B)</small>` : ""}</div></div>
             <div class="metric"><div class="metric-k">유통량</div><div class="metric-v">${fmtNum(t.circulatingSupply)}</div></div>
             <div class="metric"><div class="metric-k">거래량÷시총</div><div class="metric-v">${(t.volMcap * 100).toFixed(1)}%</div></div>
           </div>
-          <p class="m-note">1B 환산가 = 실제 개당 가격 × 총발행량 ÷ 10억 개(1B) = FDV ÷ 1B. 발행량이 다른 코인끼리 같은 잣대로 비교하는 값입니다(예: 0.06B 발행 · $0.66 → 1B 환산 $0.04).</p>
+          <p class="m-note">1B 환산가 = 실제 개당 가격 × 총발행량 ÷ 10억 개(1B) = FDV ÷ 1B. 발행량이 다른 코인끼리 같은 잣대로 비교하는 값입니다(예: 0.06B 발행 · $0.66 → 1B 환산 $0.04). 회전율은 24h 거래량 ÷ 유동성입니다.</p>
+        </div>
+
+        <div class="m-sec" id="m-hist">
+          <h3>📊 최근 이력</h3>
+          <div id="m-hist-body"><p class="m-note">이력을 불러오는 중…</p></div>
         </div>
 
         ${hl ? `<div class="m-sec"><h3>백커·이벤트</h3>
@@ -1364,6 +1455,7 @@ ${refCardHtml()}
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     $("#m-close").focus();
+    fillModalHistory(t);
   }
 
   // 실시간 갱신 때 열려 있는 상세 창도 같은 코인·같은 스크롤 위치로 다시 그린다
@@ -1375,6 +1467,7 @@ ${refCardHtml()}
     const scroll = card ? card.scrollTop : 0;
     $("#m-body").innerHTML = modalHtml(t);
     if (card) card.scrollTop = scroll;
+    fillModalHistory(t);
   }
 
   function closeModal() {
@@ -1541,6 +1634,28 @@ ${refCardHtml()}
       perfState.snapFilter = e.target.value;
       renderSnapshot();
     });
+    // 코인별 이력 검색 — 심볼·이름을 입력하면 그 코인의 날짜별 기록을 보여 준다
+    const hq = $("#hist-q");
+    if (hq) {
+      const run = () => {
+        const q = hq.value.trim();
+        const status = $("#hist-status");
+        if (!q) { perfState.histKey = null; renderCoinHistory(null); return; }
+        const found = findCoinByQuery(q);
+        if (!found) {
+          if (status) status.textContent = "그런 코인을 찾지 못했습니다";
+          $("#hist-coin").innerHTML = "";
+          return;
+        }
+        hq.value = found.symbol;
+        perfState.histKey = tokenKey(found);
+        renderCoinHistory(perfState.histKey);
+      };
+      hq.addEventListener("change", run);
+      hq.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); run(); }
+      });
+    }
     const perfBack = $("#perf-back");
     if (perfBack) perfBack.addEventListener("click", () => setView("screen"));
     const shotBtn = $("#shot-btn");
@@ -1575,7 +1690,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206f";
+  const PERF_V = "20261206g";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -1595,6 +1710,7 @@ ${refCardHtml()}
     loaded: false, loading: null, data: null, idx: null,
     horizon: "1d", sort: "kind",
     snapSel: null, snapFilter: "all", months: new Map(), snapBusy: false,
+    histKey: null,
   };
 
   // 이력 키 — scripts/update_data.py 의 token_key 와 같은 규칙(심볼 + 컨트랙트 끝 6자리)
@@ -1666,6 +1782,7 @@ ${refCardHtml()}
         perfState.loaded = true;
         buildHorizonSelect();
         buildSnapSelect();
+        buildCoinDatalist();
         renderPerfAll();
       } catch (err) {
         const el = $("#perf-meta");
@@ -1911,6 +2028,193 @@ ${refCardHtml()}
     }
   }
 
+  /* ---------- 코인별 날짜 이력 (상세 모달 · 성과 검증 공통) ----------
+     docs/data/history/index.json 으로 달 목록을 알고, 그 달 파일(YYYY-MM.json)에서
+     코인 키(심볼·컨트랙트 끝6자리)의 회차별 가격·점수·신호·홀더·거래량·회전율을 꺼낸다.
+     파일은 한 번 받으면 브라우저 메모리에 두고 다시 받지 않는다. */
+  const histState = { idx: null, idxLoading: null, months: new Map() };
+
+  function loadHistIndex() {
+    if (histState.idx) return Promise.resolve(histState.idx);
+    if (histState.idxLoading) return histState.idxLoading;
+    histState.idxLoading = fetchJSON(HISTORY_INDEX_URL + "?v=" + PERF_V)
+      .then((d) => { histState.idx = d; histState.idxLoading = null; return d; })
+      .catch((err) => { histState.idxLoading = null; throw err; });
+    return histState.idxLoading;
+  }
+
+  async function loadHistMonth(m) {
+    if (histState.months.has(m)) return histState.months.get(m);
+    const data = await fetchJSON(HISTORY_MONTH_URL(m) + "?v=" + PERF_V);
+    histState.months.set(m, data);
+    return data;
+  }
+
+  async function loadTokenHistory(key) {
+    const idx = await loadHistIndex();
+    const months = (idx.months || []).map((x) => x.m).reverse();   // 최근 달부터
+    const rows = [];
+    for (const m of months) {
+      let obj;
+      try { obj = await loadHistMonth(m); } catch (e) { continue; }
+      const snaps = (obj.snaps || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      for (const s of snaps) {
+        const i = (s.sym || []).indexOf(key);
+        if (i < 0) continue;
+        const lq = (s.lq || [])[i];
+        const vl = (s.vl || [])[i];
+        rows.push({
+          t: s.t, ts: s.ts, ms: Date.parse(s.t) || 0,
+          px: (s.px || [])[i],
+          sg: SIG_FROM_CODE[(s.sg || [])[i]] || "watch",
+          score: (((s.sc || [])[i]) || [])[0],
+          hld: (s.hld || [])[i],
+          vl, lq, rt: (s.rt || [])[i],
+          turn: lq > 0 && vl !== null && vl !== undefined ? vl / lq : null,
+          mk: s.mk || null,
+        });
+      }
+    }
+    rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return rows;
+  }
+
+  function histStamp(iso) {
+    const s = String(iso || "").replace("T", " ");
+    return s.slice(5, 16);   // MM-DD HH:MM
+  }
+
+  function histRowsHtml(rows, limit, curPrice, mode) {
+    const shown = limit ? rows.slice(0, limit) : rows;
+    const first = rows.length ? rows[rows.length - 1] : null;
+    const perf = mode === "perf";
+    return shown.map((r, i) => {
+      const older = shown[i + 1] || null;   // 최신순이므로 바로 아래가 '이전 기록'
+      const dH = older && older.hld > 0 && r.hld != null ? (r.hld / older.hld - 1) * 100 : null;
+      const dV = older && older.vl > 0 && r.vl != null ? (r.vl / older.vl - 1) * 100 : null;
+      const fromFirst = first && first.px > 0 && r.px > 0 ? (r.px / first.px - 1) * 100 : null;
+      const fromNow = curPrice > 0 && r.px > 0 ? (curPrice / r.px - 1) * 100 : null;
+      return `<tr>
+        <th scope="row" class="hist-when">${esc(histStamp(r.t))}</th>
+        <td class="num"><b>${fmtPrice(r.px)}</b>${!perf && fromFirst !== null && i < shown.length - 1 ? `<em class="dlt ${deltaCls(fromFirst)}" title="최초 기록 대비">${fmtDelta(fromFirst)}</em>` : ""}</td>
+        <td><span class="sig sig-${r.sg}">${SIG_LBL[r.sg]}</span></td>
+        <td class="num">${r.score != null ? r.score : "–"}</td>
+        ${perf ? `<td class="num">${r.rt != null ? r.rt.toFixed(1) + "%" : "–"}</td>` : ""}
+        <td class="num">${fmtHolders(r.hld)}${deltaHtml(dH)}</td>
+        <td class="num">${r.vl != null ? fmtUsd(r.vl) : "–"}${deltaHtml(dV)}</td>
+        <td class="num">${r.turn !== null ? fmtTurnover(r.turn) : "–"}</td>
+        ${perf ? `<td class="num ${fromFirst === null ? "" : retCls(fromFirst / 100)}">${fromFirst === null ? "–" : fmtRet(fromFirst / 100)}</td>` : ""}
+        ${perf ? `<td class="num ${fromNow === null ? "" : retCls(fromNow / 100)}"><b>${fromNow === null ? "–" : fmtRet(fromNow / 100)}</b></td>` : ""}
+      </tr>`;
+    }).join("");
+  }
+
+  // 상세 모달의 📊 최근 이력 — 그 코인의 회차별 기록을 최신순으로
+  async function fillModalHistory(t) {
+    const box = document.getElementById("m-hist-body");
+    if (!box) return;
+    const key = tokenKey(t);
+    try {
+      const rows = await loadTokenHistory(key);
+      const now = document.getElementById("m-hist-body");
+      if (!now) return;                                  // 모달이 닫혔거나 다시 그려졌다
+      if (state.openSym !== t.symbol) return;            // 그 사이 다른 코인을 열었다
+      if (!rows.length) {
+        now.innerHTML = `<p class="m-note">아직 이 기록에 이 코인이 잡힌 회차가 없습니다. 다음 갱신(6시간 간격)부터 쌓입니다.</p>`;
+        return;
+      }
+      const cur = state.tokens.find((x) => tokenKey(x) === key);
+      const first = rows[rows.length - 1];
+      const fromFirst = cur && first.px > 0 ? (cur.price / first.px - 1) : null;
+      const spanDays = rows.length > 1 ? (rows[0].ms - first.ms) / 86400000 : 0;
+      now.innerHTML = `
+        <p class="hist-sum">기록 <b>${rows.length}회</b> · ${spanDays < 1 ? "하루 안" : spanDays.toFixed(1) + "일"} · 최초 기록 대비 <b class="${retCls(fromFirst)}">${fromFirst === null ? "–" : fmtRet(fromFirst)}</b></p>
+        <div class="hist-wrap"><table class="hist-table">
+          <thead><tr><th scope="col">기록 시각</th><th scope="col" class="num">가격</th><th scope="col">신호</th><th scope="col" class="num">점수</th><th scope="col" class="num">홀더</th><th scope="col" class="num">거래량</th><th scope="col" class="num">회전</th></tr></thead>
+          <tbody>${histRowsHtml(rows, 12, cur ? cur.price : null, false)}</tbody>
+        </table></div>
+        <p class="m-note">가격 옆 ▲▼는 최초 기록 대비, 홀더·거래량 옆은 바로 앞(아래) 기록 대비입니다. 최근 12회만 표시합니다${rows.length > 12 ? ` (전체 ${rows.length}회)` : ""}.</p>`;
+    } catch (err) {
+      const now = document.getElementById("m-hist-body");
+      if (now) now.innerHTML = `<p class="m-note">이력을 불러오지 못했습니다 (${esc(err.message)}).</p>`;
+    }
+  }
+
+  /* ---------- 성과 검증: 코인별 이력 검색 ---------- */
+  function coinHistoryLabel(key) {
+    const t = state.tokens.find((x) => tokenKey(x) === key);
+    return t ? `${t.symbol} · ${t.name}` : symOfKey(key);
+  }
+
+  async function renderCoinHistory(key) {
+    const box = $("#hist-coin");
+    const status = $("#hist-status");
+    if (!box) return;
+    if (!key) { box.innerHTML = ""; if (status) status.textContent = ""; return; }
+    if (status) status.textContent = "불러오는 중…";
+    box.innerHTML = `<p class="perf-sub">기록을 불러오는 중…</p>`;
+    try {
+      const rows = await loadTokenHistory(key);
+      if (!rows.length) {
+        box.innerHTML = `<p class="perf-sub">이 코인이 잡힌 기록이 아직 없습니다.</p>`;
+        if (status) status.textContent = "";
+        return;
+      }
+      const curPx = currentMap().get(key);
+      const first = rows[rows.length - 1];
+      const last = rows[0];
+      const fromFirst = curPx && first.px > 0 ? curPx / first.px - 1 : null;
+      const prices = rows.map((r) => r.px).filter((p) => p > 0);
+      const hi = prices.length ? Math.max(...prices) : null;
+      const lo = prices.length ? Math.min(...prices) : null;
+      const spanDays = (last.ms - first.ms) / 86400000;
+      const holdersDelta = first.hld > 0 && last.hld != null ? (last.hld / first.hld - 1) : null;
+      if (status) status.textContent = `${rows.length}회 기록`;
+      box.innerHTML = `
+        <div class="hist-coin-head">
+          <b class="hc-name">${esc(coinHistoryLabel(key))}</b>
+          <span class="hc-chip">기록 ${rows.length}회</span>
+          <span class="hc-chip">기간 ${spanDays < 1 ? "하루 안" : spanDays.toFixed(1) + "일"}</span>
+          <span class="hc-chip">최초 대비 <b class="${retCls(fromFirst)}">${fromFirst === null ? "–" : fmtRet(fromFirst)}</b></span>
+          <span class="hc-chip">최고 ${hi === null ? "–" : fmtPrice(hi)} · 최저 ${lo === null ? "–" : fmtPrice(lo)}</span>
+          <span class="hc-chip">홀더 ${holdersDelta === null ? "–" : fmtDelta(holdersDelta * 100)}</span>
+        </div>
+        <div class="perf-table-wrap perf-scroll"><table class="perf-table hist-table">
+          <thead><tr><th scope="col">기록 시각</th><th scope="col" class="num">가격</th><th scope="col">신호</th><th scope="col" class="num">점수</th><th scope="col" class="num">유통</th><th scope="col" class="num">홀더</th><th scope="col" class="num">거래량</th><th scope="col" class="num">회전</th><th scope="col" class="num">최초 대비</th><th scope="col" class="num">그때→지금</th></tr></thead>
+          <tbody>${histRowsHtml(rows, 400, curPx === undefined ? null : curPx, "perf")}</tbody>
+        </table></div>`;
+    } catch (err) {
+      box.innerHTML = `<p class="perf-sub">이력을 불러오지 못했습니다 (${esc(err.message)}).</p>`;
+      if (status) status.textContent = "";
+    }
+  }
+
+  function findCoinByQuery(q) {
+    const s = String(q || "").trim();
+    if (!s) return null;
+    const up = s.toUpperCase();
+    const list = state.tokens;
+    return list.find((t) => String(t.symbol).toUpperCase() === up)
+      || list.find((t) => String(t.name || "").toUpperCase() === up)
+      || list.find((t) => String(t.name || "").toUpperCase().includes(up))
+      || list.find((t) => String(t.symbol).toUpperCase().includes(up))
+      || null;
+  }
+
+  function buildCoinDatalist() {
+    const dl = $("#hist-coin-list");
+    if (!dl) return;
+    const seen = new Set();
+    const out = [];
+    state.tokens.forEach((t) => {
+      const sym = String(t.symbol || "");
+      if (!sym || seen.has(sym)) return;
+      seen.add(sym);
+      out.push(`<option value="${esc(sym)}">${esc(t.name || "")}</option>`);
+    });
+    dl.innerHTML = out.join("");
+  }
+
   /* ---------- 3) 지금 시점 수동 기록(localStorage) ---------- */
   function flagsOfToken(t) {
     let f = 0;
@@ -2035,6 +2339,7 @@ ${refCardHtml()}
     if (state.view !== "perf" || !perfState.loaded) return;
     renderSnapshot();
     renderShots();
+    if (perfState.histKey) renderCoinHistory(perfState.histKey);
   }
 
   /* ---------- 시작 ---------- */
@@ -2054,6 +2359,9 @@ ${refCardHtml()}
     // 분류 필터 검증용: isStockCoin(token), state는 getter로만
     isStockCoin: isStockCoin,
     get kind() { return state.kind; },
+    // 화면 확인용(읽기·이동만): open('SYMBOL', contract) 로 상세 창, view('perf') 로 성과 검증 탭
+    open: openModal,
+    view: setView,
   };
 
   async function init() {
