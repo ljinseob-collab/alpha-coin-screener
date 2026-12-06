@@ -89,6 +89,25 @@ Gemini 스킬 `crypto-whale-analyst`의 진입·분할 매수·분할 익절 규
 - 코인을 누르면 상세 창 맨 위에 **🐋 매수 · 매도 시점 기준** 섹션이 열립니다(신호·사유, 분할 매수 표, 원금 회수 가격, 시총 마일스톤 표, 리스크).
 - 콘솔에서 `AlphaScreener.getTradePlan(AlphaScreener.tokens[0])` 로 계산 결과를 확인할 수 있습니다.
 
+## 📊 성과 검증 (신호·점수 적중률)
+
+신호·기준·이벤트가 **뜬 그 시점의 가격**을 남겨 두고, 그 뒤 **+1·3·7·14·30일**과 **최신** 가격까지의 수익률·승률을 계산하는 화면입니다. 어떤 표시일 때 실제로 더 맞았는지 확인해 점수 가중치를 다듬는 데 씁니다. **토큰화 주식(Ondo)은 측정에서 제외**하고 일반 코인만 집계합니다.
+
+- 원본 기록 `docs/data/history/YYYY-MM.json` — 회차마다 코인별 **가격 · 1B 환산가 · 유통비율 · 시총 · FDV · 유동성 · 24h 거래량 · 홀더 · 상장 경과일 · 점수(총점/신규/유통/가격/가점) · 진입 신호 · 핵심 기준/이벤트 플래그 · 공지 수 · 백커 여부**만 담습니다(설명문·아이콘·공지 제목은 뺌). 긴 텍스트를 빼서 몇 년치가 쌓여도 가볍습니다.
+- 회차 목록 `docs/data/history/index.json` — 시기 선택용(시각·종목수·신호별 개수).
+- 집계 `docs/data/performance.json` — 표시별 승률·평균·중앙값·최고·최저와 평균 경과일.
+- 앞으로의 회차는 `update_data.py`가 실행될 때마다 자동 누적되고, Actions에서는 이력·집계까지 **같은 커밋**으로 올립니다(워크플로 파일은 그대로 두고 스크립트가 커밋).
+
+용량 관리: 최근 하루는 6시간 스냅샷을 모두, 180일까지는 하루 1회(그날 마지막), 그 뒤는 주 1회만 남깁니다(최대 2,000회차).
+
+과거 커밋에서 초기 이력을 다시 만들 때:
+
+```bash
+python3 scripts/update_data.py --rebuild-history
+```
+
+화면의 **📸 지금 시점 기록**은 사이트를 보는 순간의 신호·가격을 브라우저(localStorage)에 저장해, 나중에 그 시점 대비 실시간 수익률을 보여 줍니다(기기마다 따로 저장).
+
 ## 점수 (기본 100점 + 호재 가점)
 
 1. **신규성 35점** — `listingTime` 기준 상장 경과일. 30일 이내 만점, 90일 25점, 180일 15점, 365일 5점, 730일 0점(구간 선형).
@@ -106,6 +125,9 @@ Gemini 스킬 `crypto-whale-analyst`의 진입·분할 매수·분할 익절 규
 docs/                  GitHub Pages 배포 소스
   index.html, style.css, app.js
   data/alpha.json      활성 코인 목록 + 계산된 점수 (워크플로가 갱신)
+  data/performance.json        성과 집계(표시별 승률·평균·중앙값·최고)
+  data/history/YYYY-MM.json    성과 검증용 원본 기록(월별)
+  data/history/index.json      회차 목록
   icons/               코인 아이콘 64px PNG 사본 (바이낸스 CDN이 외부 참조를 403으로 막아서 저장소에 둠)
 scripts/
   update_data.py       데이터 수집·점수 계산 (표준 라이브러리 + Pillow)
@@ -131,4 +153,4 @@ python3 -m http.server -d docs 8000            # http://localhost:8000
 
 ## 갱신
 
-`.github/workflows/update.yml`이 **6시간마다**(UTC 00/06/12/18시) 돌면서 `docs/data/alpha.json`을 새로 만들고 커밋합니다. 수동 갱신은 Actions 탭에서 `Run workflow`. 화면에서는 **🔄 실시간 새로고침** 버튼이나 **30초 자동** 으로 언제든 최신 시세를 반영할 수 있습니다.
+`.github/workflows/update.yml`이 **6시간마다**(UTC 00/06/12/18시) 돌면서 `docs/data/alpha.json`과 성과 이력(`docs/data/history/`, `docs/data/performance.json`)을 새로 만들고 커밋합니다. 수동 갱신은 Actions 탭에서 `Run workflow`. 화면에서는 **🔄 실시간 새로고침** 버튼이나 **30초 자동** 으로 언제든 최신 시세를 반영할 수 있습니다.
