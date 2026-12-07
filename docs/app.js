@@ -13,6 +13,7 @@
     openContract: null,
     preset: "core",
     chain: "all",
+    exchange: "all", // 거래소 필터: all · kr · binance-spot · binance-perp · global · coinbase · none
     kind: "all", // 전체 · 일반 코인 · 주식 코인
     q: "",
     sort: "score",
@@ -315,6 +316,9 @@
       },
       badges,
       announcements: (prev && prev.announcements) || [],
+      // 상장 거래소는 스냅샷(alpha.json) 값을 그대로 이어받는다(실시간 API에는 없음)
+      exchanges: (prev && prev.exchanges !== undefined) ? prev.exchanges : null,
+      cmcSlug: (prev && prev.cmcSlug) || "",
       highlight: highlight
         ? {
             backer: highlight.backer || "",
@@ -500,6 +504,112 @@
 
   function chainClass(c) {
     return c === "BSC" ? "bsc" : c === "Ethereum" ? "eth" : c === "Solana" ? "sol" : c === "Base" ? "base" : "etc";
+  }
+
+  /* ---------- 상장 거래소 아이콘 ----------
+     외부 이미지를 쓰지 않고 인라인 SVG로 그립니다(깨질 일 없음).
+     exchanges 는 scripts/update_data.py 가 CoinMarketCap 마켓 페어를 컨트랙트 주소로 확인해 넣은 값입니다.
+     바이낸스 알파는 이 사이트의 기본 플랫폼이라 거래소 목록에서 뺍니다. */
+  const EXCH = {
+    upbit: { name: "업비트", color: "#093687", ink: "#fff",
+      mark: '<path d="M12 6.1 17.6 12.3h-3.7v5.6h-3.8v-5.6H6.4z" fill="#fff"/>' },
+    bithumb: { name: "빗썸", color: "#F37321", ink: "#fff",
+      mark: '<rect x="6.9" y="5.6" width="3.4" height="12.8" rx="1.6" fill="#fff"/><circle cx="14" cy="14.2" r="4.1" fill="#fff"/>' },
+    coinone: { name: "코인원", color: "#006BD6", ink: "#fff",
+      mark: '<path d="M16.9 8.9a5.9 5.9 0 1 0 0 6.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>' },
+    binance: { name: "바이낸스", color: "#F0B90B", ink: "#0B1220",
+      mark: '<g transform="scale(.75)" fill="#0B1220"><path d="M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z"/></g>' },
+    okx: { name: "OKX", color: "#0B0E11", ink: "#fff",
+      mark: '<path d="M8.3 8.3 15.7 15.7M15.7 8.3 8.3 15.7" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>' },
+    bybit: { name: "바이비트", color: "#FF9C2E", ink: "#12141A",
+      mark: '<path d="M7.8 5.6h5.8a3.1 3.1 0 0 1 0 6.2H7.8zM7.8 11.8h6.2a3.3 3.3 0 0 1 0 6.6H7.8z" fill="#12141A"/>' },
+    bitget: { name: "비트겟", color: "#001F29", ink: "#00F0FF",
+      mark: '<path d="M12 5.3 17.6 8.5v6.6L12 18.7l-5.6-3.6V8.5z" fill="none" stroke="#00F0FF" stroke-width="2.1" stroke-linejoin="round"/><path d="M9.4 10.3h5.2" stroke="#00F0FF" stroke-width="2.1" stroke-linecap="round"/>' },
+    coinbase: { name: "코인베이스", color: "#0052FF", ink: "#fff",
+      mark: '<path fill-rule="evenodd" d="M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-2.7 5.3h5.4v4.4H9.3z" fill="#fff"/>' },
+    gate: { name: "게이트", color: "#01505F", ink: "#fff",
+      mark: '<path d="M16.9 9.3A5.7 5.7 0 1 0 17.4 13H12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' },
+    mexc: { name: "MEXC", color: "#1463FE", ink: "#fff",
+      mark: '<path d="M6.4 17.2V8.4l5.6 5.1 5.6-5.1v8.8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' },
+  };
+  const EXCH_ORDER = ["upbit", "bithumb", "coinone", "binance", "okx", "bybit", "bitget", "coinbase", "gate", "mexc"];
+  const EXCH_KR = ["upbit", "bithumb", "coinone"];
+  const EXCH_GLOBAL = ["okx", "bybit", "bitget", "gate", "mexc"];
+  const EXCH_FILTER_LBL = {
+    all: "", kr: "국내 거래소", "binance-spot": "바이낸스 현물", "binance-perp": "바이낸스 선물",
+    global: "글로벌 거래소", coinbase: "코인베이스", none: "알파 전용",
+  };
+
+  function exchModes(t, key) {
+    const e = t && t.exchanges;
+    return (e && e[key]) || [];
+  }
+
+  function hasExch(t, key, mode) {
+    const m = exchModes(t, key);
+    return mode ? m.indexOf(mode) >= 0 : m.length > 0;
+  }
+
+  function exchTitle(key, modes) {
+    const ko = (EXCH[key] && EXCH[key].name) || key;
+    const mm = (modes || []).map((m) => (m === "perp" ? "선물" : "현물"));
+    return mm.length ? `${ko} (${mm.join("·")})` : ko;
+  }
+
+  // modes: ["spot"]·["perp"]·["spot","perp"] — 아래 오른쪽 점 = 현물, 위 오른쪽 삼각 = 선물
+  function exchIconHtml(key, modes, cls) {
+    const e = EXCH[key];
+    if (!e) return "";
+    const m = modes || [];
+    const marks =
+      (m.indexOf("spot") >= 0 ? `<circle cx="19.3" cy="20.2" r="1.8" fill="${e.ink}"/>` : "") +
+      (m.indexOf("perp") >= 0 ? `<path d="M19.3 14.2l2.2 3.7h-4.4z" fill="${e.ink}"/>` : "");
+    return `<span class="xic${cls ? " " + cls : ""}" title="${esc(exchTitle(key, m))}">` +
+      `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">` +
+      `<rect width="24" height="24" rx="6.6" fill="${e.color}"/>${e.mark}${marks}</svg></span>`;
+  }
+
+  // 글자 없이 아이콘만 — 목록은 max 개까지 + 나머지는 +N 배지(툴팁에 이름)
+  function exchStripHtml(t, max) {
+    const e = t && t.exchanges;
+    if (!e) return "";
+    const keys = EXCH_ORDER.filter((k) => (e[k] || []).length);
+    if (!keys.length) return "";
+    const cap = max || keys.length;
+    const shown = keys.slice(0, cap);
+    const rest = keys.slice(cap);
+    let html = shown.map((k) => exchIconHtml(k, e[k])).join("");
+    if (rest.length) {
+      const tip = rest.map((k) => exchTitle(k, e[k])).join(" · ");
+      html += `<span class="xic xic-more" title="${esc(tip)}">+${rest.length}</span>`;
+    }
+    return `<span class="xstrip">${html}</span>`;
+  }
+
+  function exchMatch(t, f) {
+    if (f === "all") return true;
+    const e = t && t.exchanges;
+    if (f === "none") return !!e && Object.keys(e).length === 0;
+    if (!e) return false;
+    if (f === "kr") return EXCH_KR.some((k) => hasExch(t, k));
+    if (f === "binance-spot") return hasExch(t, "binance", "spot");
+    if (f === "binance-perp") return hasExch(t, "binance", "perp");
+    if (f === "global") return EXCH_GLOBAL.some((k) => hasExch(t, k));
+    if (f === "coinbase") return hasExch(t, "coinbase");
+    return true;
+  }
+
+  /* 필터 칩의 작은 아이콘 — data-x="upbit,bithumb" 또는 data-x="binance:spot" */
+  function hydrateExchIcons() {
+    document.querySelectorAll("[data-x]").forEach((el) => {
+      const parts = String(el.dataset.x || "").split(",").filter(Boolean);
+      el.innerHTML = parts
+        .map((p) => {
+          const bits = p.split(":");
+          return exchIconHtml(bits[0], bits[1] ? [bits[1]] : []);
+        })
+        .join("");
+    });
   }
 
   /* ---------- 코인별 공지: 제목에서 '이 코인'이라고 명시된 것만 뽑는다 ---------- */
@@ -860,8 +970,10 @@
   }
 
   // skipKind: 분류(전체·일반·주식)만 빼고 나머지 조건으로 거른다 — 분류 버튼의 종목 수를 셀 때
-  function passes(t, skipKind) {
+  // skipExch: 거래소 필터만 빼고 센다 — 거래소 칩의 종목 수를 셀 때
+  function passes(t, skipKind, skipExch) {
     if (!skipKind && state.kind !== "all" && kindOf(t) !== state.kind) return false;
+    if (!skipExch && state.exchange !== "all" && !exchMatch(t, state.exchange)) return false;
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
     if (state.q) {
       // 심볼·이름·컨트랙트에 더해 프로젝트 설명과 분류(AI, DeFi, 게임 …)로도 찾는다
@@ -910,6 +1022,7 @@
         <div class="coin-txt">
           <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} ${stockTagHtml(t)} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
           <div class="coin-name">${esc(t.name)}</div>
+          ${exchStripHtml(t, 5)}
           ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
         </div>
       </div>
@@ -936,6 +1049,7 @@
           <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
           <div class="c-price">${fmtPrice(t.price)}<span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
           <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""}</div>
+          ${exchStripHtml(t, 5)}
           ${t.purposeShort ? `<div class="c-purpose">${esc(t.purposeShort)}</div>` : ""}
         </div>
         <div class="c-sigscore">${sigScoreHtml(t, "card")}</div>
@@ -972,7 +1086,8 @@
     renderCounts();
     const rows = sorted(state.tokens.filter((t) => passes(t, false)));
     const base = PRESETS[state.preset] ? PRESETS[state.preset].title : "직접 설정한 조건";
-    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + (KIND_LBL[state.kind] || "");
+    const exLbl = EXCH_FILTER_LBL[state.exchange] ? ` · ${EXCH_FILTER_LBL[state.exchange]}` : "";
+    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + exLbl + (KIND_LBL[state.kind] || "");
     $("#list-count").textContent = `${rows.length}종목`;
     if (!rows.length) {
       const alt = countWithoutPreset();
@@ -1202,6 +1317,17 @@
     $("#cnt-all").textContent = all.filter((t) => ofKind(t) && inChain(t)).length;
     $("#chain-all").textContent = all.length;
     $("#chain-bsc").textContent = all.filter((t) => t.chainGroup === "BSC").length;
+
+    // 거래소 칩 — 다른 조건(프리셋·체인·분류·검색)은 그대로 두고 거래소 필터만 빼고 센다
+    const exBase = all.filter((t) => passes(t, false, true));
+    [
+      ["all", "#exch-n-all"], ["kr", "#exch-n-kr"],
+      ["binance-spot", "#exch-n-bspot"], ["binance-perp", "#exch-n-bperp"],
+      ["global", "#exch-n-global"], ["coinbase", "#exch-n-cb"], ["none", "#exch-n-none"],
+    ].forEach(([f, sel]) => {
+      const el = $(sel);
+      if (el) el.textContent = exBase.filter((t) => exchMatch(t, f)).length;
+    });
   }
 
   /* ---------- 모달 ---------- */
@@ -1213,6 +1339,33 @@
       <span class="brk-track"><i class="${sub ? "alt" : ""}" style="width:${Math.max(0, Math.min(100, (val / max) * 100)).toFixed(0)}%"></i></span>
       <span class="brk-v">${val.toFixed(0)} / ${max}</span>
     </div>`;
+  }
+
+  function exchSectionHtml(t) {
+    const head = `<div class="m-sec"><h3>🏦 상장 거래소</h3>`;
+    const e = t.exchanges;
+    if (e === null || e === undefined) {
+      const msg = isStockCoin(t)
+        ? "토큰화 주식·ETF라 주요 CEX 현물 상장 확인 대상에서 제외했습니다."
+        : "거래소 정보를 아직 확인하지 못했습니다. 다음 갱신에서 다시 확인합니다.";
+      return `${head}<p class="m-exch-none">${msg}</p></div>`;
+    }
+    const keys = EXCH_ORDER.filter((k) => (e[k] || []).length);
+    if (!keys.length) {
+      return `${head}<p class="m-exch-none">주요 CEX 미상장 (바이낸스 알파 전용)</p>
+        <p class="m-note">업비트·빗썸·코인원·바이낸스(현물·선물)·OKX·바이비트·비트겟·코인베이스·게이트·MEXC 어느 곳에도 상장되지 않은 상태입니다. 바이낸스 알파(Web3 지갑)에서만 거래됩니다.</p></div>`;
+    }
+    const rows = keys
+      .map((k) => {
+        const modes = e[k];
+        const bdg = modes
+          .map((x) => `<span class="xmode ${x}">${x === "perp" ? "선물" : "현물"}</span>`)
+          .join("");
+        return `<div class="xrow">${exchIconHtml(k, modes)}<b>${esc(EXCH[k].name)}</b><span class="xrow-modes">${bdg}</span></div>`;
+      })
+      .join("");
+    return `${head}<div class="m-exch">${rows}</div>
+      <p class="m-note">CoinMarketCap 마켓 페어로 확인한 현재 상장 현황입니다. 바이낸스 알파는 기본 플랫폼이라 거래소 목록에서 제외했고, <span class="xmode perp">선물</span>은 퍼페추얼(무기한) 상장을 뜻합니다.</p></div>`;
   }
 
   function noticeSectionHtml(t) {
@@ -1353,6 +1506,7 @@ ${tradePlanHtml(t)}
             ${t.website ? `<div class="purp-actions"><a class="site-btn" href="${esc(t.website)}" target="_blank" rel="noopener nofollow">🌐 공식 사이트 ↗</a></div>` : ""}
           </div>
         </div>
+${exchSectionHtml(t)}
 ${noticeSectionHtml(t)}
         <div class="m-sec">
           <h3>점수 breakdown</h3>
@@ -1490,7 +1644,8 @@ ${refCardHtml()}
   /* ---------- 이벤트 ---------- */
   function syncControls() {
     document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
-    document.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.chain === state.chain));
+    document.querySelectorAll(".chip[data-chain]").forEach((b) => b.classList.toggle("active", b.dataset.chain === state.chain));
+    document.querySelectorAll(".chip[data-exch]").forEach((b) => b.classList.toggle("active", b.dataset.exch === state.exchange));
     document.querySelectorAll(".seg-btn").forEach((b) => {
       const on = b.dataset.kind === state.kind;
       b.classList.toggle("active", on);
@@ -1525,12 +1680,20 @@ ${refCardHtml()}
   function bind() {
     if (bound) return;
     bound = true;
+    hydrateExchIcons();
     document.querySelectorAll(".preset").forEach((b) =>
       b.addEventListener("click", () => setPreset(b.dataset.preset))
     );
-    document.querySelectorAll(".chip").forEach((b) =>
+    document.querySelectorAll(".chip[data-chain]").forEach((b) =>
       b.addEventListener("click", () => {
         state.chain = b.dataset.chain;
+        syncControls();
+        render();
+      })
+    );
+    document.querySelectorAll(".chip[data-exch]").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.exchange = b.dataset.exch;
         syncControls();
         render();
       })
@@ -1568,6 +1731,7 @@ ${refCardHtml()}
       state.sort = "score"; $("#sort").value = "score";
       state.chain = "all";
       state.kind = "all";
+      state.exchange = "all";
       state.minScore = 0; $("#min-score").value = 0;
       state.buyOnly = false;
       setPreset("core");

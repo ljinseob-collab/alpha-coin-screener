@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261206h">
+<link rel="stylesheet" href="style.css?v=20261207a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -49,6 +49,7 @@
     <p class="notice-sub"><b>전일 대비 ▲▼</b>는 직전 24시간 전과 가장 가까운 스냅샷 대비 <b>홀더 수·24h 거래량</b> 변화이고, <b>회전 Nx</b>는 <b>24h 거래량 ÷ 유동성</b>입니다(3배 이상은 강조). 코인을 누르면 <b>📊 최근 이력</b>에서 그 코인의 날짜별 기록을 볼 수 있습니다.</p>
     <p class="notice-sub">📈 <b>주식 코인</b>은 Ondo가 발행한 토큰화 주식·ETF로, 아래 <b>전체 · 일반 코인 · 주식 코인</b> 버튼으로 나눠 볼 수 있습니다. 주식 코인은 목록·상세에서 <b>📈 주식</b> 배지로 구분합니다.</p>
     <p class="notice-sub"><b>🐋 매수 · 매도 시점 기준</b>은 <b>crypto-whale-analyst</b> 기준(유동성·추격 금지·분할 매수·원금 회수 우선·시총 마일스톤 익절)을 이 화면의 시세로 계산한 값입니다. 코인을 누르면 3단계 분할 매수 가격과 매도 목표가를 볼 수 있습니다.</p>
+    <p class="notice-sub">🏦 <b>거래소 아이콘</b>은 CoinMarketCap 마켓 페어로 확인한 <b>현재 상장 현황</b>입니다 — 업비트·빗썸·코인원·바이낸스(현물/선물)·OKX·바이비트·비트겟·코인베이스·게이트·MEXC(바이낸스 알파 제외). 오른쪽 아래 <b>점 = 현물</b>, 위쪽 <b>▲ = 선물(퍼페추얼)</b> 상장이며, 아이콘에 마우스를 올리면 거래소 이름과 구분이 나옵니다. 아이콘이 없으면 주요 CEX 미상장(알파 전용)입니다.</p>
   </section>
 
   <section class="stats" aria-label="요약">
@@ -85,6 +86,19 @@
       <button type="button" class="chip" data-chain="Solana">Solana</button>
       <button type="button" class="chip" data-chain="Base">Base</button>
       <button type="button" class="chip" data-chain="기타">기타</button>
+    </div>
+  </section>
+
+  <section class="chains exchbar" aria-label="거래소 상장 필터">
+    <span class="chains-t">거래소</span>
+    <div class="chips exch-chips" role="group" aria-label="거래소 필터">
+      <button type="button" class="chip exch active" data-exch="all">전체 <span class="chip-n" id="exch-n-all">–</span></button>
+      <button type="button" class="chip exch" data-exch="kr" title="업비트·빗썸·코인원 중 한 곳 이상 상장"><span class="xicons" data-x="upbit,bithumb,coinone"></span>국내 <span class="chip-n" id="exch-n-kr">–</span></button>
+      <button type="button" class="chip exch" data-exch="binance-spot" title="바이낸스 현물(CEX) 상장"><span class="xicons" data-x="binance:spot"></span>바이낸스 현물 <span class="chip-n" id="exch-n-bspot">–</span></button>
+      <button type="button" class="chip exch" data-exch="binance-perp" title="바이낸스 선물(퍼페추얼) 상장"><span class="xicons" data-x="binance:perp"></span>바이낸스 선물 <span class="chip-n" id="exch-n-bperp">–</span></button>
+      <button type="button" class="chip exch" data-exch="global" title="OKX·바이비트·비트겟·게이트·MEXC 중 한 곳 이상 상장"><span class="xicons" data-x="okx,bybit,bitget,gate,mexc"></span>글로벌 <span class="chip-n" id="exch-n-global">–</span></button>
+      <button type="button" class="chip exch" data-exch="coinbase" title="코인베이스 상장"><span class="xicons" data-x="coinbase"></span>코인베이스 <span class="chip-n" id="exch-n-cb">–</span></button>
+      <button type="button" class="chip exch" data-exch="none" title="주요 CEX 없이 바이낸스 알파에서만 거래">알파 전용 <span class="chip-n" id="exch-n-none">–</span></button>
     </div>
   </section>
 
@@ -256,6 +270,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261206h"></script>
+<script src="app.js?v=20261207a"></script>
 </body>
 </html>

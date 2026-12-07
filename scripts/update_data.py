@@ -3,6 +3,7 @@
 
 바이낸스 알파 공개 API에서 토큰 목록을 받아
   - 유통비율(circulatingSupply / totalSupply), 상장 경과일, 개당 가격, 거래량/시총
+  - 상장 거래소(CoinMarketCap 마켓 페어 · 컨트랙트 주소로 확인)
 으로 필터·점수를 계산해 docs/data/alpha.json 을 만든다.
 점수 로직은 docs/app.js 의 computeToken 과 같은 공식이며, 이 파일이 단일 소스다.
 
@@ -10,7 +11,7 @@
   python scripts/update_data.py            # 실제 API 호출
   python scripts/update_data.py --input raw.json   # 저장된 응답으로 오프라인 생성
   python scripts/update_data.py --no-info-lookup   # 신규 코인 프로젝트 정보 조회 생략
-
+  python scripts/update_data.py --no-exchanges     # 상장 거래소(CMC) 조회 생략
 프로젝트 정보(목적·서비스 설명)는 scripts/coin_info_cache.json 에 사람이 확인한 한국어
 요약으로 쌓인다. 캐시에 있는 코인은 다시 조회하지 않고, 신규 상장 코인만 외부에서
 확인 가능한 범위(공식 홈페이지·분류)를 조회해 캐시에 추가한다.
@@ -31,6 +32,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -721,10 +723,15 @@ def seed_cache_from_snapshot(cache: dict) -> int:
     restored = 0
     for tok in prev.get("tokens") or []:
         if not (tok.get("purposeShort") or tok.get("purposeDetail")
-                or tok.get("descriptionEn") or tok.get("website")):
+                or tok.get("descriptionEn") or tok.get("website") or tok.get("cmcSlug")):
             continue
         key = info_key(tok.get("chain", ""), tok.get("contract", ""), tok.get("symbol", ""))
         if key in cache:
+            # 프로젝트 정보는 이미 있는데 CMC slug 만 스냅샷에 있는 경우(자동 갱신) — slug 만 채운다
+            if tok.get("cmcSlug") and not cache[key].get("cmcSlug"):
+                cache[key]["cmcSlug"] = tok["cmcSlug"]
+                cache[key]["cmcContract"] = (tok.get("contract") or "").lower()
+                restored += 1
             continue
         cache[key] = {
             "symbol": tok.get("symbol", ""),
@@ -738,6 +745,8 @@ def seed_cache_from_snapshot(cache: dict) -> int:
             "website": tok.get("website", ""),
             "src": tok.get("infoSrc", "snapshot"),
             "checked": tok.get("checked", ""),
+            "cmcSlug": tok.get("cmcSlug", ""),
+            "cmcContract": (tok.get("contract") or "").lower() if tok.get("cmcSlug") else "",
         }
         restored += 1
     return restored
@@ -781,9 +790,279 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
     return added
 
 
+# ======================= 상장 거래소(CEX) =======================
+#
+# 알파코인이 "지금 어느 거래소에 상장돼 있는지"를 CoinMarketCap 마켓 페어로 확인한다.
+#   - 국내(김치) 거래소: 업비트 · 빗썸 · 코인원
+#   - 글로벌: 바이낸스(현물/선물) · OKX · 바이비트 · 비트겟 · 코인베이스 · 게이트 · MEXC
+# 바이낸스 알파는 이 사이트의 기본 플랫폼이라 '상장 거래소'에서 제외한다.
+#
+# 동명이인 오매칭 방지: 티커만 같은 다른 코인이 알파에 매우 많으므로(AI, DNA, H, LIGHT …)
+# 심볼로 바로 붙이지 않고 **컨트랙트 주소가 일치하는 CMC 코인만** 채택한다.
+# CMC 코인을 찾는 순서: 심볼 후보 → 상세의 platforms 에 컨트랙트가 있는지 확인.
+# 찾은 slug 는 coin_info_cache.json 에 저장해 두고, 다음 갱신 때는 신규 상장 코인만 찾는다.
+CMC_BASE = "https://api.coinmarketcap.com/data-api/v3"
+CMC_MAP_URL = (CMC_BASE + "/map/all?listing_status=active,inactive,untracked"
+               "&start={start}&limit=5000&sort=cmc_rank")
+CMC_DETAIL_URL = CMC_BASE + "/cryptocurrency/detail?slug={slug}"
+CMC_PAIRS_URL = (CMC_BASE + "/cryptocurrency/market-pairs/latest"
+                  "?slug={slug}&start={start}&limit=200&category=all&centerType=cex"
+                  "&sort=cmc_rank_advanced")
+
+# (화면 키, CMC exchangeSlug, 한국어 이름) — 화면 표시 순서이기도 하다
+CEX_DEFS = (
+    ("upbit", ("upbit",), "업비트"),
+    ("bithumb", ("bithumb",), "빗썸"),
+    ("coinone", ("coinone",), "코인원"),
+    ("binance", ("binance",), "바이낸스"),
+    ("okx", ("okx",), "OKX"),
+    ("bybit", ("bybit",), "바이비트"),
+    ("bitget", ("bitget",), "비트겟"),
+    ("coinbase", ("coinbase-exchange", "coinbase"), "코인베이스"),
+    ("gate", ("gate",), "게이트"),
+    ("mexc", ("mexc",), "MEXC"),
+)
+CEX_BY_SLUG = {slug: key for key, slugs, _ in CEX_DEFS for slug in slugs}
+CEX_ORDER = {key: i for i, (key, _, _) in enumerate(CEX_DEFS)}
+# CMC market-category → 화면 모드. 선물은 퍼페추얼만 인정한다(만기 있는 futures 제외).
+CEX_MODE = {"spot": "spot", "perpetual": "perp"}
+CEX_WORKERS = 8
+# 심볼 후보를 확인할 때 상세를 조회할 최대 개수(티커 하나에 동명 코인이 수십 개인 경우 대비)
+CEX_CAND_MAX = 10
+
+
+def _cmc_json(url: str, timeout: int = 20, tries: int = 2) -> dict:
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={
+                "accept": "application/json", "user-agent": HEADERS["user-agent"]})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(1.2 * (i + 1))
+    raise RuntimeError(f"CMC 요청 실패: {url.split('?')[0]} — {last}")
+
+
+def norm_symbol(sym: str) -> str:
+    """심볼 비교용 — '$PAAL' 같은 표기와 공백·기호를 걷어낸다."""
+    return re.sub(r"[^A-Z0-9]", "", (sym or "").upper())
+
+
+def norm_name(name: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s.\-]", " ", (name or "").lower())).strip()
+
+
+def load_cmc_index() -> tuple[dict[str, list[dict]], dict[str, list[dict]]]:
+    """CMC 코인 목록(심볼·이름 → 후보)을 한 번에 받아 둔다.
+
+    map/all 은 5,000개씩만 주므로 끝까지 페이지를 넘긴다(전체 약 4만 개, 1~2초).
+    여기에는 컨트랙트 주소가 없어서, 실제 채택은 상세 조회의 platforms 로 검증한다.
+    """
+    by_sym: dict[str, list[dict]] = {}
+    by_name: dict[str, list[dict]] = {}
+    start = 1
+    while start <= 60001:
+        body = _cmc_json(CMC_MAP_URL.format(start=start))
+        rows = (body.get("data") or {}).get("cryptoCurrencyMap") or []
+        if not rows:
+            break
+        for c in rows:
+            slug = (c.get("slug") or "").strip()
+            if not slug:
+                continue
+            row = {"slug": slug, "name": c.get("name") or "", "symbol": c.get("symbol") or ""}
+            by_sym.setdefault(norm_symbol(row["symbol"]), []).append(row)
+            nk = norm_name(row["name"])
+            if nk:
+                by_name.setdefault(nk, []).append(row)
+        if len(rows) < 5000:
+            break
+        start += 5000
+    return by_sym, by_name
+
+
+def find_cmc_slug(tok: dict, by_sym, by_name) -> str | None:
+    """컨트랙트 주소가 정확히 일치하는 CMC 코인의 slug 만 돌려준다.
+
+    심볼 후보를 먼저 보고, 없으면 이름 후보를 본다. 각 후보는 상세(platforms)에서
+    컨트랙트 주소가 같아야 채택하므로, 티커만 같은 다른 코인은 절대 붙지 않는다.
+    """
+    contract = (tok.get("contract") or "").strip().lower()
+    if not contract:
+        return None
+    cands: list[dict] = []
+    cands += by_sym.get(norm_symbol(tok.get("symbol") or ""), [])[:CEX_CAND_MAX]
+    nk = norm_name(tok.get("name") or "")
+    if nk:
+        cands += by_name.get(nk, [])[:4]
+    seen: set[str] = set()
+    for c in cands[:CEX_CAND_MAX + 4]:
+        slug = c["slug"]
+        if slug in seen:
+            continue
+        seen.add(slug)
+        try:
+            data = (_cmc_json(CMC_DETAIL_URL.format(slug=urllib.parse.quote(slug))).get("data") or {})
+        except Exception:  # noqa: BLE001
+            continue
+        plats = {(p.get("contractAddress") or "").strip().lower()
+                 for p in data.get("platforms") or []}
+        if contract in plats:
+            return slug
+    return None
+
+
+def fetch_market_pairs(slug: str) -> list[dict]:
+    """CMC 마켓 페어 — CEX 만(centerType=cex), 현물·퍼페추얼 포함."""
+    out: list[dict] = []
+    start = 1
+    while start <= 801:
+        body = _cmc_json(CMC_PAIRS_URL.format(slug=urllib.parse.quote(slug), start=start))
+        data = body.get("data") or {}
+        rows = data.get("marketPairs") or []
+        out += rows
+        total = int(num(data.get("numMarketPairs")))
+        start += 200
+        if len(out) >= total or not rows:
+            break
+    return out
+
+
+def exchanges_from_pairs(pairs: list[dict]) -> dict[str, list[str]]:
+    """마켓 페어 → {거래소 키: [spot, perp]} (화면 표시 순서대로)."""
+    found: dict[str, set[str]] = {}
+    for p in pairs:
+        key = CEX_BY_SLUG.get((p.get("exchangeSlug") or "").lower())
+        if not key:
+            continue
+        mode = CEX_MODE.get((p.get("category") or "").lower())
+        if not mode:
+            continue
+        found.setdefault(key, set()).add(mode)
+    out: dict[str, list[str]] = {}
+    for key in sorted(found, key=lambda k: CEX_ORDER.get(k, 99)):
+        modes = found[key]
+        out[key] = [m for m in ("spot", "perp") if m in modes]
+    return out
+
+
+def load_prev_exchanges() -> dict[str, dict | None]:
+    """직전 스냅샷의 코인별 상장 거래소 — 조회가 실패한 코인은 이 값을 그대로 유지한다."""
+    if not OUT.exists():
+        return {}
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    out: dict[str, dict | None] = {}
+    for tok in prev.get("tokens") or []:
+        if "exchanges" in tok:
+            out[token_key(tok.get("symbol") or "", tok.get("contract") or "")] = tok.get("exchanges")
+    return out
+
+
+def attach_exchanges(tokens: list[dict], cache: dict, prev_map: dict, lookup: bool = True) -> dict:
+    """코인마다 상장 거래소(exchanges)와 CMC slug 를 붙인다.
+
+    - 캐시에 slug 가 있고 컨트랙트가 그대로면 상세 조회를 건너뛴다(신규 상장 코인만 slug 탐색).
+    - 마켓 페어 조회는 ThreadPoolExecutor(6~8 workers)로 병렬 — 300종목 20~30초.
+    - 토큰화 주식(Ondo)은 CEX 상장 확인 대상에서 뺀다(exchanges=None → 화면에 표시 안 함).
+    - 실패한 코인은 직전 스냅샷 값을 유지한다(데이터가 사라지지 않게).
+    """
+    stats = {"known": 0, "with_cex": 0, "none": 0, "unknown": 0, "failed": 0, "skipped": 0,
+             "resolved": 0, "cached": 0}
+    jobs: list[tuple[dict, dict, str | None]] = []
+    for tok in tokens:
+        if is_stock_coin(tok):
+            tok["exchanges"] = None
+            tok["cmcSlug"] = ""
+            stats["skipped"] += 1
+            continue
+        key = info_key(tok["chain"], tok["contract"], tok["symbol"])
+        entry = cache.get(key)
+        if entry is None:
+            entry = {"symbol": tok["symbol"], "name": tok["name"], "chain": tok["chain"],
+                     "contract": tok["contract"]}
+            cache[key] = entry
+        contract = (tok.get("contract") or "").strip().lower()
+        slug = entry.get("cmcSlug") or ""
+        if slug and (entry.get("cmcContract") or "").lower() != contract:
+            slug = ""  # 같은 키라도 컨트랙트가 바뀌었으면 다시 찾는다
+        if slug:
+            stats["cached"] += 1
+        jobs.append((tok, entry, slug or None))
+
+    if not jobs:
+        return stats
+
+    by_sym: dict[str, list[dict]] = {}
+    by_name: dict[str, list[dict]] = {}
+    if lookup and any(slug is None for _, _, slug in jobs):
+        try:
+            by_sym, by_name = load_cmc_index()
+        except Exception as exc:  # noqa: BLE001
+            print(f"  CMC 코인 목록 조회 실패 — slug 탐색을 건너뜁니다: {exc}", file=sys.stderr)
+
+    def work(job):
+        tok, entry, slug = job
+        key = token_key(tok["symbol"], tok["contract"])
+        prev = prev_map.get(key)
+        if slug is None:
+            if not lookup:
+                return tok, entry, None, None
+            try:
+                slug = find_cmc_slug(tok, by_sym, by_name)
+            except Exception:  # noqa: BLE001
+                slug = None
+        if not slug:
+            return tok, entry, prev, "unknown"
+        try:
+            pairs = fetch_market_pairs(slug)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  거래소 조회 실패 {tok['symbol']}: {exc}", file=sys.stderr)
+            return tok, entry, prev, "failed"
+        return tok, entry, exchanges_from_pairs(pairs), slug
+
+    with ThreadPoolExecutor(max_workers=CEX_WORKERS) as ex:
+        results = list(ex.map(work, jobs))
+
+    for tok, entry, value, extra in results:
+        key = info_key(tok["chain"], tok["contract"], tok["symbol"])
+        if extra == "failed":
+            tok["exchanges"] = value
+            stats["failed"] += 1
+            if value is not None:
+                stats["known"] += 1
+        elif extra == "unknown":
+            tok["exchanges"] = value
+            stats["unknown"] += 1
+            if value is not None:
+                stats["known"] += 1
+            slug = entry.get("cmcSlug") or ""
+            tok["cmcSlug"] = slug
+        else:
+            tok["exchanges"] = value
+            tok["cmcSlug"] = extra or ""
+            if extra:
+                had = bool(entry.get("cmcSlug"))
+                entry["cmcSlug"] = extra
+                entry["cmcContract"] = (tok.get("contract") or "").strip().lower()
+                entry["cmcChecked"] = datetime.now(tz=KST).strftime("%Y-%m-%d")
+                if not had:
+                    stats["resolved"] += 1
+            stats["known"] += 1
+            if value:
+                stats["with_cex"] += 1
+            else:
+                stats["none"] += 1
+    return stats
+
+
 def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True,
           announcements: list[dict] | None = None, baseline: dict | None = None,
-          market: dict | None = None) -> dict:
+          market: dict | None = None, fetch_exchanges: bool = True) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -893,7 +1172,27 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     if seeded:
         print(f"이전 스냅샷에서 프로젝트 정보 {seeded}건을 캐시로 복원했습니다.")
     added = attach_info(tokens, info_cache, info_lookup)
-    if added or seeded:
+
+    # ---------- 상장 거래소(CEX) ----------
+    # 직전 스냅샷은 어떤 경우에도 기준으로 쓴다 — 조회가 실패한 코인은 그 값을 유지한다.
+    prev_ex = load_prev_exchanges()
+    ex_stats = {"known": 0, "with_cex": 0, "none": 0, "unknown": 0,
+                "failed": 0, "skipped": 0, "resolved": 0, "cached": 0}
+    if fetch_exchanges:
+        try:
+            ex_stats = attach_exchanges(tokens, info_cache, prev_ex, info_lookup)
+            print(f"상장 거래소: 확인 {ex_stats['known']}종목 "
+                  f"(주요 CEX 상장 {ex_stats['with_cex']} · 미상장 {ex_stats['none']}) · "
+                  f"slug 신규 {ex_stats['resolved']}/캐시 {ex_stats['cached']} · "
+                  f"주식 코인 제외 {ex_stats['skipped']} · 실패 {ex_stats['failed']}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  상장 거래소 조회 실패(직전 스냅샷 유지): {exc}", file=sys.stderr)
+    for tok in tokens:
+        if "exchanges" not in tok:
+            tok["exchanges"] = prev_ex.get(token_key(tok["symbol"], tok["contract"]))
+            tok["cmcSlug"] = ""
+
+    if added or seeded or ex_stats["resolved"]:
         INFO_CACHE.write_text(json.dumps(info_cache, ensure_ascii=False, indent=1), encoding="utf-8")
     if added:
         print(f"신규 코인 프로젝트 정보 {added}건을 캐시에 추가했습니다.")
@@ -978,6 +1277,9 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 if t["purposeDetail"] and t["purposeDetail"] != PLACEHOLDER_DETAIL),
             "website_count": sum(1 for t in tokens if t["website"]),
             "notice_count": sum(1 for t in tokens if t["announcements"]),
+            "exchanges_with": sum(1 for t in tokens if t.get("exchanges")),
+            "exchanges_known": sum(1 for t in tokens if t.get("exchanges") is not None),
+            "cex_as_of": now.astimezone(KST).isoformat(timespec="seconds"),
             "marketContext": market,
             "prev_as_of": baseline.get("t") if baseline else None,
             "prev_age_h": (round((now.timestamp() - baseline["ts"]) / 3600, 1)
@@ -1579,6 +1881,8 @@ def main() -> int:
     ap.add_argument("--no-announcements", action="store_true",
                     help="바이낸스 공지 수집 생략(이전 스냅샷의 코인별 공지 유지)")
     ap.add_argument("--announcements", help="저장된 공지 JSON 으로 오프라인 생성")
+    ap.add_argument("--no-exchanges", action="store_true",
+                    help="상장 거래소(CMC 마켓 페어) 조회 생략(직전 스냅샷 값 유지)")
     ap.add_argument("--rebuild-history", action="store_true",
                     help="git 이력의 alpha.json 커밋에서 성과 이력을 다시 만든다")
     args = ap.parse_args()
@@ -1635,7 +1939,8 @@ def main() -> int:
 
     out = build(raw, now, fetch_icons=not args.no_icons,
                 info_lookup=not args.no_info_lookup, announcements=announcements,
-                baseline=args.baseline_snap, market=args.market)
+                baseline=args.baseline_snap, market=args.market,
+                fetch_exchanges=not args.no_exchanges)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]
