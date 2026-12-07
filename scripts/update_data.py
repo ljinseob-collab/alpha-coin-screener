@@ -1302,11 +1302,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
 # 원본 기록은 코인마다 다음만 담는다(화면에 쓰는 설명·아이콘·공지 제목 등은 뺀다):
 #   px 가격 · sg 신호 · sc 점수[총점, 신규, 유통, 가격, 가점] · fl 플래그(핵심/언저리/주식/이벤트)
 #   rt 유통비율(%) · eq 1B 환산가 · lq 유동성 · ch 24h 변동(%) · vm 거래량/시총
+#   hc 홀더 증감률(%) · vc 24h 거래량 증감률(%) · tr 회전율(거래량÷유동성) — v2 지표부터 추가(2026-12-07)
 # 앞으로 점수 가중치를 바꿔도 이 기록이 있으면 "어떤 점수대가 실제로 더 맞았는지"를 다시 계산할 수 있다.
 
 HISTORY_DIR = ROOT / "docs" / "data" / "history"
 HISTORY_INDEX = HISTORY_DIR / "index.json"
-HISTORY_VERSION = 1
+HISTORY_VERSION = 2
 HISTORY_KEEP_DAYS = 1        # 최근 하루는 6시간 스냅샷을 모두 보관(오늘 안의 변화)
 HISTORY_DAILY_DAYS = 180     # 그 뒤 180일은 하루 1회(그날 마지막), 이후는 주 1회
 HISTORY_MAX = 2000           # 회차 상한(넘으면 오래된 것부터 정리)
@@ -1323,6 +1324,8 @@ F_NOTICE, F_DELIST, F_WHALE, F_TGE = 8, 16, 32, 64
 F_AIRDROP, F_HOT, F_BACKER = 128, 256, 512
 
 # 성과 표에 보여 줄 그룹(순서 고정)
+#   v2(2026-12-07 사용자 요청): 홀더 증가·거래량 급증·고회전·통합 추천 기준의 승률/수익률 행.
+#   기존 백필 기록에는 hc/vc/tr 이 없어 null 이므로, 기록이 있는 회차부터 모수에 들어간다.
 GROUP_DEFS = (
     ("all", "base", "전체 (기준선)"),
     ("buy", "signal", SIG_LABEL["buy"]),
@@ -1331,6 +1334,10 @@ GROUP_DEFS = (
     ("careful", "signal", SIG_LABEL["careful"]),
     ("core", "criteria", "핵심 기준 통과"),
     ("loose", "criteria", "그 언저리"),
+    ("holderup", "v2", "👥 홀더 증가 (+1%↑)"),
+    ("volsurge", "v2", "📊 거래량 급증 (+50%↑)"),
+    ("highturn", "v2", "🔄 고회전 (1x↑)"),
+    ("combo", "v2", "✨ 통합 추천 기준"),
     ("notice", "event", "📢 공지"),
     ("delist", "event", "⚠️ 제거예고"),
     ("whale", "event", "🐳 거래량 급증"),
@@ -1339,6 +1346,11 @@ GROUP_DEFS = (
     ("hot", "event", "🔥 핫"),
     ("backer", "event", "🏢 백커"),
 )
+# ✨ 통합 추천 기준 — 화면의 '통합 추천' 프리셋과 같은 조건(일반 코인 · 추격 제외 등)
+COMBO_MIN_LIQ = 100_000
+COMBO_MIN_VOL = 50_000
+COMBO_MIN_TURN = 0.2
+COMBO_MAX_CHG = 25
 # 2026-12-06 사용자 지시: 성과 측정은 토큰화 주식(Ondo)을 빼고 일반 코인만 한다.
 # (스크리너 목록의 주식 코인 탭은 그대로 두고, 기록·집계에서만 제외)
 CLASS_DEFS = (("coin", "일반 코인"),)
@@ -1447,6 +1459,7 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         return None
     (syms, px, sg, sc, fl, rt, eqs, lq, chs) = ([], [], [], [], [], [], [], [], [])
     (mcs, fds, vls, hlds, dss, ans, hbs) = ([], [], [], [], [], [], [])
+    (hcs, vcs, trs) = ([], [], [])
     seen: set[str] = set()
     for t in data.get("tokens") or []:
         sym = str(t.get("symbol") or "").upper()
@@ -1493,6 +1506,16 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         dss.append(r_sig(t.get("days"), 4) if t.get("days") is not None else None)
         ans.append(len(t.get("announcements") or []))
         hbs.append(1 if t.get("highlight") else 0)
+        # v2 지표(2026-12-07 추가) — 없는 회차는 null 로 둔다(모수에서 제외)
+        hc = t.get("holderChangePct")
+        vc = t.get("volChangePct")
+        tr = t.get("turnoverRatio")
+        if tr is None:
+            liq_v = num(t.get("liquidity"))
+            tr = (num(t.get("volume24h")) / liq_v) if liq_v > 0 else None
+        hcs.append(r_sig(hc, 5) if hc is not None else None)
+        vcs.append(r_sig(vc, 5) if vc is not None else None)
+        trs.append(r_sig(tr, 5) if tr is not None else None)
     if not syms:
         return None
     mk = meta.get("marketContext") or None
@@ -1504,6 +1527,7 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         "rt": rt, "eq": eqs, "lq": lq, "ch": chs,
         "mc": mcs, "fd": fds, "vl": vls, "hld": hlds, "ds": dss,
         "an": ans, "hb": hbs,
+        "hc": hcs, "vc": vcs, "tr": trs,
     }
 
 
@@ -1718,6 +1742,8 @@ def compute_performance(snaps: list[dict]) -> dict:
     last_ts = ts_all[-1]
     # 집계 버킷: class → group → horizon → [수익률], days, symbols
     bucket = {c: {g: {} for g, _, _ in GROUP_DEFS} for c, _ in CLASS_DEFS}
+    # 그룹 조건을 만족한 기록 수(앞으로의 수익률이 아직 없는 v2 그룹도 '수집 중'으로 보여 주려고 센다)
+    counts = {c: {g: 0 for g, _, _ in GROUP_DEFS} for c, _ in CLASS_DEFS}
     for c, _ in CLASS_DEFS:
         for g, _, _ in GROUP_DEFS:
             for hk, _ in HORIZONS:
@@ -1736,6 +1762,13 @@ def compute_performance(snaps: list[dict]) -> dict:
         sg = s.get("sg") or []
         syms = s.get("sym") or []
         px = s.get("px") or []
+        # v2 지표 — 이 필드가 없는 예전 회차는 None(모수 제외)
+        hc = s.get("hc") or []
+        vc = s.get("vc") or []
+        tr = s.get("tr") or []
+        lq = s.get("lq") or []
+        vl = s.get("vl") or []
+        chg = s.get("ch") or []
         for i, sym in enumerate(syms):
             p0 = px[i] if i < len(px) else None
             if not p0 or p0 <= 0:
@@ -1752,10 +1785,31 @@ def compute_performance(snaps: list[dict]) -> dict:
                              ("backer", F_BACKER)):
                 if flags & bit:
                     groups.append(key)
+            # v2 지표 그룹 — 값이 기록된 회차만 본다
+            hv = hc[i] if i < len(hc) else None
+            vv = vc[i] if i < len(vc) else None
+            tv = tr[i] if i < len(tr) else None
+            if hv is not None and hv >= 1:
+                groups.append("holderup")
+            if vv is not None and vv >= 50:
+                groups.append("volsurge")
+            if tv is not None and tv >= 1:
+                groups.append("highturn")
+            liq_i = lq[i] if i < len(lq) else None
+            vol_i = vl[i] if i < len(vl) else None
+            chg_i = chg[i] if i < len(chg) else None
+            if (not flags & (F_STOCK | F_DELIST) and liq_i is not None and vol_i is not None
+                    and tv is not None and chg_i is not None
+                    and liq_i >= COMBO_MIN_LIQ and vol_i >= COMBO_MIN_VOL
+                    and tv >= COMBO_MIN_TURN and chg_i < COMBO_MAX_CHG):
+                groups.append("combo")
             # 토큰화 주식(Ondo)은 성과 측정에서 제외 — 일반 코인만 집계한다
             if flags & F_STOCK:
                 continue
             classes = ["coin"]
+            for cls in classes:
+                for g in groups:
+                    counts[cls][g] += 1
 
             tsl, pxl = series[sym]
             lo = bisect.bisect_right(tsl, t0 + 3600)   # 최소 1시간 뒤부터
@@ -1799,6 +1853,7 @@ def compute_performance(snaps: list[dict]) -> dict:
                 syms |= ss
                 points = max(points, len(vals))
             groups[g] = {"kind": kind, "label": label, "points": points,
+                         "signals": counts[c][g],
                          "tokens": len(syms), "stats": stats}
         classes[c] = {"label": clabel, "groups": groups}
 

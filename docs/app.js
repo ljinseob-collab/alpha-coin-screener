@@ -29,6 +29,8 @@
     core: { maxFloat: 25, maxEqPrice: 0.2, maxPrice: Number.POSITIVE_INFINITY, title: "핵심 기준 통과 코인" },
     loose: { maxFloat: 30, maxEqPrice: 0.25, maxPrice: Number.POSITIVE_INFINITY, title: "여유 기준(그 언저리) 통과 코인" },
     all: { maxFloat: 100, maxEqPrice: Number.POSITIVE_INFINITY, maxPrice: Number.POSITIVE_INFINITY, title: "전체 활성 코인" },
+    combo: { maxFloat: 100, maxEqPrice: Number.POSITIVE_INFINITY, maxPrice: Number.POSITIVE_INFINITY,
+      title: "✨ 통합 추천 코인", combo: true },
   };
 
   const CHAIN_SLUG = {
@@ -447,6 +449,60 @@
     if (t.turnoverRatio !== null && t.turnoverRatio !== undefined) return Number(t.turnoverRatio);
     const liq = num(t.liquidity);
     return liq > 0 ? num(t.volume24h) / liq : null;
+  }
+
+  /* ---------- ✨ 통합 추천 (v2 지표) ----------
+     스크리너 추천점수(score) + v2 가산점 = 통합점수(comboScore).
+     대상 조건은 scripts/update_data.py 의 'combo' 성과 그룹과 같다.
+       일반 코인(토큰화 주식 제외) · 제거예고 없음 · 유동성 $100K↑ ·
+       24h 거래량 $50K↑ · 회전율 0.2x↑ · 24h 등급 +25% 미만(추격 구간 제외) */
+  function comboOk(t) {
+    if (isStockCoin(t)) return false;
+    if (hasDelist(t)) return false;
+    if (num(t.liquidity) < 100000) return false;
+    if (num(t.volume24h) < 50000) return false;
+    const tr = turnoverOf(t);
+    if (tr === null || tr < 0.2) return false;
+    if (num(t.change24h) >= 25) return false;
+    return true;
+  }
+
+  function comboParts(t) {
+    let bonus = 0;
+    const why = [];
+    const hv = t.holderChangePct;
+    if (hv !== null && hv !== undefined) {
+      if (hv >= 5) { bonus += 6; why.push("👥 홀더 +" + hv.toFixed(1) + "%"); }
+      else if (hv > 0) { bonus += 4; why.push("👥 홀더 +" + hv.toFixed(1) + "%"); }
+    }
+    const vv = t.volChangePct;
+    if (vv !== null && vv !== undefined) {
+      if (vv >= 50) { bonus += 6; why.push("📊 거래량 +" + Math.round(vv) + "%"); }
+      else if (vv > 0) { bonus += 4; why.push("📊 거래량 +" + Math.round(vv) + "%"); }
+    }
+    const tr = turnoverOf(t);
+    if (tr !== null) {
+      if (tr >= 0.2 && tr <= 3) { bonus += 4; why.push("🔄 회전 " + fmtTurnover(tr)); }
+      else if (tr > 3) { bonus += 2; why.push("🔄 회전 " + fmtTurnover(tr) + " (과열)"); }
+    }
+    if (num(t.liquidity) >= 300000) { bonus += 4; why.push("💧 유동성 탄탄"); }
+    const sig = getTradePlan(t).key;
+    if (sig === "buy") { bonus += 6; why.push("🟢 매수검토"); }
+    else if (sig === "chase") { bonus -= 4; why.push("🔥 추격 구간 −4"); }
+    else if (sig === "careful") { bonus -= 4; why.push("⛔ 주의 −4"); }
+    return { total: pyRound(t.score.total + bonus, 1), bonus, why };
+  }
+
+  function comboScore(t) {
+    return comboParts(t).total;
+  }
+
+  function comboBadgeHtml(t, cls) {
+    const c = comboParts(t);
+    const tip = `✨ 통합점수 ${c.total.toFixed(0)} = 추천점수 ${t.score.total.toFixed(0)}` +
+      (c.bonus ? ` ${c.bonus > 0 ? "+" : "−"}${Math.abs(c.bonus)}` : "") +
+      (c.why.length ? ` · ${c.why.join(" · ")}` : "");
+    return `<span class="combo-b${c.bonus < 0 ? " minus" : ""}${cls ? " " + cls : ""}" title="${esc(tip)}">✨ ${c.total.toFixed(0)}</span>`;
   }
 
   function fmtTurnover(v) {
@@ -974,6 +1030,7 @@
   function passes(t, skipKind, skipExch) {
     if (!skipKind && state.kind !== "all" && kindOf(t) !== state.kind) return false;
     if (!skipExch && state.exchange !== "all" && !exchMatch(t, state.exchange)) return false;
+    if (PRESETS[state.preset] && PRESETS[state.preset].combo && !comboOk(t)) return false;
     if (state.chain !== "all" && t.chainGroup !== state.chain) return false;
     if (state.q) {
       // 심볼·이름·컨트랙트에 더해 프로젝트 설명과 분류(AI, DeFi, 게임 …)로도 찾는다
@@ -998,6 +1055,7 @@
     const a = arr.slice();
     const cmp = {
       score: (x, y) => y.score.total - x.score.total,
+      combo: (x, y) => comboScore(y) - comboScore(x),
       new: (x, y) => (y.days ?? 1e9) * -1 - (x.days ?? 1e9) * -1 || 0,
       float: (x, y) => (x.ratio ?? 9) - (y.ratio ?? 9),
       price: (x, y) => (x.price || 9e9) - (y.price || 9e9),
@@ -1020,7 +1078,7 @@
       <div class="coin">
         ${iconHtml(t)}
         <div class="coin-txt">
-          <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} ${stockTagHtml(t)} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span></div>
+          <div class="coin-sym">${esc(t.symbol)} ${t.isNew ? '<span class="new-mark">NEW</span>' : ""} ${stockTagHtml(t)} <span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : ""}</span> ${comboBadgeHtml(t)}</div>
           <div class="coin-name">${esc(t.name)}</div>
           ${exchStripHtml(t, 5)}
           ${t.purposeShort ? `<div class="coin-purpose" title="${esc(t.purposeDetail || t.purposeShort)}">${esc(t.purposeShort)}</div>` : ""}
@@ -1046,7 +1104,7 @@
       <div class="c-top">
         ${iconHtml(t)}
         <div class="c-txt">
-          <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
+          <div class="c-sym">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span> ${comboBadgeHtml(t)}</div>
           <div class="c-price">${fmtPrice(t.price)}<span class="chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
           <div class="c-name">${esc(t.name)}${t.isNew ? ' <span class="new-mark">신규 상장</span>' : ""}</div>
           ${exchStripHtml(t, 5)}
@@ -1315,6 +1373,10 @@
     $("#cnt-core").textContent = core;
     $("#cnt-loose").textContent = loose;
     $("#cnt-all").textContent = all.filter((t) => ofKind(t) && inChain(t)).length;
+    const cntCombo = $("#cnt-combo");
+    if (cntCombo) {
+      cntCombo.textContent = all.filter((t) => ofKind(t) && inChain(t) && comboOk(t)).length;
+    }
     $("#chain-all").textContent = all.length;
     $("#chain-bsc").textContent = all.filter((t) => t.chainGroup === "BSC").length;
 
@@ -1664,6 +1726,15 @@ ${refCardHtml()}
     state.maxFloat = PRESETS[p].maxFloat;
     state.maxEqPrice = PRESETS[p].maxEqPrice;
     state.maxPrice = PRESETS[p].maxPrice;
+    // 통합 추천은 통합점수 내림차순이 기본 — 다른 기준으로 돌아가면 점수순으로 돌린다
+    const sel = $("#sort");
+    if (p === "combo") {
+      state.sort = "combo";
+      if (sel) sel.value = "combo";
+    } else if (state.sort === "combo") {
+      state.sort = "score";
+      if (sel) sel.value = "score";
+    }
     syncControls();
     render();
   }
@@ -1863,7 +1934,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261206h";
+  const PERF_V = "20261207b";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -1877,6 +1948,7 @@ ${refCardHtml()}
     [F_HOT, "🔥 핫", "hot"], [F_BACKER, "🏢 백커", "backer"],
   ];
   const PERF_GROUPS = ["all", "buy", "watch", "chase", "careful", "core", "loose",
+    "holderup", "volsurge", "highturn", "combo",
     "notice", "delist", "whale", "tge", "airdrop", "hot", "backer"];
 
   const perfState = {
@@ -2060,8 +2132,10 @@ ${refCardHtml()}
       const s = g.stats[perfState.horizon];
       const isBest = bestWin && bestWin.x.key === g.key && s && s.n >= 20;
       if (!s) {
+        // v2 지표 행은 기록이 쌓이는 중일 수 있다 — 조건을 만족한 기록 수를 보여 준다
+        const wait = g.kind === "v2" && g.signals ? `데이터 수집 중 (${g.signals}건)` : "–";
         return `<tr class="perf-row ${g.kind}"><th scope="row">${esc(g.label)}</th>` +
-          `<td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>`;
+          `<td class="num perf-wait" colspan="5">${wait}</td></tr>`;
       }
       const barW = Math.max(0, Math.min(100, s.win * 100));
       return `<tr class="perf-row ${g.kind}${isBest ? " best" : ""}">
