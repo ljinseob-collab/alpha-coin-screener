@@ -660,6 +660,18 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:7px}
 .foot b{color:var(--ink-2)}
 .foot-links a{color:var(--accent);font-weight:700;text-decoration:none}
+.foot-faq{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0;margin-top:4px;overflow:hidden}
+.foot-faq summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:12.5px;font-weight:750;color:var(--ink)}
+.foot-faq summary::-webkit-details-marker{display:none}
+.foot-faq summary::after{content:"＋";float:right;color:var(--muted);font-weight:600}
+.foot-faq[open] summary::after{content:"－"}
+.foot-faq-body{padding:0 14px 12px;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.foot-faq-body p{margin:0 0 7px}
+.foot-faq-body p:last-child{margin-bottom:0}
+.foot-faq-body b{color:var(--ink)}
+.foot-faq-body a{color:var(--accent);font-weight:700;text-decoration:none}
+.foot-nav{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;padding-top:2px}
+.foot-nav a{color:var(--accent);font-weight:700;text-decoration:none}
 
 /* ---------- 바이낸스 Web3 지갑 레퍼럴 카드 (푸터·상세 모달) ---------- */
 .ref-card{

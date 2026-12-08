@@ -254,6 +254,25 @@
     <p><b>점수 기준</b> — 신규성 35점: 상장 30일 이내 만점, 90·180·365·730일로 갈수록 감점. 저유통 35점: 유통비율 5% 이하 만점, 30%에서 크게 낮아짐. 저가격·가성비 30점: <b>1B 환산 가격(실제 가격 × 총발행량 ÷ 10억)</b> 로그 스케일 + 시총/FDV 부담. 여기에 호재 가점을 더합니다 — 🐳 24시간 거래량÷시총(수급) 최대 +10, 🎁 에어드랍 +4, 🎉 TGE +4, 🔥 핫태그 +2, 🏢 백커·이벤트 +5.</p>
     <p>데이터는 바이낸스 알파 공식 공개 API의 활성 토큰 목록(가격·시총·FDV·유통량·총발행량·보유자수)입니다. 기본 화면은 6시간마다 GitHub Actions가 만드는 스냅샷을 먼저 보여주고, 곧바로 브라우저에서 같은 API를 직접 호출해 <b>가격·거래량·유통량에 따라 점수를 다시 계산</b>합니다. <b>🔄 실시간 새로고침</b> 버튼이나 <b>30초 자동</b> 으로 언제든 최신 시세를 반영할 수 있습니다. 점수·뱃지는 이 사이트가 계산한 값이고 바이낸스의 공식 평가가 아닙니다. <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
     <p class="foot-links"><a href="https://www.binance.com/en/alpha" target="_blank" rel="noopener">바이낸스 알파</a> · <a href="https://stock.mohading.com/">주식 스크리너</a> · <a href="https://github.com/ljinseob-collab/alpha-coin-screener" target="_blank" rel="noopener">소스</a></p>
+    <details class="foot-faq">
+      <summary>❓ 사용법 · 자주 묻는 질문</summary>
+      <div class="foot-faq-body">
+        <p><b>Q. 점수는 어떻게 계산되나요?</b> 신규성 35점 · 저유통 35점 · 저가격·가성비 30점을 더하고, 거래량(수급)·에어드랍·TGE·핫태크·백커 이벤트를 가점으로 더합니다. 점수가 높다고 수익이 보장되는 값은 아닙니다.</p>
+        <p><b>Q. 1B 환산 가격이 뭔가요?</b> 실제 가격 × 총발행량 ÷ 10억(1B)입니다. 발행량이 다른 코인을 같은 잣대로 비교하려고 씁니다.</p>
+        <p><b>Q. 숫자는 언제 갱신되나요?</b> 6시간마다 만든 스냅샷을 먼저 보여 주고, 브라우저가 바이낸스 공개 API를 직접 호출해 지금 시세로 다시 계산합니다. 🔄 실시간 새로고침이나 30초 자동으로 언제든 맞출 수 있습니다.</p>
+        <p><b>Q. 투자 추천인가요?</b> 아닙니다. 정해 둔 기준을 계산해 보여 주는 개인용 화면이고, 투자 판단과 책임은 본인에게 있습니다.</p>
+        <p><b>Q. 성과 검증은 뭔가요?</b> 신호·기준이 뜬 시점의 가격 대배 +1·+3·+7·+14·+30일 수익률과 승률을 모아 보는 탭입니다. 자세한 사용법은 <a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a>에 있습니다.</p>
+      </div>
+    </details>
+    <nav class="foot-nav" aria-label="사이트 안내">
+      <a href="https://mohading.com/">모하딩 홈</a>
+      <a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a>
+      <a href="https://stock.mohading.com/">주식 스크리너</a>
+      <a href="https://lunch.mohading.com/">점심 추천</a>
+      <a href="https://mohading.com/privacy.html">개인정보처리방침</a>
+      <a href="https://mohading.com/disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
     <section class="ref-card" aria-labelledby="ref-title">
       <div class="ref-main">
         <h2 class="ref-title" id="ref-title">바이낸스 Web3 지갑으로 알파코인 거래하기</h2>
