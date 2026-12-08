@@ -643,6 +643,19 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .tp-sec{padding:11px 10px}
 }
 
+/* ---------- 상단 바이낸스 가입 배너 ---------- */
+.bn-banner{display:flex;align-items:center;gap:14px;margin-top:14px;padding:10px 14px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:12px;color:var(--ink-2);font-size:12.5px;line-height:1.45}
+.bn-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;margin:0}
+.bn-text b{color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.01em}
+.bn-text span{word-break:keep-all}
+.bn-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-2);color:#1a1400;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:800;line-height:1.2;text-decoration:none;white-space:nowrap}
+.bn-btn:hover{filter:brightness(.95)}
+@media (max-width:600px){
+  .bn-banner{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .bn-text{flex:1 1 100%}
+  .bn-btn{width:100%;padding:8px 12px}
+}
+
 /* ---------- 푸터 ---------- */
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:7px}
 .foot b{color:var(--ink-2)}
