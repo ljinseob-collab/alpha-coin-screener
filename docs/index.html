@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261209a">
+<link rel="stylesheet" href="style.css?v=20261209b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 
 <!-- Google tag (gtag.js) -->
@@ -55,14 +55,23 @@
   </nav>
 
   <div id="view-screen">
-  <section class="notice" aria-label="안내">
-    <p><strong>개인 기준 스크리너입니다.</strong> 유통비율이 낮고, <b>1B(10억 개) 기준으로 환산한 가격</b>이 낮으며 상장 초기인 코인을 눈으로 고르기 위한 화면이고, <b>투자 권유·매수 추천이 아닙니다.</b> 점수는 아래 기준을 그대로 계산한 값이며, 코인 가격은 언제든 크게 움직입니다.</p>
-    <p class="notice-sub"><span id="as-of">기준 시각 확인 중…</span><span id="mkt"></span> · 출처: 바이낸스 알파 공개 API · 6시간 스냅샷 + 화면에서 바로 실시간 새로고침 · 코인 설명·공식 사이트는 공식 문서/CoinMarketCap에서 확인한 내용입니다</p>
-    <p class="notice-sub"><b>전일 대비 ▲▼</b>는 직전 24시간 전과 가장 가까운 스냅샷 대비 <b>홀더 수·24h 거래량</b> 변화이고, <b>회전 Nx</b>는 <b>24h 거래량 ÷ 유동성</b>입니다(3배 이상은 강조). 코인을 누르면 <b>📊 최근 이력</b>에서 그 코인의 날짜별 기록을 볼 수 있습니다.</p>
-    <p class="notice-sub">📈 <b>주식 코인</b>은 Ondo가 발행한 토큰화 주식·ETF로, 아래 <b>전체 · 일반 코인 · 주식 코인</b> 버튼으로 나눠 볼 수 있습니다. 주식 코인은 목록·상세에서 <b>📈 주식</b> 배지로 구분합니다.</p>
-    <p class="notice-sub">✨ <b>통합 추천</b>은 추천점수에 v2 가산점(홀더·거래량 증가, 회전 적정, 유동성 $300K↑, 🟢 매수검토)을 더한 <b>통합점수</b> 순입니다.</p>
-    <p class="notice-sub"><b>🐋 매수 · 매도 시점 기준</b>은 <b>crypto-whale-analyst</b> 기준(유동성·추격 금지·분할 매수·원금 회수 우선·시총 마일스톤 익절)을 이 화면의 시세로 계산한 값입니다. 코인을 누르면 3단계 분할 매수 가격과 매도 목표가를 볼 수 있습니다.</p>
-    <p class="notice-sub">🏦 <b>거래소 아이콘</b>은 CoinMarketCap 마켓 페어 기준 <b>현재 상장 현황</b>(바이낸스 알파 제외)입니다. 오른쪽 아래 <b>점 = 현물</b>, 위 <b>▲ = 선물(퍼페추얼)</b> · 아이콘이 없으면 주요 CEX 미상장(알파 전용)입니다.</p>
+  <section class="notice" id="notice" aria-label="안내">
+    <p class="notice-lead"><strong>개인 기준 스크리너입니다.</strong> 유통비율이 낮고, <b>1B(10억 개) 기준으로 환산한 가격</b>이 낮으며 상장 초기인 코인을 눈으로 고르기 위한 화면이고, <b>투자 권유·매수 추천이 아닙니다.</b></p>
+    <button type="button" class="notice-toggle" id="notice-toggle" aria-expanded="false" aria-controls="notice-detail">
+      <span class="notice-toggle-txt">사용법·기준 보기</span><span class="notice-toggle-caret" aria-hidden="true">▾</span>
+    </button>
+    <p class="notice-sub notice-meta"><span id="as-of">기준 시각 확인 중…</span><span id="mkt"></span></p>
+    <div class="notice-detail" id="notice-detail" role="region" aria-label="사용법·기준 상세">
+      <div class="notice-detail-in">
+        <p class="notice-sub">점수는 아래 기준을 그대로 계산한 값이며, 코인 가격은 언제든 크게 움직입니다.</p>
+        <p class="notice-sub"><b>전일 대비 ▲▼</b>는 직전 24시간 전과 가장 가까운 스냅샷 대비 <b>홀더 수·24h 거래량</b> 변화이고, <b>회전 Nx</b>는 <b>24h 거래량 ÷ 유동성</b>입니다(3배 이상은 강조). 코인을 누르면 <b>📊 최근 이력</b>에서 그 코인의 날짜별 기록을 볼 수 있습니다.</p>
+        <p class="notice-sub">📈 <b>주식 코인</b>은 Ondo가 발행한 토큰화 주식·ETF로, 아래 <b>전체 · 일반 코인 · 주식 코인</b> 버튼으로 나눠 볼 수 있습니다. 주식 코인은 목록·상세에서 <b>📈 주식</b> 배지로 구분합니다.</p>
+        <p class="notice-sub">✨ <b>통합 추천</b>은 추천점수에 v2 가산점(홀더·거래량 증가, 회전 적정, 유동성 $300K↑, 🟢 매수검토)을 더한 <b>통합점수</b> 순입니다.</p>
+        <p class="notice-sub"><b>🐋 매수 · 매도 시점 기준</b>은 <b>crypto-whale-analyst</b> 기준(유동성·추격 금지·분할 매수·원금 회수 우선·시총 마일스톤 익절)을 이 화면의 시세로 계산한 값입니다. 코인을 누르면 3단계 분할 매수 가격과 매도 목표가를 볼 수 있습니다.</p>
+        <p class="notice-sub">🏦 <b>거래소 아이콘</b>은 CoinMarketCap 마켓 페어 기준 <b>현재 상장 현황</b>(바이낸스 알파 제외)입니다. 오른쪽 아래 <b>점 = 현물</b>, 위 <b>▲ = 선물(퍼페추얼)</b> · 아이콘이 없으면 주요 CEX 미상장(알파 전용)입니다.</p>
+        <p class="notice-sub notice-src">출처: 바이낸스 알파 공개 API · 6시간 스냅샷 + 화면에서 바로 실시간 새로고침 · 코인 설명·공식 사이트는 공식 문서/CoinMarketCap에서 확인한 내용입니다</p>
+      </div>
+    </div>
   </section>
 
   <section class="stats" aria-label="요약">
@@ -314,7 +323,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20261207c"></script>
+<script src="app.js?v=20261209b"></script>
 <script>
   /* 바이낸스 레퍼럴 링크 클릭을 GA4 이벤트로 기록 */
   (function () {

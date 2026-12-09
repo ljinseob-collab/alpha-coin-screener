@@ -1785,6 +1785,29 @@ ${refCardHtml()}
       box.hidden = !box.hidden;
       $("#toggle-cond").setAttribute("aria-expanded", String(!box.hidden));
     });
+    // 상단 안내: 기본은 접힘. 핵심 한 줄과 기준 시각·시장 분위기만 보이고, 누르면 사용법 6줄이 펼쳐진다.
+    const noticeEl = $("#notice");
+    const noticeToggle = $("#notice-toggle");
+    if (noticeEl && noticeToggle) {
+      const setNoticeOpen = (open) => {
+        noticeEl.classList.toggle("is-open", open);
+        noticeToggle.setAttribute("aria-expanded", String(open));
+        const txt = noticeToggle.querySelector(".notice-toggle-txt");
+        if (txt) txt.textContent = open ? "접기" : "사용법·기준 보기";
+      };
+      noticeToggle.addEventListener("click", () => {
+        setNoticeOpen(!noticeEl.classList.contains("is-open"));
+      });
+      const noticeDetail = $("#notice-detail");
+      if (noticeDetail) {
+        noticeDetail.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && noticeEl.classList.contains("is-open")) {
+            setNoticeOpen(false);
+            noticeToggle.focus();
+          }
+        });
+      }
+    }
     const onCond = () => {
       state.preset = "custom";
       state.maxFloat = Math.max(1, Math.min(100, Number($("#max-float").value) || 100));
