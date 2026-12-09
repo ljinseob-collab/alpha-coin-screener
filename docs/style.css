@@ -643,8 +643,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .tp-sec{padding:11px 10px}
 }
 
-/* ---------- 상단 바이낸스 가입 배너 ---------- */
-.bn-banner{display:flex;align-items:center;gap:14px;margin-top:14px;padding:10px 14px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:12px;color:var(--ink-2);font-size:12.5px;line-height:1.45}
+/* ---------- 프리셋 아래 바이낸스 가입 배너 ---------- */
+.bn-banner{display:flex;align-items:center;gap:14px;margin-top:14px;margin-bottom:2px;padding:10px 14px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:12px;color:var(--ink-2);font-size:12.5px;line-height:1.45;position:relative;z-index:0}
 .bn-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;margin:0}
 .bn-text b{color:var(--ink);font-size:13px;font-weight:800;letter-spacing:-.01em}
 .bn-text span{word-break:keep-all}
@@ -836,7 +836,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 
 /* ---------- 화면 전환 탭 ---------- */
-.viewtabs{margin:-4px 0 4px;display:flex;gap:6px;flex-wrap:wrap}
+.viewtabs{margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap}
 .viewtab{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:var(--muted)}
 .viewtab:hover{color:var(--ink)}
 .viewtab.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
