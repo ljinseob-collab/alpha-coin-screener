@@ -1800,7 +1800,8 @@ ${refCardHtml()}
       });
       const noticeDetail = $("#notice-detail");
       if (noticeDetail) {
-        noticeDetail.addEventListener("keydown", (e) => {
+        // 펼친 상태에서 Esc를 누르면 바로 접는다(포커스가 안내 안 어디에 있든).
+        noticeEl.addEventListener("keydown", (e) => {
           if (e.key === "Escape" && noticeEl.classList.contains("is-open")) {
             setNoticeOpen(false);
             noticeToggle.focus();
