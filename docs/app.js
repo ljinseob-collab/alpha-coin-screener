@@ -887,7 +887,7 @@
     if (g === null) {
       return `${head}
           <div class="metrics">
-            <div class="metric hi"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${fmtPct(t.ratio)})</small></div></div>
+            <div class="metric hi"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${(num(t.ratio) * 100).toFixed(1)}%)</small></div></div>
           </div>
           <p class="m-note">CoinGecko에서 같은 컨트랙트의 유통량을 확인하지 못해 바이낸스(CMC) 값 그대로 유통량 점수 100%를 반영했습니다.</p>
         </div>`;
@@ -898,8 +898,8 @@
     const bad = g >= GAP_BADGE;
     return `${head}
           <div class="metrics">
-            <div class="metric"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${fmtPct(t.ratio)})</small></div></div>
-            <div class="metric hi"><div class="metric-k">유통량 · CoinGecko</div><div class="metric-v">${fmtNum(t.cgSupply)}<small> (${fmtPct(t.cgRatio)})</small></div></div>
+            <div class="metric"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${(num(t.ratio) * 100).toFixed(1)}%)</small></div></div>
+            <div class="metric hi"><div class="metric-k">유통량 · CoinGecko</div><div class="metric-v">${fmtNum(t.cgSupply)}<small> (${(num(t.cgRatio) * 100).toFixed(1)}%)</small></div></div>
             <div class="metric${bad ? " gaphi" : ""}"><div class="metric-k">괴리율</div><div class="metric-v">${(g * 100).toFixed(1)}%</div></div>
             <div class="metric"><div class="metric-k">유통량 점수 (35점 만점)</div><div class="metric-v">${got.toFixed(1)}${cut > 0.05 ? ` <small class="cut">-${cut.toFixed(1)}점</small>` : ` <small>(100% 반영)</small>`}</div></div>
           </div>
