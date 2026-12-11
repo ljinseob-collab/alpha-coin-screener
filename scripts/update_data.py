@@ -2130,7 +2130,7 @@ def maybe_commit_data() -> None:
     git = lambda *a: subprocess.run(["git", *a], cwd=str(ROOT), capture_output=True, text=True)
     try:
         git("add", "docs/data/alpha.json", "docs/data/performance.json",
-            "docs/data/history", "docs/icons")
+            "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json")
         if git("diff", "--cached", "--quiet").returncode == 0:
             print("커밋할 데이터 변경 없음")
             return
