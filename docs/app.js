@@ -939,6 +939,16 @@
     return (t.announcements || []).some((a) => a.type === "delist");
   }
 
+  // 30% 경계에 딱 붙은 값(30.002%)은 소수를 늘려 적는다 — "30.0%로 30% 초과"가 모순처럼 보이지 않게
+  function pct1(v) {
+    if (v === null || v === undefined) return "-";
+    const s = v.toFixed(1);
+    if (s === "30.0" && Math.round(v * 10) / 10 === 30 && v !== 30) {
+      return v.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    }
+    return s;
+  }
+
   function pickMilestones(mcap) {
     const out = [];
     const near = MCAP_LADDER.filter((m) => m > mcap);
@@ -956,7 +966,15 @@
     const mcap = num(t.marketCap);
     const fdv = num(t.fdv);
     const price = num(t.price);
-    const ratioPct = t.ratio === null || t.ratio === undefined ? null : t.ratio * 100;
+    // 유통비율은 출처를 모두 본다(2026-12-11 사용자 지시 "유통비율은 전체를 다 봐야할것같아").
+    //   화면의 기본 유통비율 표기는 바이낸스(CMC) ratio 그대로, 신호 판정만 CMC·CoinGecko 중 큰 값.
+    const cmcRatioPct = t.ratio === null || t.ratio === undefined ? null : t.ratio * 100;
+    const cgRatioPct = t.cgRatio === null || t.cgRatio === undefined ? null : t.cgRatio * 100;
+    const ratioPct = cmcRatioPct;
+    const effRatioPct = cgRatioPct !== null && (cmcRatioPct === null || cgRatioPct > cmcRatioPct) ? cgRatioPct : cmcRatioPct;
+    const ratioSrcTxt = cmcRatioPct !== null && cgRatioPct !== null && Math.abs(cgRatioPct - cmcRatioPct) >= 0.05
+      ? "CMC " + pct1(cmcRatioPct) + "% · CG " + pct1(cgRatioPct) + "%"
+      : (effRatioPct === null ? "-" : pct1(effRatioPct) + "%");
     const eq = eq1b(t);
     const vm = t.volMcap !== null && t.volMcap !== undefined ? num(t.volMcap) : mcap > 0 ? num(t.volume24h) / mcap : 0;
     const delist = hasDelist(t);
@@ -980,8 +998,8 @@
       if (vm >= 0.3 && chg >= -5 && chg < 20) {
         reasons.push("거래량 유입/돌파 — 24h 거래량÷시총 " + (vm * 100).toFixed(0) + "% · 변동 " + chgTxt);
       }
-      if (chg >= -15 && chg < 10 && ratioPct !== null && ratioPct <= 30 && eq !== null && eq <= 0.2) {
-        reasons.push("조용한 매집/조정 — 유통 " + ratioPct.toFixed(1) + "% · 1B 환산가 " + fmtPrice(eq) + " · 변동 " + chgTxt);
+      if (chg >= -15 && chg < 10 && effRatioPct !== null && effRatioPct <= 30 && eq !== null && eq <= 0.2) {
+        reasons.push("조용한 매집/조정 — 유통 " + ratioSrcTxt + " · 1B 환산가 " + fmtPrice(eq) + " · 변동 " + chgTxt);
       }
       if (chg <= -15 && (stock || liq >= 500000)) {
         reasons.push(stock
@@ -995,6 +1013,12 @@
           ? reasons
           : reasons.concat("유동성 " + fmtUsd(liq) + " — $300,000 이상으로 슬리피지 부담이 작습니다.");
       } else {
+        // 바이낸스(CMC)만 보면 30% 이하인데 CoinGecko 유통이 더 크면, 왜 매수검토가 아닌지 밝힌다
+        if (chg >= -15 && chg < 10 && cmcRatioPct !== null && cmcRatioPct <= 30
+            && cgRatioPct !== null && cgRatioPct > 30 && eq !== null && eq <= 0.2) {
+          why.push("바이낸스 유통 " + pct1(cmcRatioPct) + "%지만 CoinGecko 유통 " + pct1(cgRatioPct)
+            + "%로 30% 초과 — 조용한 매집/조정 신호에서 뺐습니다.");
+        }
         why.push("뚜렷한 진입 신호가 없는 상승/횡보 구간이라 관망합니다.");
       }
     } else {

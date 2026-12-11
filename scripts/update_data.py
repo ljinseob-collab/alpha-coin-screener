@@ -1593,13 +1593,18 @@ def signal_key(tok: dict) -> str:
     """진입 신호 — docs/app.js 의 getTradePlan 과 같은 순서·같은 조건.
 
     주의 > 추격금지 > 매수검토 > 관망. 토큰화 주식은 유동성이 $0으로 내려오므로
-    유동성 조건을 건너뛴다(2026-12-04 사용자 요청).
+    유동성 조건을 건너뛴다(2026-12-04 사용자 요청). 조용한 매집/조정의 유통비율은
+    바이낸스(CMC) ratio 와 CoinGecko cgRatio 중 큰 값으로 본다(2026-12-11 사용자 지시).
     """
     liq = num(tok.get("liquidity"))
     chg = num(tok.get("change24h"))
     mcap = num(tok.get("marketCap"))
     ratio = tok.get("ratio")
+    cg_ratio = tok.get("cgRatio")
     ratio_pct = None if ratio is None else num(ratio) * 100
+    cg_ratio_pct = None if cg_ratio is None else num(cg_ratio) * 100
+    # 2026-12-11 사용자 지시("유통비율은 전체를 다 봐야할것같아") — 신호 판정은 CMC·CoinGecko 중 큰 값
+    eff_ratio_pct = max([v for v in (ratio_pct, cg_ratio_pct) if v is not None], default=None)
     eq = tok.get("eqPrice1B")
     vm = num(tok.get("volMcap"))
     if not vm and mcap > 0:
@@ -1615,7 +1620,7 @@ def signal_key(tok: dict) -> str:
         hit = False
         if vm >= 0.3 and -5 <= chg < 20:
             hit = True
-        if (-15 <= chg < 10 and ratio_pct is not None and ratio_pct <= 30
+        if (-15 <= chg < 10 and eff_ratio_pct is not None and eff_ratio_pct <= 30
                 and eq is not None and eq <= 0.2):
             hit = True
         if chg <= -15 and (stock or liq >= 500000):
