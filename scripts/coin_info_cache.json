@@ -12,7 +12,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "warden",
   "cmcContract": "0xf5cb7cc90040aa717a16887c8b7d7c10a7c60984",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4d41a5d412f4ef44a35b9f53b06db65ede249493": {
   "symbol": "QAIT",
@@ -27,7 +27,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "qait",
   "cmcContract": "0x4d41a5d412f4ef44a35b9f53b06db65ede249493",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x72a22faa6a522c81a8f5d508381e18af3da0921e": {
   "symbol": "APM",
@@ -42,7 +42,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "apm-fashion",
   "cmcContract": "0x72a22faa6a522c81a8f5d508381e18af3da0921e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0": {
   "symbol": "XDP",
@@ -57,7 +57,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "doppler-finance",
   "cmcContract": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc69b16cf18cea1e5d0bb6a1a9db802097790ddd2": {
   "symbol": "CNPY",
@@ -72,7 +72,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "canopy",
   "cmcContract": "0xc69b16cf18cea1e5d0bb6a1a9db802097790ddd2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "robinhood:0x57c0e45cb534413d1c20a4240955d6bb250bb4f1": {
   "symbol": "UP",
@@ -87,7 +87,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "up",
   "cmcContract": "0x57c0e45cb534413d1c20a4240955d6bb250bb4f1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3c2f61f2e27c865981d2e7aaf6b2cdf823030039": {
   "symbol": "TMX",
@@ -102,7 +102,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "termmax",
   "cmcContract": "0x3c2f61f2e27c865981d2e7aaf6b2cdf823030039",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea": {
   "symbol": "AXIS",
@@ -117,7 +117,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "axis-robotics",
   "cmcContract": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x46f2564e0fa8248d15125e7e54173cfbdef91be7": {
   "symbol": "GRVT",
@@ -132,7 +132,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "grvt",
   "cmcContract": "0x46f2564e0fa8248d15125e7e54173cfbdef91be7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x70be40667385500c5da7f108a022e21b606045dd": {
   "symbol": "ST",
@@ -147,7 +147,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sentio",
   "cmcContract": "0x70be40667385500c5da7f108a022e21b606045dd",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0x97c7571f4406cdd7a95f3027075ab80d3e9c937c2a567690d31e14ab1872ccee::xmn::xmn": {
   "symbol": "XMN",
@@ -162,7 +162,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xmoney",
   "cmcContract": "0x97c7571f4406cdd7a95f3027075ab80d3e9c937c2a567690d31e14ab1872ccee::xmn::xmn",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0": {
   "symbol": "ANOME",
@@ -177,7 +177,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "anome",
   "cmcContract": "0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x1a44233fae8d50f1aeb3a5d58dd426ff4814cb53": {
   "symbol": "QUID",
@@ -192,7 +192,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "squidrouter",
   "cmcContract": "0x1a44233fae8d50f1aeb3a5d58dd426ff4814cb53",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x223a20e1b83aa3832e78d4b7b132df022e739222": {
   "symbol": "R2",
@@ -207,7 +207,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "r2-protocol",
   "cmcContract": "0x223a20e1b83aa3832e78d4b7b132df022e739222",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4c9027e10c5271efca82379d3123917ae3f2374e": {
   "symbol": "BTG",
@@ -222,7 +222,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "openverse-network",
   "cmcContract": "0x4c9027e10c5271efca82379d3123917ae3f2374e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc23db46993f643f1fa0494cd30f9f43505885d84": {
   "symbol": "TCOM",
@@ -237,7 +237,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tcom-global",
   "cmcContract": "0xc23db46993f643f1fa0494cd30f9f43505885d84",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe32f9e8f7f7222fcd83ee0fc68baf12118448eaf": {
   "symbol": "XCX",
@@ -252,7 +252,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xeleb-protocol",
   "cmcContract": "0xe32f9e8f7f7222fcd83ee0fc68baf12118448eaf",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0xe62bfbe57763ec24c0f130426f34dbce11fc5b06": {
   "symbol": "TITN",
@@ -267,7 +267,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "thorwallet-titn",
   "cmcContract": "0xe62bfbe57763ec24c0f130426f34dbce11fc5b06",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x66661c7229901f568f16bd1551b3ba826f83ce49": {
   "symbol": "DEBIT",
@@ -282,7 +282,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "teller",
   "cmcContract": "0x66661c7229901f568f16bd1551b3ba826f83ce49",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x10d4183389e99233db3cc981c43443ebd28ebd5e": {
   "symbol": "DGAI",
@@ -297,7 +297,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "dgrid-ai",
   "cmcContract": "0x10d4183389e99233db3cc981c43443ebd28ebd5e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa5c8e1513b6a08334b479fe4d71f1253259469be": {
   "symbol": "GUA",
@@ -312,7 +312,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "superfortune",
   "cmcContract": "0xa5c8e1513b6a08334b479fe4d71f1253259469be",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0a092e544da31150b439a1aaa1a3a2214a867f46": {
   "symbol": "CT",
@@ -327,7 +327,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "concrete",
   "cmcContract": "0x0a092e544da31150b439a1aaa1a3a2214a867f46",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xed9ae3def8d6f052971bb8b6d1975ff267cf9aad": {
   "symbol": "BLUAI",
@@ -342,7 +342,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bluwhale",
   "cmcContract": "0xed9ae3def8d6f052971bb8b6d1975ff267cf9aad",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x85375d3e9c4a39350f1140280a8b0de6890a40e7": {
   "symbol": "SIGMA",
@@ -357,7 +357,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sigmamoney",
   "cmcContract": "0x85375d3e9c4a39350f1140280a8b0de6890a40e7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb0f09ea9ae0515c3551080d4a745c8115aa30e37": {
   "symbol": "DOS",
@@ -372,7 +372,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "dappos",
   "cmcContract": "0xb0f09ea9ae0515c3551080d4a745c8115aa30e37",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sonic:0x3333b97138d4b086720b5ae8a7844b1345a33333": {
   "symbol": "SHADOW",
@@ -387,7 +387,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "shadow-exchange",
   "cmcContract": "0x3333b97138d4b086720b5ae8a7844b1345a33333",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5d7909f951436d4e6974d841316057df3a622962": {
   "symbol": "GOATED",
@@ -402,7 +402,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "goat-network",
   "cmcContract": "0x5d7909f951436d4e6974d841316057df3a622962",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe5e5e1d77125fc910d8f39cdd55b7a24ec69ce34": {
   "symbol": "SHARE",
@@ -417,7 +417,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sharex-new",
   "cmcContract": "0xe5e5e1d77125fc910d8f39cdd55b7a24ec69ce34",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:7s9most7vv1j3jvnnw2ayocsqdbdckpyz5apqdpky9i5": {
   "symbol": "PIPE",
@@ -432,7 +432,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pipe-network",
   "cmcContract": "7s9most7vv1j3jvnnw2ayocsqdbdckpyz5apqdpky9i5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8105743e8a19c915a604d7d9e7aa3a060a4c2c32": {
   "symbol": "ARTX",
@@ -447,7 +447,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "ultiland",
   "cmcContract": "0x8105743e8a19c915a604d7d9e7aa3a060a4c2c32",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xeec6574eabba52bac3f0277f2cd5ac7e67197886": {
   "symbol": "KII",
@@ -462,7 +462,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "kiichain",
   "cmcContract": "0xeec6574eabba52bac3f0277f2cd5ac7e67197886",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x477c2c0459004e3354ba427fa285d7c053203c0e": {
   "symbol": "LIGHT",
@@ -477,7 +477,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bitlight",
   "cmcContract": "0x477c2c0459004e3354ba427fa285d7c053203c0e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0c69199c1562233640e0db5ce2c399a88eb507c7": {
   "symbol": "CYS",
@@ -492,7 +492,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cysic",
   "cmcContract": "0x0c69199c1562233640e0db5ce2c399a88eb507c7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x2b5d9adea07b590b638ffc165792b2c610eda649": {
   "symbol": "CKP",
@@ -507,7 +507,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cakepie-xyz",
   "cmcContract": "0x2b5d9adea07b590b638ffc165792b2c610eda649",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x834baf4f7832cc3c00734ddb2e0c61c68d975822": {
   "symbol": "42",
@@ -522,7 +522,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "semantic-layer",
   "cmcContract": "0x834baf4f7832cc3c00734ddb2e0c61c68d975822",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5506599c722389a60580b5213ea1da60d64754a1": {
   "symbol": "ZEST",
@@ -537,7 +537,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zest-protocol",
   "cmcContract": "0x5506599c722389a60580b5213ea1da60d64754a1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7cea5b9548a4b48cf9551813ef9e73de916e41e0": {
   "symbol": "MIA",
@@ -552,7 +552,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mia-base",
   "cmcContract": "0x7cea5b9548a4b48cf9551813ef9e73de916e41e0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x000008d2175f9aeaddb2430c26f8a6f73c5a0000": {
   "symbol": "UP",
@@ -567,7 +567,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "unitas",
   "cmcContract": "0x000008d2175f9aeaddb2430c26f8a6f73c5a0000",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7765a659c5b0cfbfd9fbc2ef2298b75a598f2d2d": {
   "symbol": "ESIM",
@@ -582,7 +582,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "depinsim",
   "cmcContract": "0x7765a659c5b0cfbfd9fbc2ef2298b75a598f2d2d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8dedf84656fa932157e27c060d8613824e7979e3": {
   "symbol": "STBL",
@@ -597,7 +597,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "stbl",
   "cmcContract": "0x8dedf84656fa932157e27c060d8613824e7979e3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x11030f79109269d796fd0fb956d6244e502757f7": {
   "symbol": "CTR",
@@ -612,7 +612,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "citrea",
   "cmcContract": "0x11030f79109269d796fd0fb956d6244e502757f7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd20fb09a49a8e75fef536a2dbc68222900287bac": {
   "symbol": "PRL",
@@ -627,7 +627,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "perle",
   "cmcContract": "0xd20fb09a49a8e75fef536a2dbc68222900287bac",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x810df4c7daf4ee06ae7c621d0680e73a505c9a06": {
   "symbol": "P",
@@ -642,7 +642,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pop-planet",
   "cmcContract": "0x810df4c7daf4ee06ae7c621d0680e73a505c9a06",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sonic:0x6c9b3a74ae4779da5ca999371ee8950e8db3407f": {
   "symbol": "FLY",
@@ -657,7 +657,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "fly-trade",
   "cmcContract": "0x6c9b3a74ae4779da5ca999371ee8950e8db3407f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x001aad84c21a5cd4d696c56d44866e9703c43f77": {
   "symbol": "CP",
@@ -672,7 +672,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cluster-protocol",
   "cmcContract": "0x001aad84c21a5cd4d696c56d44866e9703c43f77",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x277add739c6e0477616948357af9e79fe1ec9b80": {
   "symbol": "AEON",
@@ -687,7 +687,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "aeon-xyz",
   "cmcContract": "0x277add739c6e0477616948357af9e79fe1ec9b80",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa3cfb853339b77f385b994799b015cb04b208fe6": {
   "symbol": "POP",
@@ -702,7 +702,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zypher-network",
   "cmcContract": "0xa3cfb853339b77f385b994799b015cb04b208fe6",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x16ee7ecac70d1028e7712751e2ee6ba808a7dd92": {
   "symbol": "FUN",
@@ -717,7 +717,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sport-fun",
   "cmcContract": "0x16ee7ecac70d1028e7712751e2ee6ba808a7dd92",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x11cf6bf6d87cb0eb9c294fd6cbfec91ee3a1a7d0": {
   "symbol": "FOREST",
@@ -732,7 +732,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "forest-protocol",
   "cmcContract": "0x11cf6bf6d87cb0eb9c294fd6cbfec91ee3a1a7d0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x2f714d7b9a035d4ce24af8d9b6091c07e37f43fb": {
   "symbol": "NODE",
@@ -747,7 +747,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "nodeops",
   "cmcContract": "0x2f714d7b9a035d4ce24af8d9b6091c07e37f43fb",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5845684b49aef79a5c0f887f50401c247dca7ac6": {
   "symbol": "CYC",
@@ -762,7 +762,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cycle-network",
   "cmcContract": "0x5845684b49aef79a5c0f887f50401c247dca7ac6",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x99991c6aabba5a096f24f250b73580f5179b9999": {
   "symbol": "CAP",
@@ -777,7 +777,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cap-app",
   "cmcContract": "0x99991c6aabba5a096f24f250b73580f5179b9999",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x8b7dde054be9d180c1be7fae0874697374a49832": {
   "symbol": "PHAROS",
@@ -792,7 +792,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pharos",
   "cmcContract": "0x8b7dde054be9d180c1be7fae0874697374a49832",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0xab6363da0c80cef3ae105bd6241e30872355d021": {
   "symbol": "ROLL",
@@ -807,7 +807,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rollx",
   "cmcContract": "0xab6363da0c80cef3ae105bd6241e30872355d021",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x1b379a79c91a540b2bcd612b4d713f31de1b80cc": {
   "symbol": "NAORIS",
@@ -822,7 +822,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "naoris-protocol",
   "cmcContract": "0x1b379a79c91a540b2bcd612b4d713f31de1b80cc",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x500a02a20b0b0a3f3efccfc0559543f5743bd1c4": {
   "symbol": "O",
@@ -837,7 +837,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "o1-exchange",
   "cmcContract": "0x500a02a20b0b0a3f3efccfc0559543f5743bd1c4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xdb6f1f098b55e36b036603c8e54663a8d907d6e1": {
   "symbol": "BEE",
@@ -852,7 +852,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "daobase",
   "cmcContract": "0xdb6f1f098b55e36b036603c8e54663a8d907d6e1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x1d28d989f9e3ccb8b15d0cec601734514f958e4d": {
   "symbol": "BASED",
@@ -867,7 +867,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "basedone",
   "cmcContract": "0x1d28d989f9e3ccb8b15d0cec601734514f958e4d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x53ec33cd4fa46b9eced9ca3f6db626c5ffcd55cc": {
   "symbol": "AIA",
@@ -882,7 +882,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "deagentai",
   "cmcContract": "0x53ec33cd4fa46b9eced9ca3f6db626c5ffcd55cc",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4829a1d1fb6ded1f81d26868ab8976648baf9893": {
   "symbol": "RTX",
@@ -897,7 +897,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "ratex",
   "cmcContract": "0x4829a1d1fb6ded1f81d26868ab8976648baf9893",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8fce7206e3043dd360f115afa956ee31b90b787c": {
   "symbol": "STAR",
@@ -912,7 +912,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "starpower",
   "cmcContract": "0x8fce7206e3043dd360f115afa956ee31b90b787c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xfe2dd2d57a05f89438f3aec94eafa4070396bab0": {
   "symbol": "MAT",
@@ -927,7 +927,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "matchain",
   "cmcContract": "0xfe2dd2d57a05f89438f3aec94eafa4070396bab0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xace9de5af92eb82a97a5973b00eff85024bdcb39": {
   "symbol": "IR",
@@ -942,7 +942,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "infrared",
   "cmcContract": "0xace9de5af92eb82a97a5973b00eff85024bdcb39",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xcafdbce93477261db8250e42bdae6e66733f9e20": {
   "symbol": "GSTOCK",
@@ -957,7 +957,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "gstock",
   "cmcContract": "0xcafdbce93477261db8250e42bdae6e66733f9e20",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3f160760535eb715d5809a26cf55408a2d9844c1": {
   "symbol": "OL",
@@ -972,7 +972,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "open-loot",
   "cmcContract": "0x3f160760535eb715d5809a26cf55408a2d9844c1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0aa9d742a1e3c4ad2947ebbf268afa15d7c9bfbd": {
   "symbol": "LISA",
@@ -987,7 +987,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "agentlisa",
   "cmcContract": "0x0aa9d742a1e3c4ad2947ebbf268afa15d7c9bfbd",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x30117e4bc17d7b044194b76a38365c53b72f7d49": {
   "symbol": "GWEI",
@@ -1002,7 +1002,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "eth-gas",
   "cmcContract": "0x30117e4bc17d7b044194b76a38365c53b72f7d49",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:wetzjtprkdmccuxpi9pfwnowmrzkigghdb9raburz2u": {
   "symbol": "WET",
@@ -1017,7 +1017,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "humidifi",
   "cmcContract": "wetzjtprkdmccuxpi9pfwnowmrzkigghdb9raburz2u",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0xa53887f7e7c1bf5010b8627f1c1ba94fe7a5d6e0": {
   "symbol": "RNBW",
@@ -1032,7 +1032,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rainbow",
   "cmcContract": "0xa53887f7e7c1bf5010b8627f1c1ba94fe7a5d6e0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb305e6954e4e0cd021c06ec355681abc8a00dbd7": {
   "symbol": "TAC",
@@ -1047,7 +1047,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tac-protocol",
   "cmcContract": "0xb305e6954e4e0cd021c06ec355681abc8a00dbd7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd5f6ef5deabe61e6d5cdb49bfb6f156f2c1ca715": {
   "symbol": "ARX",
@@ -1062,7 +1062,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "arcium",
   "cmcContract": "0xd5f6ef5deabe61e6d5cdb49bfb6f156f2c1ca715",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x02bcc4c181b83a8c0a342bc003389cbecb4bc54d": {
   "symbol": "SLX",
@@ -1077,7 +1077,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "solstice",
   "cmcContract": "0x02bcc4c181b83a8c0a342bc003389cbecb4bc54d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9c8b5ca345247396bdfac0395638ca9045c6586e": {
   "symbol": "RWA",
@@ -1092,7 +1092,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "allo",
   "cmcContract": "0x9c8b5ca345247396bdfac0395638ca9045c6586e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xfa6d9b504848606eb9aec04ccc161d169b3f2159": {
   "symbol": "BREW",
@@ -1107,7 +1107,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "brew",
   "cmcContract": "0xfa6d9b504848606eb9aec04ccc161d169b3f2159",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x6cd905df2ed214b22e0d48ff17cd4200c1c6d8a3": {
   "symbol": "TRUST",
@@ -1122,7 +1122,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "intuition",
   "cmcContract": "0x6cd905df2ed214b22e0d48ff17cd4200c1c6d8a3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0a8d6c86e1bce73fe4d0bd531e1a567306836ea5": {
   "symbol": "COAI",
@@ -1137,7 +1137,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "chainopera-ai",
   "cmcContract": "0x0a8d6c86e1bce73fe4d0bd531e1a567306836ea5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0xe76c5b78f93909d34404e9eb4c1f19e7582a5de1": {
   "symbol": "H",
@@ -1152,7 +1152,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "humanity-protocol",
   "cmcContract": "0xe76c5b78f93909d34404e9eb4c1f19e7582a5de1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xcd806d0eb9465020994c9e977cbe34fe430172ae": {
   "symbol": "DL",
@@ -1167,7 +1167,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "dill",
   "cmcContract": "0xcd806d0eb9465020994c9e977cbe34fe430172ae",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x45f55b46689402583073ff227b6ac20520052a24": {
   "symbol": "INX",
@@ -1182,7 +1182,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "infinex",
   "cmcContract": "0x45f55b46689402583073ff227b6ac20520052a24",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5e0d6791edbeeba6a14d1d38e2b8233257118eb1": {
   "symbol": "MGO",
@@ -1197,7 +1197,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mango-network",
   "cmcContract": "0x5e0d6791edbeeba6a14d1d38e2b8233257118eb1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x23d3f4eaaa515403c6765bb623f287a8cca28f2b": {
   "symbol": "BROCCOLI",
@@ -1212,7 +1212,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "broccoli-czdog",
   "cmcContract": "0x23d3f4eaaa515403c6765bb623f287a8cca28f2b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xdf24f8c21cb404b3031a450d8e049d6e39fc1fa5": {
   "symbol": "BILL",
@@ -1227,7 +1227,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "billions-network",
   "cmcContract": "0xdf24f8c21cb404b3031a450d8e049d6e39fc1fa5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xea37a8de1de2d9d10772eeb569e28bfa5cb17707": {
   "symbol": "JCT",
@@ -1242,7 +1242,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "janction",
   "cmcContract": "0xea37a8de1de2d9d10772eeb569e28bfa5cb17707",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb5761f36fdfe2892f1b54bc8ee8babb2a1b698d3": {
   "symbol": "RICE",
@@ -1257,7 +1257,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rice-ai",
   "cmcContract": "0xb5761f36fdfe2892f1b54bc8ee8babb2a1b698d3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8fd0d741e09a98e82256c63f25f90301ea71a83e": {
   "symbol": "SENTIS",
@@ -1272,7 +1272,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sentismai",
   "cmcContract": "0x8fd0d741e09a98e82256c63f25f90301ea71a83e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x5200f539478f58d9aea962095ba3b16b5e550e00": {
   "symbol": "CLEAR",
@@ -1287,7 +1287,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "clearpool-finance",
   "cmcContract": "0x5200f539478f58d9aea962095ba3b16b5e550e00",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x853a7c99227499dba9db8c3a02aa691afdebf841": {
   "symbol": "PLAY",
@@ -1302,7 +1302,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "playsout",
   "cmcContract": "0x853a7c99227499dba9db8c3a02aa691afdebf841",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd270d4e1ec6e6e0d28c0ecb8be966ec75997ffff": {
   "symbol": "4Stock",
@@ -1317,7 +1317,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "4stock",
   "cmcContract": "0xd270d4e1ec6e6e0d28c0ecb8be966ec75997ffff",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc19d38925f9f645337b1d1f37baf3c0647a48e50": {
   "symbol": "GAIB",
@@ -1332,7 +1332,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "gaib",
   "cmcContract": "0xc19d38925f9f645337b1d1f37baf3c0647a48e50",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9beee89723ceec27d7c2834bec6834208ffdc202": {
   "symbol": "AVL",
@@ -1347,7 +1347,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "avalon-labs-avl",
   "cmcContract": "0x9beee89723ceec27d7c2834bec6834208ffdc202",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x503fa24b7972677f00c4618e5fbe237780c1df53": {
   "symbol": "KILO",
@@ -1362,7 +1362,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "kiloex",
   "cmcContract": "0x503fa24b7972677f00c4618e5fbe237780c1df53",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x17ea10b6ae4fde59fdbf471bd28ab9710f508816": {
   "symbol": "RLS",
@@ -1377,7 +1377,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rayls",
   "cmcContract": "0x17ea10b6ae4fde59fdbf471bd28ab9710f508816",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9dc44ae5be187eca9e2a67e33f27a4c91cea1223": {
   "symbol": "POWER",
@@ -1392,7 +1392,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "powerprotocol",
   "cmcContract": "0x9dc44ae5be187eca9e2a67e33f27a4c91cea1223",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x777bf78ad4546b61607a17bf4a1977dbbea98c28": {
   "symbol": "BABYSHARK",
@@ -1407,7 +1407,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "baby-shark-universe",
   "cmcContract": "0x777bf78ad4546b61607a17bf4a1977dbbea98c28",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x52b5fb4b0f6572b8c44d0251cc224513ac5eb7e7": {
   "symbol": "BOB",
@@ -1422,7 +1422,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bob-build-on-bitcoin",
   "cmcContract": "0x52b5fb4b0f6572b8c44d0251cc224513ac5eb7e7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3b4de3c7855c03bb9f50ea252cd2c9fa1125ab07": {
   "symbol": "IDOL",
@@ -1437,7 +1437,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "meet48",
   "cmcContract": "0x3b4de3c7855c03bb9f50ea252cd2c9fa1125ab07",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0e4f6209ed984b21edea43ace6e09559ed051d48": {
   "symbol": "ON",
@@ -1452,7 +1452,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "orochi-network",
   "cmcContract": "0x0e4f6209ed984b21edea43ace6e09559ed051d48",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x87aa6aeb62ff128aaa96e275d7b24cd12a72aba1": {
   "symbol": "PUBLIC",
@@ -1467,7 +1467,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "publicai",
   "cmcContract": "0x87aa6aeb62ff128aaa96e275d7b24cd12a72aba1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x103071da56e7cd95b415320760d6a0ddc4da1ca5": {
   "symbol": "XTER",
@@ -1482,7 +1482,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xterio",
   "cmcContract": "0x103071da56e7cd95b415320760d6a0ddc4da1ca5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x81d3a238b02827f62b9f390f947d36d4a5bf89d2": {
   "symbol": "CLO",
@@ -1497,7 +1497,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "clovis",
   "cmcContract": "0x81d3a238b02827f62b9f390f947d36d4a5bf89d2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf40592daacb3e5abf358789f5688c0b4f64d7777": {
   "symbol": "FLORK",
@@ -1512,7 +1512,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "flork-meme",
   "cmcContract": "0xf40592daacb3e5abf358789f5688c0b4f64d7777",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0x0a48f85a3905cfa49a652bdb074d9e9fabad27892d54afaa5c9e0adeb7ac3cdf::swarm_network_token::swarm_network_token": {
   "symbol": "TRUTH",
@@ -1527,7 +1527,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "swarm-network-ai",
   "cmcContract": "0x0a48f85a3905cfa49a652bdb074d9e9fabad27892d54afaa5c9e0adeb7ac3cdf::swarm_network_token::swarm_network_token",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x595deaad1eb5476ff1e649fdb7efc36f1e4679cc": {
   "symbol": "BSB",
@@ -1542,7 +1542,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "block-street",
   "cmcContract": "0x595deaad1eb5476ff1e649fdb7efc36f1e4679cc",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9123400446a56176eb1b6be9ee5cf703e409f492": {
   "symbol": "TRADOOR",
@@ -1557,7 +1557,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tradoor",
   "cmcContract": "0x9123400446a56176eb1b6be9ee5cf703e409f492",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x29cc30f9d113b356ce408667aa6433589cecbdca": {
   "symbol": "ELSA",
@@ -1572,7 +1572,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "heyelsa",
   "cmcContract": "0x29cc30f9d113b356ce408667aa6433589cecbdca",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "robinhood:0x385f4f8ae47651ce5f58f5265395a669f8281e18": {
   "symbol": "MEME",
@@ -1587,7 +1587,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "a-meme-coin",
   "cmcContract": "0x385f4f8ae47651ce5f58f5265395a669f8281e18",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x87033d521f1a5db206860f2688ca161719f85187": {
   "symbol": "ZTC",
@@ -1602,7 +1602,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zenchain",
   "cmcContract": "0x87033d521f1a5db206860f2688ca161719f85187",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x011ebe7d75e2c9d1e0bd0be0bef5c36f0a90075f": {
   "symbol": "STABLE",
@@ -1617,7 +1617,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "stable",
   "cmcContract": "0x011ebe7d75e2c9d1e0bd0be0bef5c36f0a90075f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x81a7da4074b8e0ed51bea40f9dcbdf4d9d4832b4": {
   "symbol": "AIO",
@@ -1632,7 +1632,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "olaxbt",
   "cmcContract": "0x81a7da4074b8e0ed51bea40f9dcbdf4d9d4832b4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x2c3a8ee94ddd97244a93bc48298f97d2c412f7db": {
   "symbol": "AKE",
@@ -1647,7 +1647,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "akedo",
   "cmcContract": "0x2c3a8ee94ddd97244a93bc48298f97d2c412f7db",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:g7vqwurmkmmm2du3izpxyftht9biio4f4gzcrwfpknwg": {
   "symbol": "BIRB",
@@ -1662,7 +1662,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "moonbirds",
   "cmcContract": "g7vqwurmkmmm2du3izpxyftht9biio4f4gzcrwfpknwg",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb0b92de23baa85fb06208277e925ced53edab482": {
   "symbol": "TRIA",
@@ -1677,7 +1677,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tria",
   "cmcContract": "0xb0b92de23baa85fb06208277e925ced53edab482",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf9ca3fe094212ffa705742d3626a8ab96aababf8": {
   "symbol": "DAM",
@@ -1692,7 +1692,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "reservoir",
   "cmcContract": "0xf9ca3fe094212ffa705742d3626a8ab96aababf8",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083": {
   "symbol": "DRV",
@@ -1707,7 +1707,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "derive",
   "cmcContract": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "robinhood:0x2e8c31162b855a2ffa90f6f8634643ad6f111e18": {
   "symbol": "AI",
@@ -1722,7 +1722,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "artificial-inu-ai",
   "cmcContract": "0x2e8c31162b855a2ffa90f6f8634643ad6f111e18",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "arbitrum:0x11e969e9b3f89cb16d686a03cd8508c9fc0361af": {
   "symbol": "LAVA",
@@ -1737,7 +1737,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "lava-network",
   "cmcContract": "0x11e969e9b3f89cb16d686a03cd8508c9fc0361af",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb2d97c4ed2d0ef452654f5cab3da3735b5e6f3ab": {
   "symbol": "FIGHT",
@@ -1752,7 +1752,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "fight-id",
   "cmcContract": "0xb2d97c4ed2d0ef452654f5cab3da3735b5e6f3ab",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x81f8f0bb1cb2a06649e51913a151f0e7ef6fa321": {
   "symbol": "VITA",
@@ -1767,7 +1767,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "vitadao",
   "cmcContract": "0x81f8f0bb1cb2a06649e51913a151f0e7ef6fa321",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "robinhood:0x020bfc650a365f8bb26819deaabf3e21291018b4": {
   "symbol": "CASHCAT",
@@ -1782,7 +1782,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cash-cat",
   "cmcContract": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0c78d4605c2972e5f989de9019de1fb00c5d3462": {
   "symbol": "CESS",
@@ -1797,7 +1797,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cess-network",
   "cmcContract": "0x0c78d4605c2972e5f989de9019de1fb00c5d3462",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x87acfa3fd7a6e0d48677d070644d76905c2bdc00": {
   "symbol": "SPACE",
@@ -1824,7 +1824,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pons",
   "cmcContract": "0x39dbed3a2bd333467115de45665cc57f813c4571",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x61fac5f038515572d6f42d4bcb6b581642753d50": {
   "symbol": "IN",
@@ -1839,7 +1839,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "infinit",
   "cmcContract": "0x61fac5f038515572d6f42d4bcb6b581642753d50",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa37eded373c5cdf88644db7c6b89f222e756afb2": {
   "symbol": "DATAIP",
@@ -1854,7 +1854,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "data-network",
   "cmcContract": "0xa37eded373c5cdf88644db7c6b89f222e756afb2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7c8217517ed4711fe2deccdfeffe8d906b9ae11f": {
   "symbol": "BLESS",
@@ -1869,7 +1869,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bless",
   "cmcContract": "0x7c8217517ed4711fe2deccdfeffe8d906b9ae11f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x1f16e03c1a5908818f47f6ee7bb16690b40d0671": {
   "symbol": "RECALL",
@@ -1884,7 +1884,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "recall-network",
   "cmcContract": "0x1f16e03c1a5908818f47f6ee7bb16690b40d0671",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7427bd9542e64d1ac207a540cfce194b7390a07f": {
   "symbol": "XAN",
@@ -1899,7 +1899,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "anoma",
   "cmcContract": "0x7427bd9542e64d1ac207a540cfce194b7390a07f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3fefe29da25bea166fb5f6ade7b5976d2b0e586b": {
   "symbol": "ROAM",
@@ -1914,7 +1914,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "roam",
   "cmcContract": "0x3fefe29da25bea166fb5f6ade7b5976d2b0e586b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x876cecb73c9ed1b1526f8e35c6a5a51a31bcf341": {
   "symbol": "VOOI",
@@ -1929,7 +1929,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "vooi",
   "cmcContract": "0x876cecb73c9ed1b1526f8e35c6a5a51a31bcf341",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0xee962a61432231c2ede6946515beb02290cb516ad087bb06a731e922b2a5f57a::us::us": {
   "symbol": "US",
@@ -1944,7 +1944,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "talus-network",
   "cmcContract": "0xee962a61432231c2ede6946515beb02290cb516ad087bb06a731e922b2a5f57a::us::us",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x30c60b20c25b2810ca524810467a0c342294fc61": {
   "symbol": "TAIKO",
@@ -1959,7 +1959,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "taiko",
   "cmcContract": "0x30c60b20c25b2810ca524810467a0c342294fc61",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x9126236476efba9ad8ab77855c60eb5bf37586eb": {
   "symbol": "CHECK",
@@ -1974,7 +1974,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "checkmate",
   "cmcContract": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x17515b68378d86c38f394c666e79907da05dcba9": {
   "symbol": "SQQQon",
@@ -2001,7 +2001,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "kgen",
   "cmcContract": "0xf3d5b4c34ed623478cc5141861776e6cf7ae3a1e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x0b2558bdbc7ffec0f327fb3579c23dabd1699706": {
   "symbol": "THQ",
@@ -2016,7 +2016,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "theoriq",
   "cmcContract": "0x0b2558bdbc7ffec0f327fb3579c23dabd1699706",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9a70815dfb644a24b57358e1041f8d0324c8f6e1": {
   "symbol": "BOOP",
@@ -2031,7 +2031,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "boop-fun",
   "cmcContract": "0x9a70815dfb644a24b57358e1041f8d0324c8f6e1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xaf6c03acf72355ce98d0741302b78870b376428c": {
   "symbol": "OKLOon",
@@ -2058,7 +2058,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "irys",
   "cmcContract": "0x91152b4ef635403efbae860edd0f8c321d7c035d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0f0df6cb17ee5e883eddfef9153fc6036bdb4e37": {
   "symbol": "BAS",
@@ -2073,7 +2073,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bnb-attestation-service",
   "cmcContract": "0x0f0df6cb17ee5e883eddfef9153fc6036bdb4e37",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x1e3dbc0aad9671fdd31e58b2fcc6cf1ca9947994": {
   "symbol": "WAI",
@@ -2088,7 +2088,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "world3",
   "cmcContract": "0x1e3dbc0aad9671fdd31e58b2fcc6cf1ca9947994",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x97693439ea2f0ecdeb9135881e49f354656a911c": {
   "symbol": "RAVE",
@@ -2103,7 +2103,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "ravedao",
   "cmcContract": "0x97693439ea2f0ecdeb9135881e49f354656a911c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc2bd425a63800731e3ae42b6596bdd783299fcb1": {
   "symbol": "NB",
@@ -2118,7 +2118,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "nubila-network",
   "cmcContract": "0xc2bd425a63800731e3ae42b6596bdd783299fcb1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x783c3f003f172c6ac5ac700218a357d2d66ee2a2": {
   "symbol": "B2",
@@ -2133,7 +2133,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bsquared-network",
   "cmcContract": "0x783c3f003f172c6ac5ac700218a357d2d66ee2a2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x46345336e7c5c89bd15d557203040f2c1ab4dd18": {
   "symbol": "PIGGY",
@@ -2148,7 +2148,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "piggycell",
   "cmcContract": "0x46345336e7c5c89bd15d557203040f2c1ab4dd18",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc0c240c870606a5cb3150795e2d0dfff9f1f7456": {
   "symbol": "RION",
@@ -2163,7 +2163,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "hyperion-xyz",
   "cmcContract": "0xc0c240c870606a5cb3150795e2d0dfff9f1f7456",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4d209d275e3492ac08497a7a42915899c4dd5e86": {
   "symbol": "XOMon",
@@ -2382,7 +2382,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "unifai-network",
   "cmcContract": "0x3e5d4f8aee0d9b3082d5f6da5d6e225d17ba9ea0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xfed13d0c40790220fbde712987079eda1ed75c51": {
   "symbol": "BTR",
@@ -2397,7 +2397,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bitlayer",
   "cmcContract": "0xfed13d0c40790220fbde712987079eda1ed75c51",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3385cb29cca0ac66f5d2354d13ef977b49a2510f": {
   "symbol": "UNHon",
@@ -2604,7 +2604,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "ark-of-panda",
   "cmcContract": "0xd5df4d260d7a0145f655bcbf3b398076f21016c7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x138ed6833ff4e8811e1fea0d005e13726c8886f9": {
   "symbol": "SNOWon",
@@ -2667,7 +2667,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "river",
   "cmcContract": "0xda7ad9dea9397cffddae2f8a052b82f1484252b3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc142ba8ccd36d80c3a001342fb83e4c3d218a873": {
   "symbol": "SMCIon",
@@ -2694,7 +2694,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zkverify",
   "cmcContract": "0xa749de6c28262b7ffbc5de27dc845dd7ecd2b358",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x1a5f9d77ca46646cd4937fd8d093f460b66f4444": {
   "symbol": "老子",
@@ -2709,7 +2709,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "laozi",
   "cmcContract": "0x1a5f9d77ca46646cd4937fd8d093f460b66f4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x2b1d5cdecc356530a746c5754231efaeaca64022": {
   "symbol": "PBRon",
@@ -2736,7 +2736,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "magma-finance",
   "cmcContract": "0x9f854b3ad20f8161ec0886f15f4a1752bf75d22261556f14cc8d3a1c5d50e529::magma::magma",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x08a513779f46ffb7a34f16094a94016d010128a8": {
   "symbol": "NVOon",
@@ -2787,7 +2787,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "unibase",
   "cmcContract": "0x40b8129b786d766267a7a118cf8c07e31cdb6fde",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xfbd4d681c92ead6af0e49950c8b2e47eeacbb2db": {
   "symbol": "QCOMon",
@@ -2814,7 +2814,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "myx-finance",
   "cmcContract": "0xd82544bf0dfe8385ef8fa34d67e6e4940cc63e16",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4fa7c69a7b69f8bc48233024d546bc299d6b03bf": {
   "symbol": "quq",
@@ -2829,7 +2829,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "quq",
   "cmcContract": "0x4fa7c69a7b69f8bc48233024d546bc299d6b03bf",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x365de036a1f7dccb621530d517133521debb2013": {
   "symbol": "NEX",
@@ -2844,7 +2844,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "nexus-labs",
   "cmcContract": "0x365de036a1f7dccb621530d517133521debb2013",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9f16e46c73b43bdb70861247d537bee4ea18f639": {
   "symbol": "AMDon",
@@ -2871,7 +2871,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "freedom-of-money",
   "cmcContract": "0x3e17ee3b1895dd1a7cf993a89769c5e029584444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb034f6cb52b7f2fd5a7eeeffca6b9adcd6b9a6f6": {
   "symbol": "ASMLon",
@@ -2898,7 +2898,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "avail",
   "cmcContract": "0x39702843a6733932ec7ce0dde404e5a6dbd8c989",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd3113a0ad20a46f6a662c63fe8e637f7713e59c7": {
   "symbol": "CVXon",
@@ -2925,7 +2925,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "edgex",
   "cmcContract": "0x70f2eadf1ca1969ff42b0c78e9da519e8937cbaf",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4b3d30992f003c8167699735f5ab2831b2a087d3": {
   "symbol": "COLLECT",
@@ -2940,7 +2940,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "collect-on-fanable",
   "cmcContract": "0x4b3d30992f003c8167699735f5ab2831b2a087d3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xcf3232b85b43bca90e51d38cc06cc8bb8c8a3e36": {
   "symbol": "BEAT",
@@ -2955,7 +2955,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "audiera",
   "cmcContract": "0xcf3232b85b43bca90e51d38cc06cc8bb8c8a3e36",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x22b1458e780f8fa71e2f84502cee8b5a3cc731fa": {
   "symbol": "M",
@@ -2970,7 +2970,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "memecore",
   "cmcContract": "0x22b1458e780f8fa71e2f84502cee8b5a3cc731fa",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x3e76dd57e649a263a532cc9bcc58b32a065fb2a4": {
   "symbol": "ACN",
@@ -2985,7 +2985,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "solidus-ai-tech",
   "cmcContract": "0x3e76dd57e649a263a532cc9bcc58b32a065fb2a4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa1832f7f4e534ae557f9b5ab76de54b1873e498b": {
   "symbol": "BID",
@@ -3000,7 +3000,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "creatorbid",
   "cmcContract": "0xa1832f7f4e534ae557f9b5ab76de54b1873e498b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7ec43cf65f1663f820427c62a5780b8f2e25593a": {
   "symbol": "LAB",
@@ -3015,7 +3015,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "lab",
   "cmcContract": "0x7ec43cf65f1663f820427c62a5780b8f2e25593a",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe747e54783ba3f77a8e5251a3cba19ebe9c0e197": {
   "symbol": "TAKE",
@@ -3030,7 +3030,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "overtake",
   "cmcContract": "0xe747e54783ba3f77a8e5251a3cba19ebe9c0e197",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa7bef5abd9265ab97ee43d2fc4a56e0ba25aca25": {
   "symbol": "BAY",
@@ -3045,7 +3045,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "marina-protocol",
   "cmcContract": "0xa7bef5abd9265ab97ee43d2fc4a56e0ba25aca25",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x94174e3d1335db402dd03a092f7aa7ac2cb32be4": {
   "symbol": "USOon",
@@ -3072,7 +3072,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "darkhorse",
   "cmcContract": "0xf9c6e80e9a5807a1214a79449009b48104f94444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0ed2e3180edf393e6bf8db124bd15ddd54de150a": {
   "symbol": "AVGOon",
@@ -3111,7 +3111,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sperax",
   "cmcContract": "0x1a9fd6ec3144da3dd6ea13ec1c25c58423a379b1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x00c81d35eddf44c75d4db9e07bdcdc236eb0ebcf": {
   "symbol": "EEMon",
@@ -3150,7 +3150,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bitway-btw",
   "cmcContract": "0x444045b0ee1ee319a660a5e3d604ca0ffa35acaa",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa890f8ba60051ec8a5b528f056da362ba208a96f": {
   "symbol": "GAIN",
@@ -3165,7 +3165,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "griffin-ai",
   "cmcContract": "0xa890f8ba60051ec8a5b528f056da362ba208a96f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7a986ba67227acfab86385ff33436a80e2bb4cc5": {
   "symbol": "PUNDIAI",
@@ -3180,7 +3180,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pundi-ai",
   "cmcContract": "0x7a986ba67227acfab86385ff33436a80e2bb4cc5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe42cfb20e00912409b77a602b5bdcff3c7acc5f4": {
   "symbol": "TQQQon",
@@ -3207,7 +3207,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tagger",
   "cmcContract": "0x208bf3e7da9639f1eaefa2de78c23396b0682025",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd5964f3fcee8d649995ab88f04b8982539c282d2": {
   "symbol": "BABAon",
@@ -3294,7 +3294,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "apriori",
   "cmcContract": "0x299ad4299da5b2b93fba4c96967b040c7f611099",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf3e82ea164cb344b2b11bad4c24b0ea4f7ba4714": {
   "symbol": "PDDon",
@@ -3345,7 +3345,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "numine",
   "cmcContract": "0xc61eb549acf4a05ed6e3fe0966f5e213b23541ce",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe3225e11cab122f1a126a28997788e5230838ab9": {
   "symbol": "XNY",
@@ -3360,7 +3360,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "codatta",
   "cmcContract": "0xe3225e11cab122f1a126a28997788e5230838ab9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xff5d99a5c16cf2ffb4e7da1d7c42a791e70e4444": {
   "symbol": "1",
@@ -3375,7 +3375,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "u-can-fix-life-in-1-day",
   "cmcContract": "0xff5d99a5c16cf2ffb4e7da1d7c42a791e70e4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x1a1e69f1e6182e2f8b9e8987e83c016ac9444444": {
   "symbol": "人生K线",
@@ -3390,7 +3390,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "life-destiny-k-line",
   "cmcContract": "0x1a1e69f1e6182e2f8b9e8987e83c016ac9444444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4c067de26475e1cefee8b8d1f6e2266b33a2372e": {
   "symbol": "RHEA",
@@ -3405,7 +3405,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rhea-finance",
   "cmcContract": "0x4c067de26475e1cefee8b8d1f6e2266b33a2372e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x9558a9254890b2a8b057a789f413631b9084f4a3": {
   "symbol": "AIN",
@@ -3420,7 +3420,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "infinity-ground",
   "cmcContract": "0x9558a9254890b2a8b057a789f413631b9084f4a3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4693f6f5ef257381a28afd0673e64d8b32d5c6ad": {
   "symbol": "HIMSon",
@@ -3459,7 +3459,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "hana-network",
   "cmcContract": "0x6261963ebe9ff014aad10ecc3b0238d4d04e8353",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x36f2fd027f5f27c59b8c6d64df64bcc8e8c97777": {
   "symbol": "雪球",
@@ -3474,7 +3474,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xue-qiu",
   "cmcContract": "0x36f2fd027f5f27c59b8c6d64df64bcc8e8c97777",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa528caaa2f96090e379d43f90834c75df54d6e74": {
   "symbol": "INTCon",
@@ -3501,7 +3501,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "impossible-cloud-network",
   "cmcContract": "0xe0cd4cacddcbf4f36e845407ce53e87717b6601d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x0b010000b7624eb9b3dfbc279673c76e9d29d5f7": {
   "symbol": "OBOL",
@@ -3516,7 +3516,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "obol",
   "cmcContract": "0x0b010000b7624eb9b3dfbc279673c76e9d29d5f7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6bfe75d1ad432050ea973c3a3dcd88f02e2444c3": {
   "symbol": "MSFTon",
@@ -3543,7 +3543,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "aleo",
   "cmcContract": "0x6cfffa5bfd4277a04d83307feedfe2d18d944dd2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xaa036928c9c0df07d525b55ea8ee690bb5a628c1": {
   "symbol": "EVAA",
@@ -3558,7 +3558,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "evaa-protocol",
   "cmcContract": "0xaa036928c9c0df07d525b55ea8ee690bb5a628c1",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x390a684ef9cade28a7ad0dfa61ab1eb3842618c4": {
   "symbol": "AAPLon",
@@ -3609,7 +3609,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "aspecta",
   "cmcContract": "0xad8c787992428cd158e451aab109f724b6bc36de",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xeccbb861c0dda7efd964010085488b69317e4444": {
   "symbol": "龙虾",
@@ -3624,7 +3624,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "lobster-2",
   "cmcContract": "0xeccbb861c0dda7efd964010085488b69317e4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa2be3e48170a60119b5f0400c65f65f3158fbeee": {
   "symbol": "ZEUS",
@@ -3639,7 +3639,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zeus-network",
   "cmcContract": "0xa2be3e48170a60119b5f0400c65f65f3158fbeee",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x925c8ab7a9a8a148e87cd7f1ec7ecc3625864444": {
   "symbol": "DOYR",
@@ -3654,7 +3654,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "doyr",
   "cmcContract": "0x925c8ab7a9a8a148e87cd7f1ec7ecc3625864444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:grass7b4rdkfbcjtkgsqnxkqjwigvqyfbuscujr3xxjs": {
   "symbol": "GRASS",
@@ -3669,7 +3669,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "grass",
   "cmcContract": "grass7b4rdkfbcjtkgsqnxkqjwigvqyfbuscujr3xxjs",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf39e4b21c84e737df08e2c3b32541d856f508e48": {
   "symbol": "ESPORTS",
@@ -3684,7 +3684,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "yooldo",
   "cmcContract": "0xf39e4b21c84e737df08e2c3b32541d856f508e48",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6685906b75c61c57772c335402f594f855c1b0e3": {
   "symbol": "WILD",
@@ -3699,7 +3699,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "wilder-world",
   "cmcContract": "0x6685906b75c61c57772c335402f594f855c1b0e3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x2494b603319d4d9f9715c9f4496d9e0364b59d93": {
   "symbol": "TSLAon",
@@ -3726,7 +3726,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "delorean",
   "cmcContract": "0x4c981f3ff786cdb9e514da897ab8a953647dae2ace9679e8358eec1e3e8871ac::dmc::dmc",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b": {
   "symbol": "FOLKS",
@@ -3741,7 +3741,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "folks-finance",
   "cmcContract": "0xff7f8f301f7a706e3cfd3d2275f5dc0b9ee8009b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd955c9ba56fb1ab30e34766e252a97ccce3d31a6": {
   "symbol": "XPIN",
@@ -3756,7 +3756,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xpin-network",
   "cmcContract": "0xd955c9ba56fb1ab30e34766e252a97ccce3d31a6",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xbfe78de7d1c51e0868501d5fa3e88e674c79acdd": {
   "symbol": "LOT",
@@ -3771,7 +3771,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "league-of-traders",
   "cmcContract": "0xbfe78de7d1c51e0868501d5fa3e88e674c79acdd",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x7313ea16493b2f55054df0131a3a14b043ec8992": {
   "symbol": "MSTRon",
@@ -3798,7 +3798,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bian-holder",
   "cmcContract": "0x44440f83419de123d7d411187adb9962db017d03",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:74sbv4zdxxtrgv1pemoecskkbkzhc2ygpnc7gyvepump": {
   "symbol": "swarms",
@@ -3813,7 +3813,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "swarms",
   "cmcContract": "74sbv4zdxxtrgv1pemoecskkbkzhc2ygpnc7gyvepump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8b194370825e37b33373e74a41009161808c1488": {
   "symbol": "VELVET",
@@ -3828,7 +3828,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "velvet",
   "cmcContract": "0x8b194370825e37b33373e74a41009161808c1488",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6ef2ffb38d64afe18ce782da280b300e358cfeaf": {
   "symbol": "ACU",
@@ -3843,7 +3843,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "acurast",
   "cmcContract": "0x6ef2ffb38d64afe18ce782da280b300e358cfeaf",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa45f5eb48cecd034751651aeeda6271bd5df8888": {
   "symbol": "FROGGIE",
@@ -3858,7 +3858,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "froggie",
   "cmcContract": "0xa45f5eb48cecd034751651aeeda6271bd5df8888",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x44443dd87ec4d1bea3425acc118adb023f07f91b": {
   "symbol": "修仙",
@@ -3873,7 +3873,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "xiuxian",
   "cmcContract": "0x44443dd87ec4d1bea3425acc118adb023f07f91b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x02e75d28a8aa2a0033b8cf866fcf0bb0e1ee4444": {
   "symbol": "PALU",
@@ -3888,7 +3888,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "palu",
   "cmcContract": "0x02e75d28a8aa2a0033b8cf866fcf0bb0e1ee4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8b872732b07be325a8803cdb480d9d20b6f8d11b": {
   "symbol": "SLVon",
@@ -3915,7 +3915,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "okzoo",
   "cmcContract": "0x55ad16bd573b3365f43a9daeb0cc66a73821b4a5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe50e3d1a46070444f44df911359033f2937fcc13": {
   "symbol": "SQD",
@@ -3930,7 +3930,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "subsquid",
   "cmcContract": "0xe50e3d1a46070444f44df911359033f2937fcc13",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xb994882a1b9bd98a71dd6ea5f61577c42848b0e8": {
   "symbol": "WOD",
@@ -3945,7 +3945,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "world-of-dypians",
   "cmcContract": "0xb994882a1b9bd98a71dd6ea5f61577c42848b0e8",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8b6acf6041a81567f012ff6a4c6d96d5818d74bf": {
   "symbol": "MUon",
@@ -3984,7 +3984,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "wotamalaile",
   "cmcContract": "0xc51a9250795c0186a6fb4a7d20a90330651e4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5c8daeabc57e9249606d3bd6d1e097ef492ea3c5": {
   "symbol": "FUEL",
@@ -3999,7 +3999,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "fuel-network",
   "cmcContract": "0x5c8daeabc57e9249606d3bd6d1e097ef492ea3c5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4507cef57c46789ef8d1a19ea45f4216bae2b528": {
   "symbol": "TOKEN",
@@ -4014,7 +4014,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tokenfi",
   "cmcContract": "0x4507cef57c46789ef8d1a19ea45f4216bae2b528",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x091fc7778e6932d4009b087b191d1ee3bac5729a": {
   "symbol": "GOOGLon",
@@ -4041,7 +4041,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "kefuxiaohe",
   "cmcContract": "0x3ac8e2c113d5d7824ac6ebe82a3c60b1b9d64444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc71b5f631354be6853efe9c3ab6b9590f8302e81": {
   "symbol": "ZKJ",
@@ -4056,7 +4056,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "polyhedra-network",
   "cmcContract": "0xc71b5f631354be6853efe9c3ab6b9590f8302e81",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "tron:txl6rjbvmjd46zen1jssfgxvso99qc8mrt": {
   "symbol": "SUNDOG",
@@ -4071,7 +4071,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sundog",
   "cmcContract": "txl6rjbvmjd46zen1jssfgxvso99qc8mrt",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "tron:tmacq4tduw5q8nfbwmby4rlxvzvg5jtkvi": {
   "symbol": "PePe",
@@ -4098,7 +4098,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zentry",
   "cmcContract": "0x8c321c2e323bc26c01df0dc62311482a1256fdf5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xdac991621fd8048d9f235324780abd6c3ad26421": {
   "symbol": "ZRC",
@@ -4113,7 +4113,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zircuit",
   "cmcContract": "0xdac991621fd8048d9f235324780abd6c3ad26421",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd5eaaac47bd1993d661bc087e15dfb079a7f3c19": {
   "symbol": "KOMA",
@@ -4128,7 +4128,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "koma-inu",
   "cmcContract": "0xd5eaaac47bd1993d661bc087e15dfb079a7f3c19",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa4b68d48d7bc6f04420e8077e6f74bdef809dea3": {
   "symbol": "BGSC",
@@ -4143,7 +4143,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bugscoin",
   "cmcContract": "0xa4b68d48d7bc6f04420e8077e6f74bdef809dea3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0e63b9c287e32a05e6b9ab8ee8df88a2760225a9": {
   "symbol": "PIEVERSE",
@@ -4158,7 +4158,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pieverse",
   "cmcContract": "0x0e63b9c287e32a05e6b9ab8ee8df88a2760225a9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0510101ec6c49d24ed911f0011e22a0d697ee776": {
   "symbol": "X",
@@ -4173,7 +4173,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "talex",
   "cmcContract": "0x0510101ec6c49d24ed911f0011e22a0d697ee776",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0x7016aae72cfc67f2fadf55769c0a7dd54291a583b63051a5ed71081cce836ac6::sca::sca": {
   "symbol": "SCA",
@@ -4188,7 +4188,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "scallop-protocol",
   "cmcContract": "0x7016aae72cfc67f2fadf55769c0a7dd54291a583b63051a5ed71081cce836ac6::sca::sca",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x28d38df637db75533bd3f71426f3410a82041544": {
   "symbol": "PROMPT",
@@ -4203,7 +4203,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "wayfinder",
   "cmcContract": "0x28d38df637db75533bd3f71426f3410a82041544",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0cde6936d305d5b34667fc46425e852efd73559a": {
   "symbol": "QQQon",
@@ -4230,7 +4230,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zora",
   "cmcContract": "0x1111111111166b7fe7bd91427724b487980afc69",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9": {
   "symbol": "MERL",
@@ -4245,7 +4245,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "merlin-chain",
   "cmcContract": "0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x825459139c897d769339f295e962396c4f9e4a4d": {
   "symbol": "GAME",
@@ -4260,7 +4260,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "gamebuild",
   "cmcContract": "0x825459139c897d769339f295e962396c4f9e4a4d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sonic:0x2d0e0814e62d80056181f5cd932274405966e4f0": {
   "symbol": "BEETS",
@@ -4275,7 +4275,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "beets",
   "cmcContract": "0x2d0e0814e62d80056181f5cd932274405966e4f0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa9ee28c80f960b889dfbd1902055218cba016f75": {
   "symbol": "NVDAon",
@@ -4302,7 +4302,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "hajimi",
   "cmcContract": "0x82ec31d69b3c289e541b50e30681fd1acad24444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xff7d6a96ae471bbcd7713af9cb1feeb16cf56b41": {
   "symbol": "BR",
@@ -4317,7 +4317,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bedrock-dao",
   "cmcContract": "0xff7d6a96ae471bbcd7713af9cb1feeb16cf56b41",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x374c5fb7979d5fdbaad2d95409e235e5cbdfd43c": {
   "symbol": "MLK",
@@ -4332,7 +4332,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "milk-alliance",
   "cmcContract": "0x374c5fb7979d5fdbaad2d95409e235e5cbdfd43c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6a708ead771238919d85930b5a0f10454e1c331a": {
   "symbol": "SPYon",
@@ -4359,7 +4359,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "orbiter-finance",
   "cmcContract": "0xcef5b397051fc92026249670e918c0ad7b8585e4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x722294f6c97102fb0ddb5b907c8d16bdeab3f6d9": {
   "symbol": "DOOD",
@@ -4374,7 +4374,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "doodles",
   "cmcContract": "0x722294f6c97102fb0ddb5b907c8d16bdeab3f6d9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x4e200fe2f3efb977d5fd9c430a41531fb04d97b8": {
   "symbol": "ORDER",
@@ -4389,7 +4389,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "orderly-network",
   "cmcContract": "0x4e200fe2f3efb977d5fd9c430a41531fb04d97b8",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd55c9fb62e176a8eb6968f32958fefdd0962727e": {
   "symbol": "FHE",
@@ -4404,7 +4404,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mind-network",
   "cmcContract": "0xd55c9fb62e176a8eb6968f32958fefdd0962727e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x3199a64bc8aabdfd9a3937a346cc59c3d81d8a9a": {
   "symbol": "Mubarakah",
@@ -4419,7 +4419,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mubarakah",
   "cmcContract": "0x3199a64bc8aabdfd9a3937a346cc59c3d81d8a9a",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x75a5863a19af60ec0098d62ed8c34cc594fb470f": {
   "symbol": "MPLX",
@@ -4434,7 +4434,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "metaplex",
   "cmcContract": "0x75a5863a19af60ec0098d62ed8c34cc594fb470f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x87d00066cf131ff54b72b134a217d5401e5392b6": {
   "symbol": "PUFFER",
@@ -4449,7 +4449,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "puffer",
   "cmcContract": "0x87d00066cf131ff54b72b134a217d5401e5392b6",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x4ed4e862860bed51a9570b96d89af5e1b0efefed": {
   "symbol": "DEGEN",
@@ -4464,7 +4464,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "degen-base",
   "cmcContract": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc08cd26474722ce93f4d0c34d16201461c10aa8c": {
   "symbol": "CARV",
@@ -4479,7 +4479,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "carv",
   "cmcContract": "0xc08cd26474722ce93f4d0c34d16201461c10aa8c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xd06716e1ff2e492cc5034c2e81805562dd3b45fa": {
   "symbol": "MGP",
@@ -4494,7 +4494,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "magpie",
   "cmcContract": "0xd06716e1ff2e492cc5034c2e81805562dd3b45fa",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x992879cd8ce0c312d98648875b5a8d6d042cbf34": {
   "symbol": "CRCLon",
@@ -4521,7 +4521,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "trusta-ai",
   "cmcContract": "0x539ae81a166e5e80aed211731563e549c411b140",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x20482b0b4d9d8f60d3ab432b92f4c4b901a0d10c": {
   "symbol": "REKT",
@@ -4536,7 +4536,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "rekt-eth",
   "cmcContract": "0x20482b0b4d9d8f60d3ab432b92f4c4b901a0d10c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::ns": {
   "symbol": "NS",
@@ -4551,7 +4551,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "sui-name-service",
   "cmcContract": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::ns",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x0a43fc31a73013089df59194872ecae4cae14444": {
   "symbol": "4",
@@ -4566,7 +4566,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "4four",
   "cmcContract": "0x0a43fc31a73013089df59194872ecae4cae14444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:drz26ckjdksvrwib3dvvsjo9eexccc7hkhdjviiyeezy": {
   "symbol": "YZY",
@@ -4581,7 +4581,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "yzy",
   "cmcContract": "drz26ckjdksvrwib3dvvsjo9eexccc7hkhdjviiyeezy",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6a2608dabe09bc1128eec7275b92dfb939d5db3f": {
   "symbol": "TOSHI",
@@ -4596,7 +4596,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "toshithecat",
   "cmcContract": "0x6a2608dabe09bc1128eec7275b92dfb939d5db3f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:skrbvo6gf7gondit3bbtfurdpqlwei4j2qy2npgzhw3": {
   "symbol": "SKR",
@@ -4611,7 +4611,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "solana-mobile-seeker",
   "cmcContract": "skrbvo6gf7gondit3bbtfurdpqlwei4j2qy2npgzhw3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::blue": {
   "symbol": "BLUE",
@@ -4626,7 +4626,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bluefin",
   "cmcContract": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::blue",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sonic:0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c": {
   "symbol": "Anon",
@@ -4641,7 +4641,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "hey-anon",
   "cmcContract": "0x79bbf4508b1391af3a0f4b30bb5fc4aa9ab0e07c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x5dbde81fce337ff4bcaaee4ca3466c00aecae274": {
   "symbol": "AGT",
@@ -4656,7 +4656,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "alaya-ai",
   "cmcContract": "0x5dbde81fce337ff4bcaaee4ca3466c00aecae274",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x51363f073b1e4920fda7aa9e9d84ba97ede1560e": {
   "symbol": "BOB",
@@ -4671,7 +4671,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "build-on-bnb",
   "cmcContract": "0x51363f073b1e4920fda7aa9e9d84ba97ede1560e",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf4b385849f2e817e92bffbfb9aeb48f950ff4444": {
   "symbol": "EGL1",
@@ -4686,7 +4686,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "egl1",
   "cmcContract": "0xf4b385849f2e817e92bffbfb9aeb48f950ff4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x74836cc0e821a6be18e407e6388e430b689c66e9": {
   "symbol": "Jager",
@@ -4701,7 +4701,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "jager-hunter",
   "cmcContract": "0x74836cc0e821a6be18e407e6388e430b689c66e9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:dku9kyksfbn5lbffxtnndpax35o4fv6vj9fkk7pzpump": {
   "symbol": "AVAAI",
@@ -4728,7 +4728,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bulla-mascot",
   "cmcContract": "0x595e21b20e78674f8a64c1566a20b2b316bc3511",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "sui:0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::navx": {
   "symbol": "NAVX",
@@ -4743,7 +4743,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "navi-protocol",
   "cmcContract": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::navx",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0xba3335588d9403515223f109edc4eb7269a9ab5d": {
   "symbol": "GEAR",
@@ -4758,7 +4758,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "gearbox-protocol",
   "cmcContract": "0xba3335588d9403515223f109edc4eb7269a9ab5d",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x12b4356c65340fb02cdff01293f95febb1512f3b": {
   "symbol": "Broccoli",
@@ -4773,7 +4773,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "broccoli",
   "cmcContract": "0x12b4356c65340fb02cdff01293f95febb1512f3b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x95034f653d5d161890836ad2b6b8cc49d14e029a": {
   "symbol": "AB",
@@ -4788,7 +4788,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "newton",
   "cmcContract": "0x95034f653d5d161890836ad2b6b8cc49d14e029a",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x8b9ee39195ea99d6ddd68030f44131116bc218f6": {
   "symbol": "PEAQ",
@@ -4803,7 +4803,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "peaq",
   "cmcContract": "0x8b9ee39195ea99d6ddd68030f44131116bc218f6",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xf486ad071f3bee968384d2e39e2d8af0fcf6fd46": {
   "symbol": "VELO",
@@ -4818,7 +4818,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "velo",
   "cmcContract": "0xf486ad071f3bee968384d2e39e2d8af0fcf6fd46",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x594daad7d77592a2b97b725a7ad59d7e188b5bfa": {
   "symbol": "APU",
@@ -4833,7 +4833,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "apu-apustaja",
   "cmcContract": "0x594daad7d77592a2b97b725a7ad59d7e188b5bfa",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x764a726d9ced0433a8d7643335919deb03a9a935": {
   "symbol": "POKT",
@@ -4848,7 +4848,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pocket-network",
   "cmcContract": "0x764a726d9ced0433a8d7643335919deb03a9a935",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x0000000000c5dc95539589fbd24be07c6c14eca4": {
   "symbol": "CULT",
@@ -4863,7 +4863,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "milady-cult-coin",
   "cmcContract": "0x0000000000c5dc95539589fbd24be07c6c14eca4",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:driftupjyltosbwon8kombeysx54afavlddwsbksjwg7": {
   "symbol": "DRIFT",
@@ -4878,7 +4878,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "drift",
   "cmcContract": "driftupjyltosbwon8kombeysx54afavlddwsbksjwg7",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:czlsujwblfssjncfkh59rufqvafwcy5tzedwjsuypump": {
   "symbol": "GOAT",
@@ -4893,7 +4893,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "goatseus-maximus",
   "cmcContract": "czlsujwblfssjncfkh59rufqvafwcy5tzedwjsuypump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x14fee680690900ba0cccfc76ad70fd1b95d10e16": {
   "symbol": "$PAAL",
@@ -4908,7 +4908,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "paal-ai",
   "cmcContract": "0x14fee680690900ba0cccfc76ad70fd1b95d10e16",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xc07e1300dc138601fa6b0b59f8d0fa477e690589": {
   "symbol": "Q",
@@ -4923,7 +4923,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "quack-ai",
   "cmcContract": "0xc07e1300dc138601fa6b0b59f8d0fa477e690589",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6bf62ca91e397b5a7d1d6bce97d9092065d7a510": {
   "symbol": "CROSS",
@@ -4938,7 +4938,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "cross",
   "cmcContract": "0x6bf62ca91e397b5a7d1d6bce97d9092065d7a510",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:6ajcp7wulwmrylbnbi825wgguapswzpbehchndprpump": {
   "symbol": "VINE",
@@ -4953,7 +4953,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "vine-coin",
   "cmcContract": "6ajcp7wulwmrylbnbi825wgguapswzpbehchndprpump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x30d20208d987713f46dfd34ef128bb16c404d10f": {
   "symbol": "SD",
@@ -4968,7 +4968,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "stader",
   "cmcContract": "0x30d20208d987713f46dfd34ef128bb16c404d10f",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x5ab3d4c385b400f3abb49e80de2faf6a88a7b691": {
   "symbol": "FLOCK",
@@ -4983,7 +4983,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "flock-io",
   "cmcContract": "0x5ab3d4c385b400f3abb49e80de2faf6a88a7b691",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3": {
   "symbol": "B3",
@@ -4998,7 +4998,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "b3",
   "cmcContract": "0xb3b32f9f8827d4634fe7d973fa1034ec9fddb3b3",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "arbitrum:0x6fbbbd8bfb1cd3986b1d05e7861a0f62f87db74b": {
   "symbol": "VSN",
@@ -5013,7 +5013,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "vision-token",
   "cmcContract": "0x6fbbbd8bfb1cd3986b1d05e7861a0f62f87db74b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x72e4f9f808c49a2a61de9c5896298920dc4eeea9": {
   "symbol": "BITCOIN",
@@ -5028,7 +5028,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "harrypotterobamasonic10inu-eth",
   "cmcContract": "0x72e4f9f808c49a2a61de9c5896298920dc4eeea9",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x0001a500a6b18995b03f44bb040a5ffc28e45cb0": {
   "symbol": "OLAS",
@@ -5043,7 +5043,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "autonolas",
   "cmcContract": "0x0001a500a6b18995b03f44bb040a5ffc28e45cb0",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:kenjsuylashumfhyy5o4hp2fdnqzg1asuphfh2kyvep": {
   "symbol": "GRIFFAIN",
@@ -5058,7 +5058,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "griffain",
   "cmcContract": "kenjsuylashumfhyy5o4hp2fdnqzg1asuphfh2kyvep",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0x1bc0c42215582d5a085795f4badbac3ff36d1bcb": {
   "symbol": "CLANKER",
@@ -5073,7 +5073,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "tokenbot-2",
   "cmcContract": "0x1bc0c42215582d5a085795f4badbac3ff36d1bcb",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:5uuh9rtdispq6hks6bp4ndu9pnjpxrxuiw6shbtbhgh2": {
   "symbol": "TROLL",
@@ -5088,7 +5088,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "troll-sol",
   "cmcContract": "5uuh9rtdispq6hks6bp4ndu9pnjpxrxuiw6shbtbhgh2",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:ed5nyywezpppiwimp8vym7sd7td3lat3q3grtwhzpjby": {
   "symbol": "MOODENG",
@@ -5103,7 +5103,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "moo-deng-solana",
   "cmcContract": "ed5nyywezpppiwimp8vym7sd7td3lat3q3grtwhzpjby",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:7gcihgdb8fe6knjn2mytkzzcrjqy3t9ghdc8uhymw2hr": {
   "symbol": "POPCAT",
@@ -5118,7 +5118,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "popcat-sol",
   "cmcContract": "7gcihgdb8fe6knjn2mytkzzcrjqy3t9ghdc8uhymw2hr",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:dfh5dzrgsvvcfdoyc2citkmrbdfrkyba4sofbpmapump": {
   "symbol": "pippin",
@@ -5133,7 +5133,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "pippin",
   "cmcContract": "dfh5dzrgsvvcfdoyc2citkmrbdfrkyba4sofbpmapump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:mew1gqwj3nexg2qgeriku7fafj79phvqvrequzscpp5": {
   "symbol": "MEW",
@@ -5148,7 +5148,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mew",
   "cmcContract": "mew1gqwj3nexg2qgeriku7fafj79phvqvrequzscpp5",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x92aa03137385f18539301349dcfc9ebc923ffb10": {
   "symbol": "SKYAI",
@@ -5163,7 +5163,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "skyai",
   "cmcContract": "0x92aa03137385f18539301349dcfc9ebc923ffb10",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0xaaee1a9723aadb7afa2810263653a34ba2c21c7a": {
   "symbol": "Mog",
@@ -5178,7 +5178,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "mog-coin",
   "cmcContract": "0xaaee1a9723aadb7afa2810263653a34ba2c21c7a",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:8x5vqbha8d7nkd52unus5nnt3pwa8pld34ymskeso2wn": {
   "symbol": "ZEREBRO",
@@ -5193,7 +5193,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zerebro",
   "cmcContract": "8x5vqbha8d7nkd52unus5nnt3pwa8pld34ymskeso2wn",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:hng5pyjmtqcmzxrv6s9zp1cdkk5bgduyfbxbvnapump": {
   "symbol": "ALCH",
@@ -5208,7 +5208,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "alchemist-ai",
   "cmcContract": "hng5pyjmtqcmzxrv6s9zp1cdkk5bgduyfbxbvnapump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:fer8vbqnrsud5ntxaj2n3j1dahkzhfydktkulxd4pump": {
   "symbol": "jellyjelly",
@@ -5223,7 +5223,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "jelly-my-jelly",
   "cmcContract": "fer8vbqnrsud5ntxaj2n3j1dahkzhfydktkulxd4pump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:61v8vbaqagmpgdqi4jcawo1dmbghsyhzodcpqnevpump": {
   "symbol": "arc",
@@ -5238,7 +5238,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "ai-rig-complex",
   "cmcContract": "61v8vbaqagmpgdqi4jcawo1dmbghsyhzodcpqnevpump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xba38b3c706f7a515ff7c8db04daa0a134ec46d2b": {
   "symbol": "USELESS",
@@ -5265,7 +5265,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "zetachain",
   "cmcContract": "0xf091867ec603a6628ed83d274e835539d82e9cc8",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x5afe3855358e112b5647b952709e6165e1c1eeee": {
   "symbol": "SAFE",
@@ -5280,7 +5280,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "safe1",
   "cmcContract": "0x5afe3855358e112b5647b952709e6165e1c1eeee",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x6bdcce4a559076e37755a78ce0c06214e59e4444": {
   "symbol": "B",
@@ -5295,7 +5295,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "buildon",
   "cmcContract": "0x6bdcce4a559076e37755a78ce0c06214e59e4444",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0xbe0ed4138121ecfc5c0e56b40517da27e6c5226b": {
   "symbol": "ATH",
@@ -5310,7 +5310,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "aethir",
   "cmcContract": "0xbe0ed4138121ecfc5c0e56b40517da27e6c5226b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "solana:9bb6nfecjbctnnlfko2fqvqbq8hhm13kcyycdqbgpump": {
   "symbol": "Fartcoin",
@@ -5325,7 +5325,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "fartcoin",
   "cmcContract": "9bb6nfecjbctnnlfko2fqvqbq8hhm13kcyycdqbgpump",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "tron:tfczxzphnthnsqr5by8tvxsdcfrrz6cpnq": {
   "symbol": "NFT",
@@ -5340,7 +5340,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "apenft",
   "cmcContract": "tfczxzphnthnsqr5by8tvxsdcfrrz6cpnq",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0x6f40d4a6237c257fff2db00fa0510deeecd303eb": {
   "symbol": "FLUID",
@@ -5355,7 +5355,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "instadapp",
   "cmcContract": "0x6f40d4a6237c257fff2db00fa0510deeecd303eb",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "ethereum:0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c": {
   "symbol": "SPX",
@@ -5370,7 +5370,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "spx6900",
   "cmcContract": "0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xe6df05ce8c8301223373cf5b969afcb1498c5528": {
   "symbol": "KOGE",
@@ -5385,7 +5385,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "bnb48-club-token",
   "cmcContract": "0xe6df05ce8c8301223373cf5b969afcb1498c5528",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf": {
   "symbol": "VVV",
@@ -5400,7 +5400,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "venice-token",
   "cmcContract": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0xa991f61940095aea0724ef54077223b048c5cf7b": {
   "symbol": "DNA",
@@ -5415,7 +5415,7 @@
   "checked": "2026-11-30",
   "cmcSlug": "neosoul",
   "cmcContract": "0xa991f61940095aea0724ef54077223b048c5cf7b",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
  },
  "bsc:0x097acf27503753e77bca940277806156c5925b81": {
   "symbol": "NES",
@@ -5431,6 +5431,38 @@
   "checked": "2026-12-04",
   "cmcSlug": "nesa",
   "cmcContract": "0x097acf27503753e77bca940277806156c5925b81",
-  "cmcChecked": "2026-12-07"
+  "cmcChecked": "2026-12-11"
+ },
+ "bsc:0x9b0189b80c7041c98ce354531e039b8f0fa7258d": {
+  "symbol": "STRN",
+  "name": "Saturn",
+  "chain": "BSC",
+  "contract": "0x9b0189b80c7041c98ce354531e039b8f0fa7258d",
+  "purposeShort": "신규 RWA 프로젝트",
+  "purposeDetail": "",
+  "descriptionEn": "Saturn is a structured finance and tokenization protocol built on digital credit. STRN is the governance token of Saturn that allows users to engage with the protocol. Saturn has two products USDat and sUSDat Value moves through the system via USDat for liquidity and sUSDat for yield generation. The token is put to work through staking: users stake USDAT to receive sUSDat, which accrues dividends from institutional digital credit instruments. This mechanism allows users to access risk-adjusted returns derived from the digital credit market. This model scales as the digital credit market grows,",
+  "category": "RWA",
+  "website": "https://saturn.credit/",
+  "src": "coingecko-auto",
+  "checked": "2026-12-10",
+  "cmcSlug": "saturn-foundation",
+  "cmcContract": "0x9b0189b80c7041c98ce354531e039b8f0fa7258d",
+  "cmcChecked": "2026-12-11"
+ },
+ "bsc:0x5d3a12c42e5372b2cc3264ab3cdcf660a1555238": {
+  "symbol": "ARIA",
+  "name": "AriaAI",
+  "chain": "BSC",
+  "contract": "0x5d3a12c42e5372b2cc3264ab3cdcf660a1555238",
+  "purposeShort": "신규 게임 프로젝트",
+  "purposeDetail": "",
+  "descriptionEn": "AriaAI is a next-generation game development and publishing experiment inspired by Disney-style immersive worlds and AI technology, designed with its own IP related gameplay at its core. It represents a major leap forward in bringing Web2-quality game design and publishing standards into the Web3 era. With the integration of AI, ARIA is evolving into a living, adaptive game world — featuring intelligent NPCs, personalized storytelling, AI-generated content, and dynamic gameplay that grows with its players.",
+  "category": "게임",
+  "website": "https://playariagame.com/",
+  "src": "coingecko-auto",
+  "checked": "2026-12-11",
+  "cmcSlug": "aria-ai",
+  "cmcContract": "0x5d3a12c42e5372b2cc3264ab3cdcf660a1555238",
+  "cmcChecked": "2026-12-11"
  }
 }

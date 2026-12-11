@@ -360,7 +360,23 @@ CG_PLATFORM = {
     "solana": "solana", "base": "base", "sui": "sui",
     "42161": "arbitrum-one", "arbitrum": "arbitrum-one",
     "tron": "tron", "linea": "linea", "sonic": "sonic",
+    "robinhood": "robinhood",
 }
+
+# ---------- 다른 출처(CoinGecko) 유통량 — 유통량 착시 보정 (2026-12-11) ----------
+# 바이낸스/CMC가 신고한 유통량(circulatingSupply)과 CoinGecko가 보는 유통량이 크게
+# 다르면(예: QAIT 5% vs 44.5%) 그만큼 유통량 점수를 깎고 화면에 괴리를 표시한다.
+#   gapRatio = |cgSupply - cmcSupply| / max(cgSupply, cmcSupply)      (0~1)
+#   5% 이내는 같은 값으로 보고 유통량 점수 100% 반영(감점 없음)
+#   그보다 벌어지면 유통량 점수 = 원점수 × (1 - gapRatio)
+# 매칭은 컨트랙트 주소가 정확히 같고 심볼도 같은(영숫자만 남겨 비교) 코인만 채택한다.
+# 호출은 코인 목록 1회 + 유통량 1~2회(250개씩)뿐 — 무료 API 호출 한도를 지킨다.
+CG_LIST_URL = "https://api.coingecko.com/api/v3/coins/list?include_platform=true"
+CG_MARKETS_URL = "https://api.coingecko.com/api/v3/coins/markets"
+CG_SUPPLY_CACHE = ROOT / "scripts" / "cg_supply_cache.json"
+GAP_TOLERANCE = 0.05     # 이 안의 차이는 같은 값으로 본다(감점 없음)
+GAP_BADGE_RATIO = 0.25   # 이 이상 벌어지면 목록·카드에 ⚠️ 유통량 괴리 배지
+
 
 
 def category_from_tags(tags: list[str]) -> str:
@@ -464,6 +480,193 @@ def fetch_cg_by_contract(t: dict) -> dict | None:
         "pending": True,
         "checked": datetime.now(tz=KST).strftime("%Y-%m-%d"),
     }
+
+
+def norm_symbol(s) -> str:
+    """심볼 비교용 — 영소문자·숫자만 남긴다($PAAL = paal, PePe = pepe)."""
+    return re.sub(r"[^a-z0-9]+", "", str(s or "").lower())
+
+
+def cg_platform(t: dict) -> str:
+    """바이낸스 체인 → CoinGecko 자산 플랫폼 id (모르는 체인은 빈 문자열)."""
+    for key in (t.get("chainId"), t.get("chainName")):
+        platform = CG_PLATFORM.get(str(key or "").lower())
+        if platform:
+            return platform
+    return ""
+
+
+def cg_get_json(url: str, timeout: int = 60, retries: int = 5):
+    """CoinGecko 공개 API 호출 — 429(호출 한도)면 Retry-After 만큼 쉬었다 다시 시도."""
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={
+                "accept": "application/json", "user-agent": HEADERS["user-agent"]})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 404:
+                return None
+            if e.code in (429, 500, 502, 503, 504) and i < retries - 1:
+                try:
+                    wait = int(e.headers.get("retry-after") or 0)
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(wait or 20 * (i + 1))
+                continue
+            break
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(3 * (i + 1))
+    print(f"  CoinGecko 실패: {str(url).split('?')[0]} — {last}", file=sys.stderr)
+    return None
+
+
+def fetch_cg_contract_ids() -> dict[str, dict[str, str]] | None:
+    """CoinGecko 코인 목록 1회 호출 → {플랫폼: {컨트랙트 주소: 코인 id}}.
+
+    실패하면 None. 코인마다 따로 부르지 않으므로 2만여 종목도 호출 1회로 끝난다.
+    """
+    data = cg_get_json(CG_LIST_URL, timeout=120)
+    if not isinstance(data, list) or not data:
+        return None
+    out: dict[str, dict[str, str]] = {}
+    for row in data:
+        coin_id = row.get("id")
+        for platform, addr in (row.get("platforms") or {}).items():
+            if coin_id and addr:
+                out.setdefault(platform, {})[str(addr).lower()] = coin_id
+    return out
+
+
+def fetch_cg_market_rows(ids: list[str]) -> dict[str, dict] | None:
+    """CoinGecko 시세·유통량 조회(ids 로 250개씩) → {코인 id: 행}.
+
+    한 번이라도 실패하면 None — 호출한 쪽에서 직전 캐시로 대체한다.
+    """
+    if not ids:
+        return {}
+    rows: dict[str, dict] = {}
+    for i in range(0, len(ids), 250):
+        chunk = ids[i:i + 250]
+        url = (f"{CG_MARKETS_URL}?vs_currency=usd&ids={','.join(chunk)}"
+               "&per_page=250&page=1")
+        data = cg_get_json(url)
+        if not isinstance(data, list):
+            return None
+        for row in data:
+            if row.get("id"):
+                rows[row["id"]] = row
+        time.sleep(2)
+    return rows
+
+
+def attach_cg_supply(tokens: list[dict], lookup: bool = True) -> tuple[dict, dict]:
+    """코인별 CoinGecko 유통량 표를 만든다 — {(플랫폼, 컨트랙트): 정보}.
+
+    - 목록 조회 1회 + 유통량 조회 1~2회(250개씩)로 끝내 호출 한도를 지킨다.
+    - 받아 오지 못한 회차는 직전 캐시(scripts/cg_supply_cache.json)를 그대로 쓴다.
+    - 같은 주소인데 심볼이 다른 코인(주소가 겹칩니다)은 붙이지 않는다(100% 반영 유지).
+    - 스냅샷에 쌓이는 값: cgSupply · cgTotal · cgMarketCap · cgId · checked
+    """
+    stats = {"asked": 0, "matched": 0, "skipped": 0, "cached": 0, "source": "none"}
+    cache: dict = {}
+    if CG_SUPPLY_CACHE.exists():
+        try:
+            cache = json.loads(CG_SUPPLY_CACHE.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            cache = {}
+
+    want: dict[tuple[str, str], dict] = {}
+    for t in tokens:
+        platform = cg_platform(t)
+        contract = str(t.get("contractAddress") or t.get("contract") or "").lower()
+        sym = norm_symbol(t.get("symbol"))
+        if platform and contract and sym:
+            want[(platform, contract)] = t
+    stats["asked"] = len(want)
+    if not want:
+        return {}, stats
+
+    out: dict[tuple[str, str], dict] = {}
+    today = datetime.now(tz=KST).strftime("%Y-%m-%d")
+
+    def take_from_cache() -> None:
+        for key in want:
+            row = cache.get(f"{key[0]}:{key[1]}")
+            if row and row.get("cgSupply"):
+                out[key] = dict(row)
+                stats["cached"] += 1
+        stats["source"] = "cache"
+
+    if not lookup:
+        take_from_cache()
+        return out, stats
+
+    ids_by_contract = fetch_cg_contract_ids()
+    if ids_by_contract is None:
+        take_from_cache()
+        print("  CoinGecko 코인 목록을 받지 못해 직전 캐시를 사용합니다.", file=sys.stderr)
+        return out, stats
+
+    id_map: dict[tuple[str, str], str] = {}
+    for key in want:
+        coin_id = (ids_by_contract.get(key[0]) or {}).get(key[1])
+        if coin_id:
+            id_map[key] = coin_id
+    rows = fetch_cg_market_rows(sorted(set(id_map.values())))
+    if rows is None:
+        take_from_cache()
+        print("  CoinGecko 유통량을 받지 못해 직전 캐시를 사용합니다.", file=sys.stderr)
+        return out, stats
+
+    stats["source"] = "live"
+    new_cache: dict = {}
+    for key, tok in want.items():
+        coin_id = id_map.get(key)
+        row = rows.get(coin_id) if coin_id else None
+        supply = num((row or {}).get("circulating_supply")) or None
+        if not row or not supply:
+            # CoinGecko에 없거나 시장 데이터가 없는 코인 — 괴리 계산에서 뺀다(100% 반영 유지)
+            continue
+        if norm_symbol(row.get("symbol")) != norm_symbol(tok.get("symbol")):
+            stats["skipped"] += 1
+            continue
+        info = {
+            "cgId": coin_id,
+            "cgSupply": supply,
+            "cgTotal": num(row.get("total_supply")) or None,
+            "cgMarketCap": num(row.get("market_cap")) or None,
+            "checked": today,
+        }
+        out[key] = info
+        new_cache[f"{key[0]}:{key[1]}"] = info
+        stats["matched"] += 1
+
+    try:
+        payload = json.dumps(new_cache, ensure_ascii=False, indent=0, sort_keys=True)
+        if not CG_SUPPLY_CACHE.exists() or CG_SUPPLY_CACHE.read_text(encoding="utf-8") != payload:
+            CG_SUPPLY_CACHE.write_text(payload, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  CoinGecko 유통량 캐시 저장 실패(무시): {exc}", file=sys.stderr)
+    return out, stats
+
+
+def float_gap(cg_supply, cmc_supply):
+    """유통량 괴리율(0~1) — 한쪽이라도 없으면 None(비교하지 않음)."""
+    if not cg_supply or not cmc_supply or cg_supply <= 0 or cmc_supply <= 0:
+        return None
+    return abs(cg_supply - cmc_supply) / max(cg_supply, cmc_supply)
+
+
+def adjust_float_score(s_float_raw: float, gap) -> tuple[float, float]:
+    """괴리율만큼 유통량 점수를 깎는다 — 5% 이내는 감점 없음. (점수, 감점)"""
+    if gap is None or gap <= GAP_TOLERANCE:
+        return s_float_raw, 0.0
+    cut = s_float_raw * gap
+    return s_float_raw - cut, cut
 
 
 def fetch_new_info(t: dict) -> dict | None:
@@ -1062,7 +1265,8 @@ def attach_exchanges(tokens: list[dict], cache: dict, prev_map: dict, lookup: bo
 
 def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True,
           announcements: list[dict] | None = None, baseline: dict | None = None,
-          market: dict | None = None, fetch_exchanges: bool = True) -> dict:
+          market: dict | None = None, fetch_exchanges: bool = True,
+          fetch_cg: bool = True) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -1070,6 +1274,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 highlights[str(row.get("symbol", "")).upper()] = row
         except Exception as exc:  # noqa: BLE001
             print(f"  highlights.json 읽기 실패(무시): {exc}", file=sys.stderr)
+
+    # 다른 출처(CoinGecko) 유통량 — 점수 감점과 화면 표기에 함께 쓴다
+    cg_map, cg_stats = attach_cg_supply(raw, lookup=fetch_cg)
+    print(f"CoinGecko 유통량: 대조 {cg_stats['asked']}종목 · 확인 {cg_stats['matched']}종목"
+          f" · 심볼 불일치 제외 {cg_stats['skipped']} · 캐시 재사용 {cg_stats['cached']}"
+          f" (출처 {cg_stats['source']})")
 
     tokens = []
     for t in raw:
@@ -1093,7 +1303,11 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             days = None
 
         s_new = score_new(days)
-        s_float = score_float(ratio)
+        s_float_raw = score_float(ratio)
+        cg = cg_map.get((cg_platform(t), str(t.get("contractAddress") or "").lower()))
+        cg_supply = (cg or {}).get("cgSupply")
+        gap = float_gap(cg_supply, circ)
+        s_float, gap_cut = adjust_float_score(s_float_raw, gap)
         p_pts, b_pts, s_price = score_price(eq1b, mcap_ratio)
         base = s_new + s_float + s_price
 
@@ -1142,6 +1356,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "totalSupply": total,
             "supplyB": round(total / 1e9, 4) if total > 0 else None,
             "circulatingSupply": circ,
+            # 다른 출처(CoinGecko) 유통량 — 괴리 계산·표기용
+            "cgSupply": cg_supply,
+            "cgRatio": (round(cg_supply / total, 6)
+                        if cg_supply and total > 0 else None),
+            "cgId": (cg or {}).get("cgId") or "",
+            "gapRatio": round(gap, 4) if gap is not None else None,
             "holders": int(num(t.get("holders"))),
             "count24h": int(num(t.get("count24h"))),
             "listedAt": listed.isoformat().replace("+00:00", "Z") if listed else None,
@@ -1150,7 +1370,9 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "volMcap": round(vr, 4),
             "score": {
                 "new": round(s_new, 1),
+                "floatRaw": round(s_float_raw, 1),
                 "float": round(s_float, 1),
+                "gapCut": round(gap_cut, 1),
                 "price": round(s_price, 1),
                 "priceLow": round(min(18.0, p_pts), 1),
                 "burden": round(min(12.0, b_pts), 1),
@@ -1257,6 +1479,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     core_real = sum(1 for t in tokens
                     if (t["ratio"] or 1) <= 0.25 and t["price"] <= 0.20)
     ratios = [t["ratio"] for t in tokens if t["ratio"] is not None]
+    gaps = [t["gapRatio"] for t in tokens if t.get("gapRatio") is not None]
 
     return {
         "meta": {
@@ -1277,6 +1500,9 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 if t["purposeDetail"] and t["purposeDetail"] != PLACEHOLDER_DETAIL),
             "website_count": sum(1 for t in tokens if t["website"]),
             "notice_count": sum(1 for t in tokens if t["announcements"]),
+            "cg_matched": len(gaps),
+            "gap_count": sum(1 for g in gaps if g > GAP_TOLERANCE),
+            "gap_badge": sum(1 for g in gaps if g >= GAP_BADGE_RATIO),
             "exchanges_with": sum(1 for t in tokens if t.get("exchanges")),
             "exchanges_known": sum(1 for t in tokens if t.get("exchanges") is not None),
             "cex_as_of": now.astimezone(KST).isoformat(timespec="seconds"),
@@ -1938,6 +2164,8 @@ def main() -> int:
     ap.add_argument("--announcements", help="저장된 공지 JSON 으로 오프라인 생성")
     ap.add_argument("--no-exchanges", action="store_true",
                     help="상장 거래소(CMC 마켓 페어) 조회 생략(직전 스냅샷 값 유지)")
+    ap.add_argument("--no-cg", action="store_true",
+                    help="CoinGecko 유통량 조회 생략(직전 캐시 값 유지)")
     ap.add_argument("--rebuild-history", action="store_true",
                     help="git 이력의 alpha.json 커밋에서 성과 이력을 다시 만든다")
     args = ap.parse_args()
@@ -1995,7 +2223,8 @@ def main() -> int:
     out = build(raw, now, fetch_icons=not args.no_icons,
                 info_lookup=not args.no_info_lookup, announcements=announcements,
                 baseline=args.baseline_snap, market=args.market,
-                fetch_exchanges=not args.no_exchanges)
+                fetch_exchanges=not args.no_exchanges,
+                fetch_cg=not args.no_cg)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]
@@ -2005,11 +2234,15 @@ def main() -> int:
     print(f"활성 {m['count']}종목 · 핵심 기준(1B 환산) {m['core']} · 여유 기준 {m['loose']} · "
           f"핵심+실제가격 {m['core_both']} (실제가격만 {m['core_real']}) · "
           f"BSC {m['bsc']} · 평균 유통비율 {(m['avg_ratio'] or 0) * 100:.1f}% · "
-          f"공지 있는 코인 {m['notice_count']}")
+          f"공지 있는 코인 {m['notice_count']} · "
+          f"유통량 대조 {m.get('cg_matched', 0)} (괴리 {m.get('gap_count', 0)} · 배지 {m.get('gap_badge', 0)})")
     for t in out["tokens"][:10]:
         print(f"  {t['rank']:>2}. {t['symbol']:<8} {t['score']['total']:>5.1f}점 "
-              f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}/가격 {t['score']['price']:.0f}"
+              f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}"
+              f"(원 {t['score'].get('floatRaw', t['score']['float']):.0f})"
+              f"/가격 {t['score']['price']:.0f}"
               f"+가점 {t['score']['bonus']}) 유통 {(t['ratio'] or 0) * 100:.1f}% "
+              f"괴리 {(t.get('gapRatio') or 0) * 100:.1f}% "
               f"1B환산 ${t['eqPrice1B'] or 0:.4g} (실제 ${t['price']:.4g})")
     # 성과 검증 — 이번 스냅샷을 이력에 누적하고 집계를 다시 계산
     try:

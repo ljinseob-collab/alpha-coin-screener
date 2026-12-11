@@ -101,6 +101,12 @@
   const LIVE_DONE_MS = 1500;
   const AUTO_KEY = "alphaScreener.liveAuto";
   const CHAIN_GROUPS = ["BSC", "Ethereum", "Solana", "Base"];
+  /* ---------- 유통량 괴리 (바이낸스·CMC vs CoinGecko) ----------
+     scripts/update_data.py 와 같은 기준입니다. 스냅샷(alpha.json)이 들고 있는
+     cgSupply(CoinGecko 유통량)로 괴리율을 다시 계산하고, 5% 넘게 벌어지면
+     유통량 점수를 괴리율만큼 깎습니다. */
+  const GAP_TOLERANCE = 0.05; // 이 안의 차이는 같은 값(감점 없음)
+  const GAP_BADGE = 0.25;     // 이 이상 벌어지면 목록·카드에 ⚠️ 유통량 괴리 배지
 
   /* ---------- 바이낸스 Web3 지갑 레퍼럴 ----------
      알파코인은 바이낸스 Web3 지갑에서 거래하므로 상세 창·푸터에 같은 레퍼럴을 둡니다.
@@ -239,7 +245,12 @@
     const days = listed ? Math.max(0, (now - listed.getTime()) / 86400000) : null;
 
     const sNew = scoreNew(days);
-    const sFloat = scoreFloat(ratio);
+    const sFloatRaw = scoreFloat(ratio);
+    // 유통량 착시 보정 — 바이낸스(CMC) 유통량과 CoinGecko 유통량이 5% 넘게 다르면 그만큼 감점
+    const cgSupply = prev && prev.cgSupply ? num(prev.cgSupply) : null;
+    const gapRatio = cgSupply && circ > 0 ? Math.abs(cgSupply - circ) / Math.max(cgSupply, circ) : null;
+    const gapMult = gapRatio !== null && gapRatio > GAP_TOLERANCE ? 1 - gapRatio : 1;
+    const sFloat = sFloatRaw * gapMult;
     const parts = scorePrice(eq1b, mcapRatio);
     const pPts = parts[0], bPts = parts[1], sPrice = parts[2];
     const base = sNew + sFloat + sPrice;
@@ -300,6 +311,11 @@
       totalSupply: total,
       supplyB: total > 0 ? pyRound(total / 1e9, 4) : null,
       circulatingSupply: circ,
+      // 다른 출처(CoinGecko) 유통량 — 괴리 계산·표기용
+      cgSupply,
+      cgRatio: cgSupply && total > 0 ? pyRound(cgSupply / total, 6) : null,
+      cgId: (prev && prev.cgId) || "",
+      gapRatio: gapRatio === null ? null : pyRound(gapRatio, 4),
       holders: Math.trunc(num(raw.holders)),
       count24h: Math.trunc(num(raw.count24h)),
       listedAt: listed ? listed.toISOString() : null,
@@ -308,7 +324,9 @@
       volMcap: pyRound(vr, 4),
       score: {
         new: pyRound(sNew, 1),
+        floatRaw: pyRound(sFloatRaw, 1),
         float: pyRound(sFloat, 1),
+        gapCut: pyRound(sFloatRaw - sFloat, 1),
         price: pyRound(sPrice, 1),
         priceLow: pyRound(Math.min(18.0, pPts), 1),
         burden: pyRound(Math.min(12.0, bPts), 1),
@@ -839,6 +857,59 @@
     return html + (rest > 0 ? `<span class="bdg more" title="${esc(list.slice(limit).map((b) => b.t).join(", "))}">+${rest}</span>` : "");
   }
 
+  /* ---------- 유통량 괴리 표기 (바이낸스·CMC vs CoinGecko) ---------- */
+  function gapPctOf(t) {
+    const g = t.gapRatio;
+    if (g === null || g === undefined) return null;
+    const n = Number(g);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function gapCutOf(t) {
+    const raw = num(t.score && t.score.floatRaw);
+    return Math.max(0, raw - num(t.score && t.score.float));
+  }
+
+  // 목록·모바일 카드용 배지 — 25% 이상 벌어진 종목만
+  function gapBadgeHtml(t) {
+    const g = gapPctOf(t);
+    if (g === null || g < GAP_BADGE) return "";
+    const cut = gapCutOf(t);
+    const tip = `유통량 괴리 ${(g * 100).toFixed(1)}% · 바이낸스(CMC) ${fmtNum(t.circulatingSupply)} vs CoinGecko ${fmtNum(t.cgSupply)}`
+      + (cut > 0.05 ? ` · 유통량 점수 ${num(t.score.float).toFixed(1)}점 (원래 ${num(t.score.floatRaw).toFixed(0)}점, -${cut.toFixed(1)})` : "");
+    return `<span class="bdg gap" title="${esc(tip)}">⚠️ 유통량 괴리</span>`;
+  }
+
+  // 상세 모달 — 바이낸스(CMC) 유통량·CoinGecko 유통량·괴리율·감점 내역을 한 칸에
+  function gapSectionHtml(t) {
+    const g = gapPctOf(t);
+    const head = `<div class="m-sec"><h3>🪙 유통량 출처 비교</h3>`;
+    if (g === null) {
+      return `${head}
+          <div class="metrics">
+            <div class="metric hi"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${fmtPct(t.ratio)})</small></div></div>
+          </div>
+          <p class="m-note">CoinGecko에서 같은 컨트랙트의 유통량을 확인하지 못해 바이낸스(CMC) 값 그대로 유통량 점수 100%를 반영했습니다.</p>
+        </div>`;
+    }
+    const cut = gapCutOf(t);
+    const raw = num(t.score.floatRaw);
+    const got = num(t.score.float);
+    const bad = g >= GAP_BADGE;
+    return `${head}
+          <div class="metrics">
+            <div class="metric"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${fmtPct(t.ratio)})</small></div></div>
+            <div class="metric hi"><div class="metric-k">유통량 · CoinGecko</div><div class="metric-v">${fmtNum(t.cgSupply)}<small> (${fmtPct(t.cgRatio)})</small></div></div>
+            <div class="metric${bad ? " gaphi" : ""}"><div class="metric-k">괴리율</div><div class="metric-v">${(g * 100).toFixed(1)}%</div></div>
+            <div class="metric"><div class="metric-k">유통량 점수 (35점 만점)</div><div class="metric-v">${got.toFixed(1)}${cut > 0.05 ? ` <small class="cut">-${cut.toFixed(1)}점</small>` : ` <small>(100% 반영)</small>`}</div></div>
+          </div>
+          <p class="m-note">${cut > 0.05
+            ? `괴리율 ${(g * 100).toFixed(1)}% 만큼 유통량 점수를 깎았습니다 — ${raw.toFixed(0)}점 → ${got.toFixed(1)}점 (${cut.toFixed(1)}점 감점).`
+            : `괴리율 ${(g * 100).toFixed(1)}% 는 5% 이내라 유통량 점수를 100% 반영했습니다.`}</p>
+          <p class="m-note">바이낸스 알파·CMC가 신고한 유통량과 CoinGecko가 보는 유통량이 다르면 실제 매물 압력이 더 클 수 있어, 그 차이만큼 유통량 점수를 깎습니다. 기본 유통비율·필터는 바이낸스(CMC) 기준 그대로입니다.</p>
+        </div>`;
+  }
+
   /* ---------- 1B 환산 가격 ---------- */
   // 1B(10억 개) 기준 환산 가격 = price × totalSupply ÷ 1e9 = FDV ÷ 1e9
   function eq1b(t) {
@@ -1093,7 +1164,7 @@
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n col-vol"><b>${fmtUsd(t.volume24h)}</b>${deltaHtml(t.volChangePct)}</div>
       <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
-      <div class="badges">${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
+      <div class="badges">${gapBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 
@@ -1123,7 +1194,7 @@
         <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
       </div>
       <div class="c-bot">
-        <div class="badges">${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
+        <div class="badges">${gapBadgeHtml(t)}${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
   }
@@ -1575,6 +1646,7 @@ ${noticeSectionHtml(t)}
           <div class="brk">
             ${brkRow("신규성", s.new, 35)}
             ${brkRow("저유통", s.float, 35)}
+            ${gapCutOf(t) > 0.05 ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 유통량 괴리 ${((gapPctOf(t) || 0) * 100).toFixed(1)}% → ${gapCutOf(t).toFixed(1)}점 감점</span></div>` : ""}
             ${brkRow("저가격·가성비", s.price, 30)}
             <div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px">
               <span></span><span>└ 1B 환산가 ${s.priceLow.toFixed(0)}/18 · 시총÷FDV ${s.burden.toFixed(0)}/12</span>
@@ -1586,6 +1658,8 @@ ${noticeSectionHtml(t)}
           </div>
           <div class="brk-total"><span>기본 ${s.base.toFixed(0)} + 가점 ${s.bonus}</span><b>${s.total.toFixed(0)}점</b></div>
         </div>
+
+        ${gapSectionHtml(t)}
 
         <div class="m-sec">
           <h3>지표</h3>
@@ -1602,7 +1676,7 @@ ${noticeSectionHtml(t)}
             <div class="metric"><div class="metric-k">보유자수</div><div class="metric-v">${t.holders ? t.holders.toLocaleString("en-US") : "–"} ${deltaHtml(t.holderChangePct)}</div></div>
             <div class="metric"><div class="metric-k">24h 거래건수</div><div class="metric-v">${t.count24h ? t.count24h.toLocaleString("en-US") : "–"}</div></div>
             <div class="metric hi"><div class="metric-k">총발행량</div><div class="metric-v">${fmtNum(t.totalSupply)}${t.totalSupply ? ` <small>(${(t.totalSupply / 1e9).toFixed(2)}B)</small>` : ""}</div></div>
-            <div class="metric"><div class="metric-k">유통량</div><div class="metric-v">${fmtNum(t.circulatingSupply)}</div></div>
+            <div class="metric"><div class="metric-k">유통량 (바이낸스·CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}</div></div>
             <div class="metric"><div class="metric-k">거래량÷시총</div><div class="metric-v">${(t.volMcap * 100).toFixed(1)}%</div></div>
           </div>
           <p class="m-note">1B 환산가 = 실제 개당 가격 × 총발행량 ÷ 10억 개(1B) = FDV ÷ 1B. 발행량이 다른 코인끼리 같은 잣대로 비교하는 값입니다(예: 0.06B 발행 · $0.66 → 1B 환산 $0.04). 회전율은 24h 거래량 ÷ 유동성입니다.</p>
