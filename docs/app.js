@@ -23,6 +23,7 @@
     minScore: 0,
     buyOnly: false,
     view: "screen",
+    coinPages: new Set(), // 개별 페이지(/coin/SYM/)가 있는 코인 — alpha.json meta.coinPages
   };
 
   const PRESETS = {
@@ -64,6 +65,12 @@
 
   function isStockCoin(t) {
     return STOCK_RE.test(String((t && t.name) || ""));
+  }
+
+  /* 개별 페이지(/coin/{SYMBOL}/)가 만들어진 코인인지 — scripts/build_coin_pages.py 가
+     alpha.json meta.coinPages 로 알려 준다. 없으면(예전 스냅샷) 상세 페이지 버튼을 그리지 않는다. */
+  function hasCoinPage(t) {
+    return !!(state.coinPages && state.coinPages.has(String((t && t.symbol) || "").toUpperCase()));
   }
 
   function stockTagHtml(t, cls) {
@@ -1755,6 +1762,7 @@ ${comboSummaryHtml(t)}
             <a class="primary" href="${binance}" target="_blank" rel="noopener">바이낸스 알파 ↗</a>
             <a href="${gecko}" target="_blank" rel="noopener">CoinGecko ↗</a>
             <a href="${dex}" target="_blank" rel="noopener">DexScreener ↗</a>
+            ${hasCoinPage(t) ? `<a href="/coin/${encodeURIComponent(String(t.symbol).toUpperCase())}/" data-coin-page="${esc(t.symbol)}">📄 상세 페이지 ↗</a>` : ""}
           </div>
           <p class="m-note">점수는 이 사이트의 개인 기준으로 계산한 값이며 투자 권유가 아닙니다. 상장 폐지·유동성 급감·컨트랙트 위험이 있는 코인이 있으니 직접 확인하세요.</p>
         </div>
@@ -2759,6 +2767,20 @@ ${refCardHtml()}
     view: setView,
   };
 
+  /* 코인 페이지(/coin/SYM/)의 [스크리너에서 열기] 링크는 ?coin=SYM(&c=컨트랙트)로 들어온다.
+     같은 심볼이 둘 이상이면 c 로 구분한다. 주소를 읽은 뒤에는 지우지 않고 그대로 둔다(공유·뒤로가기 대비). */
+  function openFromQuery() {
+    let qs;
+    try { qs = new URLSearchParams(location.search); } catch (e) { return; }
+    const wantSym = String(qs.get("coin") || "").trim().toUpperCase();
+    if (!wantSym) return;
+    const wantC = String(qs.get("c") || "").trim().toLowerCase();
+    let hit = null;
+    if (wantC) hit = state.tokens.find((t) => String(t.contract || "").toLowerCase() === wantC) || null;
+    if (!hit) hit = state.tokens.find((t) => String(t.symbol || "").toUpperCase() === wantSym) || null;
+    if (hit) openModal(hit.symbol, hit.contract);
+  }
+
   async function init() {
     try {
       const res = await fetch("data/alpha.json", { cache: "no-store" });
@@ -2768,6 +2790,7 @@ ${refCardHtml()}
       state.snapshotMeta = data.meta;
       state.snapshotTokens = data.tokens || [];
       state.tokens = data.tokens || [];
+      state.coinPages = new Set(((data.meta && data.meta.coinPages) || []).map((s) => String(s).toUpperCase()));
       setStatus("snap", "기준 " + (data.meta.as_of_kst || "").replace(" KST", ""));
       updateAsOf();
       updateStats(data.meta);
@@ -2775,6 +2798,8 @@ ${refCardHtml()}
       syncControls();
       renderCounts();
       render();
+      // 코인 페이지(/coin/SYM/)의 '스크리너에서 열기'로 들어오면 그 코인 상세 창을 바로 연다
+      openFromQuery();
       // 스냅샷을 먼저 그려 빈 화면을 없앤 뒤, 곧바로 브라우저에서 실시간 시세를 받아 패치한다
       const autoBox = $("#live-auto");
       let savedAuto = false;

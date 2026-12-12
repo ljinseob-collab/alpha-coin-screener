@@ -159,6 +159,8 @@ python3 scripts/update_data.py --rebuild-history
 ```
 docs/                  GitHub Pages 배포 소스
   index.html, style.css, app.js
+  coin/                코인별 개별 페이지 (/coin/{SYMBOL}/) + 전체 코인 색인(/coin/), page.css
+  sitemap.xml          홈·전체 색인·코인별 페이지 URL (build_coin_pages.py 가 갱신)
   data/alpha.json      활성 코인 목록 + 계산된 점수 (워크플로가 갱신)
   data/performance.json        성과 집계(표시별 승률·평균·중앙값·최고)
   data/history/YYYY-MM.json    성과 검증용 원본 기록(월별)
@@ -166,10 +168,21 @@ docs/                  GitHub Pages 배포 소스
   icons/               코인 아이콘 64px PNG 사본 (바이낸스 CDN이 외부 참조를 403으로 막아서 저장소에 둠)
 scripts/
   update_data.py       데이터 수집·점수 계산 (표준 라이브러리 + Pillow)
+  build_coin_pages.py  코인별 페이지 · 전체 색인 · sitemap.xml 생성 (update_data.py 끝에서 자동 호출)
   highlights.json      백커/이벤트 수기 큐레이션
   cg_supply_cache.json CoinGecko 유통량 캐시(조회 실패한 회차의 대체값)
 .github/workflows/update.yml   6시간마다 + 수동 실행
 ```
+
+### 개별 코인 페이지 (`/coin/{SYMBOL}/`)
+
+검색에서 `EVAA 코인 전망`, `STRN 유통량`, `QAIT 시총` 같은 롱테일로 들어오는 사람을 받으려고,
+활성 코인 중 **유동성 $50,000 이상이거나 핵심 기준(유통 25% 이하 · 1B 환산가 $0.20 이하)을 통과한**
+종목(2026-12-12 기준 265종목)의 정적 페이지를 만듭니다.
+
+- 페이지 구성: 제목·설명·canonical·OG, 핵심 수치 12칸(현재가·24h·추천점수·✨통합점수·신호·유통비율(CMC·CoinGecko)·1B 환산가·시총·FDV·유동성·24h 거래량·상장 거래소), 코인 설명·계약 주소·공식 사이트, 백커/이벤트, 신호 판정 이유, FAQ(JSON-LD `FAQPage`), 스크리너 `/?coin=SYM` 이동 버튼, 블로그 실전 글 3편·Web3 레퍼럴 링크, 관련 코인 링크
+- `/coin/` 은 전체 코인 색인(표), `docs/index.html` 푸터에는 그 색인으로 가는 링크 1개만 둡니다.
+- 스크리너의 상세 모달 '바로가기' 줄에는 해당 코인의 `📄 상세 페이지 ↗` 버튼이 나옵니다(`alpha.json` `meta.coinPages` 기준).
 
 ### 데이터 소스
 
@@ -182,8 +195,9 @@ scripts/
 
 ```bash
 pip install pillow                               # 아이콘 변환용
-python3 scripts/update_data.py                 # 실제 API 호출 → docs/data/alpha.json
+python3 scripts/update_data.py                 # 실제 API 호출 → docs/data/alpha.json (+ 코인 페이지·사이트맵)
 python3 scripts/update_data.py --input raw.json # 저장된 응답으로 오프라인 생성
+python3 scripts/build_coin_pages.py            # 코인 페이지·색인·사이트맵만 다시 생성(0.2초)
 python3 -m http.server -d docs 8000            # http://localhost:8000
 ```
 

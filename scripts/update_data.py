@@ -2135,7 +2135,8 @@ def maybe_commit_data() -> None:
     git = lambda *a: subprocess.run(["git", *a], cwd=str(ROOT), capture_output=True, text=True)
     try:
         git("add", "docs/data/alpha.json", "docs/data/performance.json",
-            "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json")
+            "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json",
+            "docs/coin", "docs/sitemap.xml")
         if git("diff", "--cached", "--quiet").returncode == 0:
             print("커밋할 데이터 변경 없음")
             return
@@ -2254,6 +2255,13 @@ def main() -> int:
         update_history(out, now)
     except Exception as exc:  # noqa: BLE001
         print(f"  성과 이력 갱신 실패(화면 데이터는 정상): {exc}", file=sys.stderr)
+    # 검색 유입용 개별 코인 페이지(/coin/SYM/)·사이트맵 — 2026-12-12 추가
+    try:
+        import build_coin_pages
+        st = build_coin_pages.build(OUT, DOCS)
+        print(f"코인 페이지 {st['pages']}장 · 사이트맵 {st['urls']}개 URL ({st['sec']:.2f}초)")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  코인 페이지 생성 실패(사이트는 정상): {exc}", file=sys.stderr)
     # Actions 에서는 이력·집계까지 같은 커밋에 넣는다
     maybe_commit_data()
     return 0

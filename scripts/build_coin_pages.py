@@ -1,0 +1,1002 @@
+#!/usr/bin/env python3
+"""개별 코인 페이지(/coin/{SYMBOL}/)와 docs/sitemap.xml 생성기.
+
+검색엔진에서 "EVAA 코인 전망", "STRN 유통량", "QAIT 시총" 같은 롱테일로 들어오는
+사람을 받기 위한 정적 페이지를 docs/data/alpha.json 스냅샷으로 만든다.
+(2026-12-12 인기 경제·코인 블로그 벤치마킹 보고서 '실험 D')
+
+- 대상: 활성 코인 중 유동성 $50,000 이상이거나 핵심 기준(유통비율 25% 이하 + 1B 환산 $0.20 이하)을 통과한 코인
+- 만드는 것: docs/coin/{SYMBOL}/index.html, docs/coin/index.html(전체 코인 색인), docs/coin/page.css, docs/sitemap.xml
+- 숫자·신호 규칙은 화면(docs/app.js)과 스크립트(scripts/update_data.py)의 것을 그대로 가져다 쓴다.
+
+사용:
+  python scripts/build_coin_pages.py                # docs/data/alpha.json 으로 생성
+  python scripts/build_coin_pages.py --check        # 생성 결과만 확인(파일 쓰기 없음)
+update_data.py 실행 끝에서 자동으로 호출되므로, 6시간 크론이 돌 때마다 최신 수치로 다시 만들어진다.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import math
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from update_data import is_stock_coin, num, signal_key  # noqa: E402  (화면과 같은 신호 규칙)
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+ALPHA = DOCS / "data" / "alpha.json"
+COIN_DIR = DOCS / "coin"
+SITEMAP = DOCS / "sitemap.xml"
+INDEX = DOCS / "index.html"           # 메인 페이지의 '주요 코인 분석 바로가기' 블록을 갱신
+MARK_S = "<!-- coin-links:start -->"
+MARK_E = "<!-- coin-links:end -->"
+
+SITE = "https://alpha.mohading.com"
+SITE_NAME = "모하딩 알파코인"
+REF_WEB3_URL = "https://web3.binance.com/m/referral?ref=FJ42B7BW"
+BLOG_POSTS = (
+    ("https://mohading.tistory.com/68", "바이낸스 알파코인 수익 인증 (+7,010%)"),
+    ("https://mohading.tistory.com/70", "알파코인 손실 인증 (−99.97%)"),
+    ("https://mohading.tistory.com/74", "EVAA +1,632% 매도 결산"),
+)
+
+MIN_LIQ = 50_000            # 페이지를 만드는 유동성 하한
+CORE_RATIO, CORE_EQ = 0.25, 0.20   # 핵심 기준(유통비율·1B 환산가)
+SIGNAL_LBL = {"buy": "🟢 매수검토", "watch": "🟡 관망", "chase": "🔥 추격금지", "careful": "⛔ 주의"}
+CHAIN_LBL = {"BSC": "BSC(BNB 체인)", "ETH": "이더리움", "SOL": "솔라나", "BASE": "Base"}
+
+CEX_LBL = (
+    ("upbit", "업비트"), ("bithumb", "빗썸"), ("coinone", "코인원"),
+    ("binance", "바이낸스"), ("okx", "OKX"), ("bybit", "바이비트"),
+    ("bitget", "비트겟"), ("coinbase", "코인베이스"), ("gate", "게이트"), ("mexc", "MEXC"),
+)
+MODE_LBL = {"spot": "현물", "perp": "선물"}
+SIM_RE = re.compile(r"^[A-Za-z0-9]{1,20}$")
+SUB = "₀₁₂₃₄₅₆₇₈₉"
+
+
+# ---------------------------------------------------------------- 숫자 포맷(docs/app.js 와 같게)
+def fmt_price(p) -> str:
+    if p is None:
+        return "–"
+    p = float(p)
+    if p == 0:
+        return "$0"
+    if p >= 1:
+        return "$" + f"{p:,.2f}"
+    if p < 0.0001:
+        s = f"{p:.12f}"
+        m = re.match(r"^0\.(0+)(\d+)", s)
+        if m:
+            zeros = len(m.group(1))
+            digits = m.group(2).rstrip("0")[:4]
+            return "$0.0" + "".join(SUB[int(d)] for d in str(zeros)) + digits
+    s = f"{p:.4g}"
+    if "e" in s:
+        s = f"{p:.8f}"
+    s = s.rstrip("0").rstrip(".")
+    return "$" + s
+
+
+def fmt_usd(v) -> str:
+    if v is None:
+        return "–"
+    v = float(v)
+    a = abs(v)
+    if a >= 1e9:
+        return f"${v / 1e9:.2f}B"
+    if a >= 1e8:
+        return f"${v / 1e6:.0f}M"
+    if a >= 1e6:
+        return f"${v / 1e6:.1f}M"
+    if a >= 1e3:
+        return f"${v / 1e3:.1f}K"
+    if a >= 1:
+        return f"${v:.0f}"
+    return f"${v:.2f}"
+
+
+def fmt_num(v) -> str:
+    if v is None:
+        return "–"
+    a = abs(float(v))
+    if a >= 1e9:
+        return f"{v / 1e9:.2f}B"
+    if a >= 1e6:
+        return f"{v / 1e6:.2f}M"
+    if a >= 1e3:
+        return f"{v / 1e3:.1f}K"
+    return f"{int(v):,}" if float(v).is_integer() else f"{v}"
+
+
+def fmt_turnover(v) -> str:
+    if v is None:
+        return "–"
+    n = float(v)
+    if n >= 100:
+        return f"{round(n)}x"
+    if n >= 10:
+        return f"{n:.0f}x"
+    if n >= 0.1:
+        return f"{n:.1f}x"
+    return "<0.1x" if n > 0 else "0x"
+
+
+def pct1(v) -> str:
+    if v is None:
+        return "–"
+    s = f"{float(v):.1f}"
+    if s == "30.0" and round(float(v), 1) == 30 and float(v) != 30:
+        return f"{float(v):.3f}".rstrip("0").rstrip(".")
+    return s
+
+
+def fmt_chg(v) -> str:
+    if v is None:
+        return "–"
+    n = float(v)
+    return ("+" if n >= 0 else "−") + f"{abs(n):.2f}%"
+
+
+# ---------------------------------------------------------------- 신호·점수 계산
+def eq1b(t: dict):
+    if t.get("eqPrice1B") is not None:
+        return num(t["eqPrice1B"])
+    if not t.get("totalSupply"):
+        return None
+    return num(t.get("price")) * (num(t["totalSupply"]) / 1e9)
+
+
+def turnover(t: dict):
+    if t.get("turnoverRatio") is not None:
+        return num(t["turnoverRatio"])
+    liq = num(t.get("liquidity"))
+    return num(t.get("volume24h")) / liq if liq > 0 else None
+
+
+def _round_half_up(x: float) -> int:
+    return int(math.floor(x + 0.5))
+
+
+def combo_ok(t: dict) -> bool:
+    """'✨ 통합 추천' 조건 — docs/app.js comboOk 와 같은 규칙."""
+    if is_stock_coin(t):
+        return False
+    if any((a or {}).get("type") == "delist" for a in t.get("announcements") or []):
+        return False
+    if num(t.get("liquidity")) < 100_000:
+        return False
+    if num(t.get("volume24h")) < 50_000:
+        return False
+    tr = turnover(t)
+    if tr is None or tr < 0.2:
+        return False
+    if num(t.get("change24h")) >= 25:
+        return False
+    return True
+
+
+def combo_parts(t: dict) -> dict:
+    """추천점수 + v2 가감점 = ✨ 통합점수 — docs/app.js comboParts 와 같은 규칙."""
+    bonus, why = 0, []
+    hv = t.get("holderChangePct")
+    if hv is not None:
+        if hv >= 5:
+            bonus += 6
+            why.append(f"👥 홀더 +{hv:.1f}%")
+        elif hv > 0:
+            bonus += 4
+            why.append(f"👥 홀더 +{hv:.1f}%")
+    vv = t.get("volChangePct")
+    if vv is not None:
+        if vv >= 50:
+            bonus += 6
+            why.append(f"📊 거래량 +{_round_half_up(vv)}%")
+        elif vv > 0:
+            bonus += 4
+            why.append(f"📊 거래량 +{_round_half_up(vv)}%")
+    tr = turnover(t)
+    if tr is not None:
+        if 0.2 <= tr <= 3:
+            bonus += 4
+            why.append(f"🔄 회전 {fmt_turnover(tr)}")
+        elif tr > 3:
+            bonus += 2
+            why.append(f"🔄 회전 {fmt_turnover(tr)} (과열)")
+    if num(t.get("liquidity")) >= 300_000:
+        bonus += 4
+        why.append("💧 유동성 탄탄")
+    sig = signal_key(t)
+    if sig == "buy":
+        bonus += 6
+        why.append("🟢 매수검토")
+    elif sig in ("chase", "careful"):
+        bonus -= 4
+        why.append(f"{SIGNAL_LBL[sig]} −4")
+    total = round(num((t.get("score") or {}).get("total")) + bonus, 1)
+    return {"total": total, "bonus": bonus, "why": why}
+
+
+def signal_reasons(t: dict) -> list[str]:
+    """신호 판정 이유를 사람이 읽는 문장으로 — docs/app.js getTradePlan 의 why 를 옮긴 것."""
+    key = signal_key(t)
+    liq = num(t.get("liquidity"))
+    chg = num(t.get("change24h"))
+    stock = is_stock_coin(t)
+    mcap = num(t.get("marketCap"))
+    eq = eq1b(t)
+    ratio = t.get("ratio")
+    cg_ratio = t.get("cgRatio")
+    ratio_pct = None if ratio is None else num(ratio) * 100
+    cg_pct = None if cg_ratio is None else num(cg_ratio) * 100
+    eff = max([v for v in (ratio_pct, cg_pct) if v is not None], default=None)
+    vm = num(t.get("volMcap")) or (num(t.get("volume24h")) / mcap if mcap > 0 else 0)
+    delist = any((a or {}).get("type") == "delist" for a in t.get("announcements") or [])
+    out: list[str] = []
+
+    if delist:
+        out.append("바이낸스가 제거(상장폐지) 예고 공지를 냈습니다. 거래 중단·가격 급락 위험이 있어 매수 판정에서 뺍니다.")
+    if not stock and liq < 100_000:
+        out.append(f"유동성 {fmt_usd(liq)} — $100,000 미만이라 슬리피지 부담이 커서 진입을 피하는 구간입니다.")
+
+    if key == "careful":
+        return out
+    if key == "chase":
+        out.append(f"24시간 {fmt_chg(chg)} 급등 구간입니다. 추격 매수 대신 눌림목을 기다리는 자리로 봅니다.")
+        return out
+
+    if stock or liq >= 300_000:
+        if vm >= 0.3 and -5 <= chg < 20:
+            out.append(f"거래량 유입/돌파 — 24시간 거래량이 시총의 {vm * 100:.0f}%이고 변동은 {fmt_chg(chg)}입니다.")
+        if -15 <= chg < 10 and eff is not None and eff <= 30 and eq is not None and eq <= 0.2:
+            src = f"유통비율 {pct1(eff)}%"
+            if cg_pct is not None and cg_pct > (ratio_pct or 0) + 0.05:
+                src = f"유통비율 CMC {pct1(ratio_pct)}% · CoinGecko {pct1(cg_pct)}%"
+            out.append(f"조용한 매집/조정 — {src}, 1B 환산가 {fmt_price(eq)}, 변동 {fmt_chg(chg)}로 저유통·저가격 조건 안에 있습니다.")
+        if chg <= -15 and (stock or liq >= 500_000):
+            out.append(f"급락 후 안정 — 24시간 {fmt_chg(chg)}. 지지를 확인한 뒤 소액 분할하는 자리로 봅니다.")
+        if key == "buy":
+            if not stock:
+                out.append(f"유동성 {fmt_usd(liq)} — $300,000 이상이라 슬리피지 부담이 작은 편입니다.")
+        else:
+            if (ratio_pct is not None and ratio_pct <= 30 and cg_pct is not None and cg_pct > 30
+                    and -15 <= chg < 10 and eq is not None and eq <= 0.2):
+                out.append(f"바이낸스(CMC) 유통은 {pct1(ratio_pct)}%지만 CoinGecko 유통이 {pct1(cg_pct)}%로 30%를 넘어, 매집 신호에서 뺐습니다.")
+            out.append("뚜렷한 진입 신호가 없는 상승·횡보 구간이라 관망으로 표시합니다.")
+    else:
+        out.append(f"유동성 {fmt_usd(liq)} ($100K~$300K) — 얇아서 관망으로 표시합니다.")
+    return out
+
+
+# ---------------------------------------------------------------- 페이지 내용
+def pick_coins(tokens: list[dict]) -> list[dict]:
+    """페이지를 만들 코인 — 유동성 $50K 이상 또는 핵심 기준 통과. 같은 심볼은 유동성 큰 쪽만."""
+    chosen: dict[str, dict] = {}
+    for t in tokens:
+        sym = str(t.get("symbol") or "").strip()
+        if not SIM_RE.match(sym):
+            continue                      # 한글·공백·기호 심볼은 URL 로 쓰기 나빠서 제외
+        liq = num(t.get("liquidity"))
+        eq = eq1b(t)
+        ratio = t.get("ratio")
+        core = ratio is not None and eq is not None and num(ratio) <= CORE_RATIO and eq <= CORE_EQ
+        if liq < MIN_LIQ and not core:
+            continue
+        key = sym.upper()
+        prev = chosen.get(key)
+        if prev is None or num(t.get("liquidity")) > num(prev.get("liquidity")):
+            chosen[key] = t
+    return sorted(chosen.values(), key=lambda t: t["symbol"].upper())
+
+
+def chain_text(t: dict) -> str:
+    chain = str(t.get("chain") or "")
+    return CHAIN_LBL.get(chain, chain or "체인 정보 없음")
+
+
+def days_text(t: dict) -> str:
+    d = t.get("days")
+    if d is None:
+        return ""
+    return f"상장 {int(d)}일 차" if d < 400 else f"상장 {int(d)}일"
+
+
+def exchange_rows(t: dict) -> list[tuple[str, str]]:
+    ex = t.get("exchanges") or {}
+    rows = []
+    for key, label in CEX_LBL:
+        modes = ex.get(key)
+        if not modes:
+            continue
+        txt = "·".join(MODE_LBL.get(m, m) for m in modes)
+        rows.append((label, txt))
+    return rows
+
+
+def stat_cells(t: dict) -> list[tuple[str, str, str]]:
+    ratio = t.get("ratio")
+    cg = t.get("cgRatio")
+    gap = t.get("gapRatio")
+    ratio_txt = "–" if ratio is None else pct1(num(ratio) * 100) + "%"
+    ratio_sub = "바이낸스(CMC) 기준"
+    if ratio is not None and cg is not None and abs(num(cg) * 100 - num(ratio) * 100) >= 0.05:
+        ratio_sub = f"CMC {pct1(num(ratio) * 100)}% · CoinGecko {pct1(num(cg) * 100)}%"
+    elif gap:
+        ratio_sub = f"CMC 기준 · 괴리 {pct1(num(gap) * 100)}%p"
+    eq = eq1b(t)
+    combo = combo_parts(t)
+    ex = exchange_rows(t)
+    return [
+        ("현재가", fmt_price(t.get("price")), "개당 가격(USD)"),
+        ("24시간 변동", fmt_chg(t.get("change24h")), "직전 스냅샷 대비"),
+        ("추천점수", f"{num((t.get('score') or {}).get('total')):.0f}점", "신규성·저유통·저가격·호재 가점"),
+        ("✨ 통합점수", f"{combo['total']:.0f}점", "추천점수 + 수급·회전 가감"),
+        ("매수 신호", SIGNAL_LBL.get(signal_key(t), "–"), "진입 시점 판정"),
+        ("유통비율", ratio_txt, ratio_sub),
+        ("1B 환산가", fmt_price(eq), "가격 × 총발행량 ÷ 10억"),
+        ("시총", fmt_usd(t.get("marketCap")), "유통량 × 가격"),
+        ("FDV", fmt_usd(t.get("fdv")), "총발행량 × 가격"),
+        ("유동성", fmt_usd(t.get("liquidity")), "알파 풀 유동성"),
+        ("24h 거래량", fmt_usd(t.get("volume24h")), "회전 " + fmt_turnover(turnover(t))),
+        ("상장 거래소", f"{len(ex)}곳" if ex else "–", "현물·선물 구분은 아래"),
+    ]
+
+
+def faq_items(t: dict) -> list[tuple[str, str]]:
+    sym = t["symbol"].upper()
+    name = t.get("name") or sym
+    ts = t.get("totalSupply")
+    circ = t.get("circulatingSupply")
+    ratio = t.get("ratio")
+    eq = eq1b(t)
+    price = num(t.get("price"))
+    liq = num(t.get("liquidity"))
+
+    # 1) 유통량 · 1B 환산 가격
+    parts = []
+    if ts:
+        parts.append(f"총발행량은 {ts:,.0f}개(10억 개 기준 {ts / 1e9:.2f}B)")
+    if circ:
+        parts.append(f"유통량은 {circ:,.0f}개")
+    if ratio is not None:
+        parts.append(f"유통비율은 {pct1(num(ratio) * 100)}%")
+    if t.get("cgRatio") is not None and ratio is not None and abs(num(t['cgRatio']) * 100 - num(ratio) * 100) >= 0.05:
+        parts.append(f"CoinGecko 기준 유통비율은 {pct1(num(t['cgRatio']) * 100)}%로 출처에 따라 차이가 있습니다")
+    a1 = (", ".join(parts) + ". ") if parts else ""
+    if eq is not None and price > 0:
+        mult = eq / price
+        a1 += (f"1B(10억 개) 환산 가격은 {fmt_price(eq)}로, 실제 개당 가격 {fmt_price(price)}의 약 {mult:.2f}배입니다. "
+               f"총발행량이 {ts / 1e9:.2f}B이기 때문에 발행량이 10억 개인 코인과 같은 잣대로 비교하려고 환산한 값입니다. "
+               if ts else f"1B 환산 가격은 {fmt_price(eq)}입니다. ")
+        a1 += "이 사이트는 유통비율 25% 이하이면서 1B 환산 가격 $0.20 이하인 코인을 '핵심 기준'으로 봅니다."
+    else:
+        a1 += "유통량·총발행량이 아직 집계되지 않아 1B 환산 가격을 계산하지 못했습니다."
+
+    # 2) 매수/관망 기준
+    key = signal_key(t)
+    why = signal_reasons(t)
+    a2 = (f"{label_of(t)}의 현재 신호는 {SIGNAL_LBL.get(key, '–')}입니다. " + " ".join(why) + " "
+          "판정 기준은 ① 유동성 $100,000 미만이거나 제거 예고면 ⛔ 주의 ② 24시간 +25% 이상 급등이면 🔥 추격금지 "
+          "③ 유동성 $300,000 이상에서 거래량 유입·저유통 매집·급락 후 안정 중 하나면 🟢 매수검토, 나머지는 🟡 관망입니다. "
+          f"여기에 통합 추천은 회전율 0.2배 이상·24시간 거래량 $50,000 이상 같은 조건을 더 봅니다. "
+          f"가격이 계속 움직이므로 판단은 스크리너에서 실시간 값으로 다시 확인하는 것을 권합니다.")
+
+    out = [(f"{sym} 유통량과 1B 환산 가격은?", a1),
+           (f"{sym} 지금 매수·관망 기준은?", a2)]
+    ex = exchange_rows(t)
+    if ex:
+        out.append((f"{sym} 상장 거래소는 어디인가요?",
+                    f"{label_of(t)}는 " + ", ".join(f"{lbl}({mode})" for lbl, mode in ex)
+                    + "에서 거래됩니다. 국내 거래소(업비트·빗썸·코인원)에 있으면 김치 프리미엄과 급등이, "
+                      "글로벌 거래소에만 있으면 숏 스퀴즈성 움직임이 나오는 경우가 많아 이 사이트는 상장 거래소를 함께 보여 줍니다."))
+    if liq:
+        out.append((f"{sym} 유동성과 회전율은?",
+                    f"알파 풀 유동성은 {fmt_usd(liq)}입니다. 24시간 거래량은 {fmt_usd(t.get('volume24h'))}로 "
+                    f"유동성 대비 회전율은 {fmt_turnover(turnover(t))}입니다. "
+                    "$100,000 미만이면 슬리피지가 크고, $300,000 이상이면 소액 분할 매매에 무리가 적은 편으로 봅니다."))
+    return out
+
+
+def related(t: dict, coins: list[dict], n: int = 6) -> list[dict]:
+    """같은 체인 → 비슷한 점수 순으로 관련 코인 (내부 링크·크롤 경로)."""
+    me = t["symbol"].upper()
+    score = num((t.get("score") or {}).get("total"))
+    pool = [c for c in coins if c["symbol"].upper() != me]
+    same = [c for c in pool if c.get("chain") == t.get("chain")]
+    same.sort(key=lambda c: abs(num((c.get("score") or {}).get("total")) - score))
+    picked = same[:n // 2]
+    rest = [c for c in pool if c not in picked]
+    rest.sort(key=lambda c: -num(c.get("liquidity")))
+    for c in rest:
+        if len(picked) >= n:
+            break
+        picked.append(c)
+    return picked[:n]
+
+
+def esc(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def display_name(t: dict) -> str:
+    """이름이 심볼과 같으면(EVAA 등) 이름을 따로 적지 않는다 — 'EVAA (EVAA)' 를 피한다."""
+    sym = str(t.get("symbol") or "").upper()
+    name = str(t.get("name") or "").strip()
+    return "" if name.upper() == sym else name
+
+
+def label_of(t: dict) -> str:
+    sym = str(t.get("symbol") or "").upper()
+    name = display_name(t)
+    return f"{sym} ({name})" if name else sym
+
+
+def update_index_link(coins: list[dict], as_of_kst: str) -> bool:
+    """docs/index.html 푸터의 '코인 전체 색인' 링크 하나를 최신 종목 수로 교체한다.
+
+    메인 화면은 심플하게 두고, 종목별 페이지로 가는 길은 /coin/ 색인 한 곳으로 모은다.
+    """
+    if not INDEX.exists():
+        return False
+    txt = INDEX.read_text(encoding="utf-8")
+    if MARK_S not in txt or MARK_E not in txt:
+        return False
+    link = f'<a href="/coin/" title="알파코인 종목별 분석 페이지 전체 보기">코인 전체 색인 <b>{len(coins)}</b>종목</a>'
+    new = re.sub(MARK_S + r".*?" + MARK_E, MARK_S + link + MARK_E, txt, flags=re.S)
+    if new != txt:
+        INDEX.write_text(new, encoding="utf-8")
+        return True
+    return False
+
+
+def write_coin_pages_meta(alpha_path: Path, symbols: list[str]) -> None:
+    """alpha.json meta.coinPages — 화면(app.js)이 '이 코인은 개별 페이지가 있다'를 아는 유일한 근거."""
+    path = Path(alpha_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    meta = data.setdefault("meta", {})
+    if meta.get("coinPages") == symbols:
+        return
+    meta["coinPages"] = symbols
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def note_block(t: dict) -> str:
+    """공지(제거 예고·이벤트)가 있으면 눈에 띄게."""
+    items = []
+    for a in t.get("announcements") or []:
+        if not isinstance(a, dict) or not a.get("title"):
+            continue
+        tag = {"delist": "⚠️ 제거 예고", "event": "🎉 이벤트", "listing": "📢 공지"}.get(a.get("type"), "📢 공지")
+        link = a.get("url")
+        title = esc(a["title"])
+        items.append(f'<li><span class="tag">{tag}</span> '
+                     + (f'<a href="{esc(link)}" target="_blank" rel="noopener nofollow">{title}</a>' if link else title)
+                     + "</li>")
+    if not items:
+        return ""
+    return f'<section class="card"><h2>📢 바이낸스 공지</h2><ul class="notices">{"".join(items)}</ul></section>'
+
+
+def highlight_block(t: dict) -> str:
+    hl = t.get("highlight") or {}
+    if not hl:
+        return ""
+    rows = []
+    if hl.get("backer"):
+        rows.append(f"<p><b>🏢 백커·파트너</b> {esc(hl['backer'])}</p>")
+    if hl.get("note"):
+        rows.append(f"<p>{esc(hl['note'])}</p>")
+    src = ""
+    if hl.get("link"):
+        src = (f' · <a href="{esc(hl["link"])}" target="_blank" rel="noopener nofollow">출처 보기</a>')
+    when = f'<p class="dim">웹에서 확인한 내용 · 확인일 {esc(hl.get("checked") or "–")}{src}</p>'
+    return f'<section class="card"><h2>🏢 백커·이벤트</h2>{"".join(rows)}{when}</section>'
+
+
+def promo_block(t: dict, dup: bool = False) -> str:
+    sym = t["symbol"].upper()
+    deep = f"{SITE}/?coin={sym}"
+    if dup and t.get("contract"):
+        deep += f"&c={t['contract']}"          # 같은 심볼이 둘 이상이면 계약 주소로 구분
+    blog = "".join(
+        f'<li><a href="{esc(url)}" target="_blank" rel="noopener">{esc(title)}</a></li>' for url, title in BLOG_POSTS
+    )
+    return f"""<section class="card cta" id="cta">
+  <h2>{esc(sym)} 더 보기</h2>
+  <p class="cta-lead">숫자는 6시간마다 갱신되는 스냅샷입니다. 아래 버튼을 누르면 스크리너가 열리면서 <b>{esc(sym)}</b> 상세 창이 바로 뜹니다(실시간 시세로 다시 계산).</p>
+  <a class="btn primary" href="{esc(deep)}">🪙 스크리너에서 {esc(sym)} 열기</a>
+  <div class="cta-cols">
+    <div>
+      <h3>📄 관련 실전 글</h3>
+      <ul class="links">{blog}</ul>
+    </div>
+    <div>
+      <h3>💧 바이낸스 Web3 지갑</h3>
+      <p class="dim">레퍼럴 코드 <b>FJ42B7BW</b> · 스왑·거래 수수료 최대 10% 할인</p>
+      <a class="btn ghost" href="{esc(REF_WEB3_URL)}" target="_blank" rel="noopener noreferrer sponsored">Web3 지갑 열기 / 가입하기 ↗</a>
+    </div>
+  </div>
+</section>"""
+
+
+def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str) -> str:
+    sym = t["symbol"].upper()
+    dups = sum(1 for c in coins if c["symbol"].upper() == sym) > 1
+    name = display_name(t) or sym
+    purpose_short = t.get("purposeShort") or ""
+    purpose_detail = t.get("purposeDetail") or ""
+    canonical = f"{SITE}/coin/{sym}/"
+    icon = t.get("icon") or ""
+    icon_abs = f"{SITE}/{icon}" if icon else ""
+    score = num((t.get("score") or {}).get("total"))
+    combo = combo_parts(t)
+    key = signal_key(t)
+    label = label_of(t)
+    title = f"{label} 가격·유통량·매수 신호 분석 | {SITE_NAME}"
+    desc_bits = [f"{label} {fmt_price(t.get('price'))}", fmt_chg(t.get("change24h"))]
+    if t.get("ratio") is not None:
+        desc_bits.append(f"유통비율 {pct1(num(t['ratio']) * 100)}%")
+    if eq1b(t) is not None:
+        desc_bits.append(f"1B 환산가 {fmt_price(eq1b(t))}")
+    desc_bits.append(f"추천점수 {score:.0f} · {SIGNAL_LBL.get(key, '')}")
+    desc = (", ".join(desc_bits) + f". {as_of_kst} 스냅샷 기준 가격·유통량·시총·FDV·유동성·상장 거래소와 "
+            "매수·관망 판정 이유를 한 페이지에 정리했습니다. 투자 권유가 아닌 개인 기준 기록입니다.")
+    desc = re.sub(r"\s+", " ", desc)[:200]
+
+    cells = "".join(
+        f'<div class="cell"><span class="k">{esc(k)}</span><b class="v">{esc(v)}</b><span class="s">{esc(s)}</span></div>'
+        for k, v, s in stat_cells(t)
+    )
+    ex = exchange_rows(t)
+    ex_html = ""
+    if ex:
+        ex_html = ('<div class="ex-row"><span class="k">상장 거래소</span>'
+                   + "".join(f'<span class="chip">{esc(lbl)} <i>{esc(mode)}</i></span>' for lbl, mode in ex)
+                   + "</div>")
+    class_note = ""
+    if is_stock_coin(t):
+        class_note = '<p class="dim">📈 Ondo가 발행한 토큰화 주식·ETF입니다. 유동성 조건은 신호 판정에서 제외합니다.</p>'
+    combo_note = ""
+    if not combo_ok(t):
+        combo_note = ('<p class="dim">통합 추천 조건(일반 코인 · 유동성 $100K↑ · 24h 거래량 $50K↑ · 회전 0.2x↑ · '
+                      '24h +25% 미만) 밖이라 ✨ 통합점수는 참고용입니다.</p>')
+    elif combo["why"]:
+        combo_note = '<p class="dim">✨ 가감 근거 — ' + esc(" · ".join(combo["why"])) + "</p>"
+
+    faqs = faq_items(t)
+    faq_html = "".join(
+        f'<div class="faq"><h3>Q. {esc(q)}</h3><p>A. {esc(a)}</p></div>' for q, a in faqs
+    )
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "알파코인 스크리너", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "코인 전체 색인", "item": SITE + "/coin/"},
+        {"@type": "ListItem", "position": 3, "name": label, "item": canonical},
+    ]}
+    rel = related(t, coins)
+    rel_html = "".join(
+        f'<li><a href="/coin/{esc(c["symbol"].upper())}/"><b>{esc(c["symbol"].upper())}</b> '
+        f'<span class="dim">{esc(c.get("name") or "")}</span></a></li>' for c in rel
+    )
+    reasons = "".join(f"<li>{esc(r)}</li>" for r in signal_reasons(t)) or "<li>판정 이유를 계산하지 못했습니다.</li>"
+    meta_line = " · ".join(x for x in (chain_text(t), purpose_short, days_text(t)) if x)
+    contract = t.get("contract") or ""
+    website = t.get("website") or ""
+    listed = str(t.get("listedAt") or "")[:10]
+
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{esc(SITE_NAME)}">
+<meta property="og:title" content="{esc(label)} 가격·유통량·매수 신호">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+{f'<meta property="og:image" content="{esc(icon_abs)}">' if icon_abs else ''}
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="../page.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "6a017100f631479d8bfb5718d222a14b"}}'></script>
+<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/"><span class="logo">◆</span><span><b>{esc(SITE_NAME)}</b><i>바이낸스 알파 개인 기준 스크리너</i></span></a>
+    <a class="nav-btn" href="/coin/">코인 전체 색인</a>
+  </div>
+</header>
+<main>
+  <nav class="crumb"><a href="/">스크리너</a><span>›</span><a href="/coin/">코인 전체 색인</a><span>›</span><b>{esc(sym)}</b></nav>
+
+  <section class="hero card">
+    <div class="hero-top">
+      {f'<img class="ico" src="/{esc(icon)}" alt="{esc(name)} 아이콘" width="56" height="56" loading="eager">' if icon else '<span class="ico none">◆</span>'}
+      <div class="hero-txt">
+        <h1>{esc(label)} 가격·유통량·매수 신호</h1>
+        <p class="meta">{esc(meta_line)}</p>
+      </div>
+    </div>
+    <div class="price-row">
+      <strong class="price">{esc(fmt_price(t.get('price')))}</strong>
+      <span class="chg {'up' if num(t.get('change24h')) >= 0 else 'down'}">{esc(fmt_chg(t.get('change24h')))} <i>24h</i></span>
+    </div>
+    <div class="badges">
+      <span class="sig sig-{esc(key)}">{esc(SIGNAL_LBL.get(key, '–'))}</span>
+      <span class="pill">추천점수 <b>{score:.0f}</b></span>
+      <span class="pill combo{' minus' if combo['bonus'] < 0 else ''}">✨ 통합점수 <b>{combo['total']:.0f}</b></span>
+    </div>
+    {class_note}
+    <p class="asof">{esc(as_of_kst)} 스냅샷 기준 · 투자 권유가 아닌 개인 기준 기록입니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>핵심 수치</h2>
+    <div class="grid">{cells}</div>
+    {ex_html}
+    {combo_note}
+  </section>
+
+  <section class="card">
+    <h2>{esc(sym)} 코인 설명</h2>
+    {f'<p class="lead">{esc(purpose_short)}</p>' if purpose_short else ''}
+    {f'<p>{esc(purpose_detail)}</p>' if purpose_detail else ''}
+    <ul class="spec">
+      <li><span class="k">체인</span><b>{esc(chain_text(t))}</b></li>
+      {f'<li><span class="k">분류</span><b>{esc(t.get("category"))}</b></li>' if t.get('category') else ''}
+      {f'<li><span class="k">상장일</span><b>{esc(listed)} ({esc(days_text(t))})</b></li>' if listed else ''}
+      {f'<li><span class="k">계약 주소</span><b class="mono">{esc(contract)}</b></li>' if contract else ''}
+      {f'<li><span class="k">공식 사이트</span><b><a href="{esc(website)}" target="_blank" rel="noopener nofollow">바로 가기 ↗</a></b></li>' if website else ''}
+    </ul>
+  </section>
+
+  {note_block(t)}
+  {highlight_block(t)}
+
+  <section class="card">
+    <h2>매수·관망 판정과 이유</h2>
+    <p><b class="sig-inline sig-{esc(key)}">{esc(SIGNAL_LBL.get(key, '–'))}</b> — 아래는 이 사이트가 정한 기준으로 계산한 이유입니다.</p>
+    <ul class="reasons">{reasons}</ul>
+    <details class="rules">
+      <summary>판정 기준 보기</summary>
+      <ul>
+        <li>⛔ 주의 — 바이낸스 제거(상장폐지) 예고 공지가 있거나 유동성 $100,000 미만</li>
+        <li>🔥 추격금지 — 24시간 +25% 이상 급등</li>
+        <li>🟢 매수검토 — 유동성 $300,000 이상에서 ① 24시간 거래량÷시총 30% 이상 ② 유통비율 30% 이하·1B 환산가 $0.20 이하의 조정 구간 ③ -15% 이하 급락 후 안정 중 하나</li>
+        <li>🟡 관망 — 위 어디에도 걸리지 않는 상승·횡보 구간</li>
+        <li>점수 — 신규성 35 + 저유통 35 + 저가격·가성비 30 + 호재 가점(거래량·에어드랍·TGE·핫·백커)</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>자주 묻는 질문</h2>
+    {faq_html}
+  </section>
+
+  {promo_block(t, dups)}
+
+  <section class="card">
+    <h2>함께 보면 좋은 코인</h2>
+    <ul class="rel">{rel_html}</ul>
+  </section>
+
+  <footer class="foot">
+    <p>{esc(label)} 페이지는 바이낸스 알파 공개 API의 {esc(as_of_kst)} 스냅샷으로 만들었습니다. 가격·유통량은 계속 바뀌므로 <a href="/?coin={esc(sym)}">스크리너에서 실시간 값</a>을 확인하세요. 점수·신호는 이 사이트가 정한 개인 기준의 계산 결과이고 바이낸스의 공식 평가가 아니며, <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
+    <nav class="foot-nav">
+      <a href="/">알파코인 스크리너</a>
+      <a href="/coin/">코인 전체 색인</a>
+      <a href="https://mohading.com/">모하딩 홈</a>
+      <a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a>
+      <a href="https://stock.mohading.com/">주식 스크리너</a>
+      <a href="https://mohading.com/disclaimer.html">투자 유의사항</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>
+"""
+
+
+def index_html(coins: list[dict], as_of_kst: str) -> str:
+    rows = []
+    for t in sorted(coins, key=lambda x: -num(x.get("liquidity"))):
+        sym = t["symbol"].upper()
+        key = signal_key(t)
+        rows.append(
+            f'<tr><td><a href="/coin/{esc(sym)}/"><b>{esc(sym)}</b></a></td><td class="nm">{esc(display_name(t))}</td>'
+            f'<td class="num">{esc(fmt_price(t.get("price")))}</td>'
+            f'<td class="num {"up" if num(t.get("change24h")) >= 0 else "down"}">{esc(fmt_chg(t.get("change24h")))}</td>'
+            f'<td><span class="sig sig-{esc(key)} sm">{esc(SIGNAL_LBL.get(key, "–"))}</span></td>'
+            f'<td class="num">{num((t.get("score") or {}).get("total")):.0f}</td>'
+            f'<td class="num">{esc(pct1(num(t["ratio"]) * 100) + "%" if t.get("ratio") is not None else "–")}</td>'
+            f'<td class="num">{esc(fmt_usd(t.get("liquidity")))}</td></tr>'
+        )
+    title = f"알파코인 전체 코인 색인 — 종목별 가격·유통량·매수 신호 ({len(coins)}종목)"
+    desc = (f"바이낸스 알파코인 {len(coins)}종목의 가격·유통비율·1B 환산가·매수 신호를 종목별 페이지로 정리했습니다. "
+            f"{as_of_kst} 스냅샷 기준. 투자 권유가 아닌 개인 기준 기록입니다.")
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage",
+          "name": "알파코인 전체 코인 색인", "url": SITE + "/coin/",
+          "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE + "/"}}
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{esc(SITE)}/coin/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(SITE)}/coin/">
+<link rel="stylesheet" href="page.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/"><span class="logo">◆</span><span><b>{esc(SITE_NAME)}</b><i>바이낸스 알파 개인 기준 스크리너</i></span></a>
+    <a class="nav-btn" href="/">스크리너로 가기</a>
+  </div>
+</header>
+<main>
+  <nav class="crumb"><a href="/">스크리너</a><span>›</span><b>코인 전체 색인</b></nav>
+  <section class="hero card">
+    <h1>알파코인 전체 코인 색인</h1>
+    <p class="meta">바이낸스 알파 활성 코인 중 유동성 $50,000 이상이거나 핵심 기준(유통 25% 이하·1B 환산가 $0.20 이하)을 통과한 {len(coins)}종목</p>
+    <p class="asof">{esc(as_of_kst)} 스냅샷 기준 · 종목 이름을 누르면 개별 페이지로 갑니다.</p>
+  </section>
+  <section class="card">
+    <div class="table-wrap"><table class="list">
+      <thead><tr><th>코인</th><th>이름</th><th class="num">가격</th><th class="num">24h</th><th>신호</th><th class="num">점수</th><th class="num">유통</th><th class="num">유동성</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody>
+    </table></div>
+  </section>
+  <footer class="foot">
+    <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 페이지를 만들지 않습니다(검색·크롤 품질 관리). 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
+    <nav class="foot-nav"><a href="/">알파코인 스크리너</a><a href="https://mohading.com/">모하딩 홈</a><a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a></nav>
+  </footer>
+</main>
+</body>
+</html>
+"""
+
+
+PAGE_CSS = """:root{
+  color-scheme:light;
+  --bg:#f4f5f8;--card:#fff;--chip:#eef0f4;--ink:#0f1620;--ink2:#33404f;--muted:#68737f;
+  --line:#e4e7ec;--accent:#b58200;--accent2:#f0b90b;--accent-soft:#fff7dd;--accent-line:#f6e2a6;
+  --topbar:rgba(255,255,255,.94);--ok:#0b7a53;--ok-soft:#e7f6ef;--warn:#b45309;--warn-soft:#fff3e2;
+  --bad:#b91c1c;--up:#d92b2b;--down:#2563eb;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px rgba(16,24,40,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;--bg:#0b0f16;--card:#141a24;--chip:#1d2531;--ink:#eef2f7;--ink2:#c3ccd8;
+  --muted:#8d99a8;--line:#232c39;--accent:#f0b90b;--accent-soft:#2a2310;--accent-line:#4a3b0d;
+  --topbar:rgba(11,15,22,.93);--ok:#4ade80;--ok-soft:#0f2a1e;--warn:#fbbf24;--warn-soft:#2b2110;
+  --bad:#f87171;--up:#ff6b6b;--down:#6aa8ff;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",'Noto Sans KR',Roboto,sans-serif;font-size:15.5px;line-height:1.6;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p,ul{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.dim{color:var(--muted);font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all;font-weight:500}
+.topbar{position:sticky;top:0;z-index:20;background:var(--topbar);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:920px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent2);color:#0b1220;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.brand b{display:block;font-size:15.5px;letter-spacing:-.01em}
+.brand i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-btn{font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
+.crumb{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);padding:4px 2px 12px;flex-wrap:wrap}
+.crumb b{color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h2{font-size:16.5px;letter-spacing:-.01em;margin-bottom:12px}
+.hero{padding:20px}
+.hero-top{display:flex;gap:14px;align-items:center}
+.ico{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--chip);flex:0 0 auto}
+.ico.none{display:grid;place-items:center;color:var(--accent);font-size:24px}
+.hero h1{font-size:21px;line-height:1.3;letter-spacing:-.02em}
+.meta{font-size:13px;color:var(--muted);margin-top:4px}
+.price-row{display:flex;align-items:baseline;gap:12px;margin-top:14px;flex-wrap:wrap}
+.price{font-size:32px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chg{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.chg i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
+.up{color:var(--up)}.down{color:var(--down)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--ink2)}
+.pill b{font-weight:750}
+.pill.combo{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.pill.combo.minus{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.sig{font-size:13px;font-weight:750;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.sig.sm{font-size:11.5px;padding:3px 8px}
+.sig-buy{background:var(--ok-soft);color:var(--ok)}
+.sig-watch{background:var(--chip);color:var(--ink2)}
+.sig-chase{background:var(--warn-soft);color:var(--warn)}
+.sig-careful{background:#fde8e8;color:var(--bad)}
+@media (prefers-color-scheme:dark){.sig-careful{background:#2a1414}}
+.sig-inline{display:inline-block;padding:2px 9px;border-radius:999px}
+.asof{font-size:12.5px;color:var(--muted);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cell{background:var(--chip);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cell .k{font-size:11.5px;color:var(--muted)}
+.cell .v{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;word-break:break-word}
+.cell .s{font-size:10.5px;color:var(--muted);line-height:1.35}
+.ex-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.ex-row .k{font-size:11.5px;color:var(--muted);margin-right:2px}
+.chip{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.chip i{font-style:normal;font-size:10.5px;opacity:.8}
+.grid+.dim,#combo-note{margin-top:10px}
+.lead{font-weight:700;font-size:16px;margin-bottom:6px}
+.card p+.spec,.card ul+.spec{margin-top:12px}
+.spec{list-style:none;padding:0;display:grid;gap:6px;margin-top:12px;font-size:13.5px}
+.spec .k{display:inline-block;min-width:78px;color:var(--muted)}
+.notices{list-style:none;padding:0;display:grid;gap:8px;font-size:13.5px}
+.notices .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.reasons{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px}
+.reasons li{position:relative;padding-left:16px;font-size:14px;color:var(--ink2)}
+.reasons li:before{content:"·";position:absolute;left:4px;color:var(--accent);font-weight:900}
+.rules{margin-top:14px;font-size:13.5px;color:var(--ink2)}
+.rules summary{cursor:pointer;color:var(--accent);font-weight:650}
+.rules ul{margin-top:8px;padding-left:18px;display:grid;gap:4px}
+.faq{padding:12px 0;border-top:1px solid var(--line)}
+.faq:first-of-type{border-top:0;padding-top:0}
+.faq h3{font-size:14.5px;margin-bottom:5px}
+.faq p{font-size:14px;color:var(--ink2)}
+.cta h2{margin-bottom:8px}
+.cta-lead{font-size:14px;color:var(--ink2)}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:750;font-size:14.5px;text-align:center}
+.btn.primary{background:var(--accent2);color:#0b1220;margin-top:12px;width:100%}
+.btn.ghost{border:1px solid var(--line);background:var(--card);margin-top:6px}
+.cta-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.cta-cols h3{font-size:13.5px;margin-bottom:6px;color:var(--ink2)}
+.links{list-style:none;padding:0;display:grid;gap:5px;font-size:13.5px}
+.links a{color:var(--accent)}
+.rel{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;gap:6px;align-items:baseline;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--chip)}
+.table-wrap{overflow-x:auto}
+.list{width:100%;border-collapse:collapse;font-size:13px}
+.list th,.list td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.list th{font-size:11.5px;color:var(--muted);font-weight:650;position:sticky;top:0;background:var(--card)}
+.list td.nm{color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.list th.num,.list td.num{text-align:right}
+.foot{padding:6px 4px 20px;font-size:12.5px;color:var(--muted)}
+.foot p{margin-bottom:10px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:10px}
+.foot-nav a{color:var(--ink2)}
+@media (max-width:720px){
+  main{padding:10px 12px 32px}
+  .card{padding:15px;border-radius:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero h1{font-size:18.5px}
+  .price{font-size:27px}
+  .cta-cols{grid-template-columns:1fr}
+  .brand i{display:none}
+  .cell .v{font-size:14px}
+}
+"""
+
+
+# ---------------------------------------------------------------- 사이트맵
+LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
+
+
+def build_sitemap(coin_urls: list[tuple[str, str]], day: str) -> str:
+    """기존 sitemap.xml 을 살리고(/coin/ 이외 항목은 그대로) 코인 URL 을 다시 채운다.
+
+    병렬 작업(다른 작업이 robots.txt·sitemap.xml 기본본을 추가)과 부딪히지 않도록,
+    이미 있는 항목은 순서·문구를 유지하고 없는 항목만 덧붙인다.
+    """
+    keep: list[str] = []
+    seen: set[str] = set()
+    if SITEMAP.exists():
+        txt = SITEMAP.read_text(encoding="utf-8")
+        for block in re.findall(r"<url>.*?</url>", txt, re.S):
+            m = LOC_RE.search(block)
+            if not m:
+                continue
+            loc = m.group(1)
+            if "/coin/" in loc:
+                continue                       # 코인 URL 은 이번 생성 결과로 새로 채운다
+            if loc in seen:
+                continue
+            seen.add(loc)
+            keep.append(block.strip())
+    if SITE + "/" not in seen:
+        keep.insert(0, f"<url><loc>{SITE}/</loc><lastmod>{day}</lastmod><changefreq>hourly</changefreq></url>")
+    blocks = keep + [
+        f"<url><loc>{loc}</loc><lastmod>{lm}</lastmod><changefreq>daily</changefreq></url>"
+        for loc, lm in coin_urls
+    ]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  '
+            + "\n  ".join(blocks) + "\n</urlset>\n")
+
+
+# ---------------------------------------------------------------- 실행
+def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> dict:
+    t0 = time.time()
+    data = json.loads(Path(alpha_path).read_text(encoding="utf-8"))
+    meta = data.get("meta") or {}
+    tokens = data.get("tokens") or []
+    as_of = str(meta.get("as_of") or "")
+    as_of_kst = str(meta.get("as_of_kst") or as_of[:16].replace("T", " ") + " KST")
+    day = as_of[:10] or time.strftime("%Y-%m-%d")
+
+    coins = pick_coins(tokens)
+    out_dir = Path(docs) / "coin"
+    if not check:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "page.css").write_text(PAGE_CSS, encoding="utf-8")
+
+    keep = set()
+    for t in coins:
+        sym = t["symbol"].upper()
+        target = out_dir / sym
+        keep.add(sym)
+        if not check:
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "index.html").write_text(page_html(t, coins, as_of, as_of_kst), encoding="utf-8")
+    if not check:
+        (out_dir / "index.html").write_text(index_html(coins, as_of_kst), encoding="utf-8")
+        update_index_link(coins, as_of_kst)
+        write_coin_pages_meta(alpha_path, sorted(t["symbol"].upper() for t in coins))
+        # 없어진 코인(상장폐지·유동성 하락)의 페이지 정리
+        for d in out_dir.iterdir():
+            if d.is_dir() and d.name not in keep:
+                for f in d.iterdir():
+                    f.unlink()
+                d.rmdir()
+
+        urls = [(f"{SITE}/coin/", day)] + [
+            (f"{SITE}/coin/{t['symbol'].upper()}/", day) for t in coins
+        ]
+        SITEMAP.write_text(build_sitemap(urls, day), encoding="utf-8")
+
+    return {"pages": len(coins), "listed": len(coins), "urls": len(coins) + 2,
+            "sec": time.time() - t0, "as_of": as_of_kst}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="파일을 쓰지 않고 결과만 확인")
+    ap.add_argument("--alpha", default=str(ALPHA))
+    args = ap.parse_args()
+    st = build(Path(args.alpha), DOCS, check=args.check)
+    print(f"코인 페이지 {st['pages']}장 · 전체 색인 {st['listed']}종목 · 사이트맵 {st['urls']}개 URL "
+          f"· {st['sec']:.2f}초 ({st['as_of']})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
