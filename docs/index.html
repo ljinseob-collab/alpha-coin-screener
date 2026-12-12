@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261212c">
+<link rel="stylesheet" href="style.css?v=20261212d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 
 <!-- Google tag (gtag.js) -->
@@ -72,6 +72,16 @@
         <p class="notice-sub notice-src">출처: 바이낸스 알파 공개 API · 6시간 스냅샷 + 화면에서 바로 실시간 새로고침 · 코인 설명·공식 사이트는 공식 문서/CoinMarketCap에서 확인한 내용입니다</p>
       </div>
     </div>
+  </section>
+
+  <!-- 🔥 오늘의 매수검토 TOP 3 — app.js 의 renderHook() 이 채운다 -->
+  <section class="hook" id="hook" aria-label="오늘의 매수검토 TOP 3" hidden>
+    <div class="hook-head">
+      <h2 class="hook-t">🔥 오늘의 매수검토 TOP 3</h2>
+      <span class="hook-sub" id="hook-sub">🟢 매수검토 · ✨ 통합점수 상위</span>
+      <a class="hook-link" href="https://mohading.tistory.com/74" target="_blank" rel="noopener">실전 +1,632% 나온 기준 보기 ↗</a>
+    </div>
+    <div class="hook-list" id="hook-list"></div>
   </section>
 
   <section class="stats" aria-label="요약">
@@ -324,7 +334,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261212d"></script>
 <script>
   /* 바이낸스 레퍼럴 링크 클릭을 GA4 이벤트로 기록 */
   (function () {
