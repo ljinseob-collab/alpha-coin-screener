@@ -622,6 +622,14 @@
     };
   }
 
+  // '최신 상장 순'도 신규성 점수와 같은 기준(최초 상장일)으로 섮는다(2026-12-12)
+  function ageDays(t) {
+    if (num(t.relistDays) >= RELIST_MIN_DAYS && t.firstDays !== null && t.firstDays !== undefined) {
+      return num(t.firstDays);
+    }
+    return t.days === null || t.days === undefined ? null : num(t.days);
+  }
+
   function sinceHtml(t) {
     const rl = relistInfo(t);
     if (!rl) return fmtDays(t.days);
@@ -1222,7 +1230,7 @@
       vol: (x, y) => y.volume24h - x.volume24h,
       mcap: (x, y) => y.marketCap - x.marketCap,
     }[state.sort];
-    a.sort(state.sort === "new" ? (x, y) => (x.days ?? 1e9) - (y.days ?? 1e9) : cmp);
+    a.sort(state.sort === "new" ? (x, y) => (ageDays(x) ?? 1e9) - (ageDays(y) ?? 1e9) : cmp);
     return a;
   }
 

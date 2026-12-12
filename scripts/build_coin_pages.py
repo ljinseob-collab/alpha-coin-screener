@@ -308,7 +308,7 @@ def days_text(t: dict) -> str:
         return ""
     base = f"상장 {int(d)}일 차" if d < 400 else f"상장 {int(d)}일"
     if relist:
-        base = f"최초 {base} (알파 재상장 {int(t.get('days') or 0)}일)"
+        base = f"최초 {'상장'} {int(d)}일 차 · 알파 재상장 {int(t.get('days') or 0)}일"
     return base
 
 
