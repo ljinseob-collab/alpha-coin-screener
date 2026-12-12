@@ -525,9 +525,11 @@ def promo_block(t: dict, dup: bool = False) -> str:
 </section>"""
 
 
-def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str) -> str:
+def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
+              dup_syms: set[str] | None = None) -> str:
     sym = t["symbol"].upper()
-    dups = sum(1 for c in coins if c["symbol"].upper() == sym) > 1
+    # 같은 심볼이 둘 이상(활성 코인 전체 기준)이면 계약 주소로 구분해야 스크리너가 맞는 코인을 연다
+    dups = sym in (dup_syms or set())
     name = display_name(t) or sym
     purpose_short = t.get("purposeShort") or ""
     purpose_detail = t.get("purposeDetail") or ""
@@ -975,6 +977,12 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "page.css").write_text(PAGE_CSS, encoding="utf-8")
 
+    sym_count: dict[str, int] = {}
+    for t in tokens:
+        s = str(t.get("symbol") or "").upper()
+        sym_count[s] = sym_count.get(s, 0) + 1
+    dup_syms = {s for s, n in sym_count.items() if n > 1}
+
     keep = set()
     for t in coins:
         sym = t["symbol"].upper()
@@ -982,7 +990,8 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
         keep.add(sym)
         if not check:
             target.mkdir(parents=True, exist_ok=True)
-            (target / "index.html").write_text(page_html(t, coins, as_of, as_of_kst), encoding="utf-8")
+            (target / "index.html").write_text(page_html(t, coins, as_of, as_of_kst, dup_syms),
+                                                    encoding="utf-8")
     if not check:
         (out_dir / "index.html").write_text(index_html(coins, as_of_kst), encoding="utf-8")
         update_index_link(coins, as_of_kst)
