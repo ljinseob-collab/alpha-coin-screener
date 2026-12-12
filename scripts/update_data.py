@@ -2258,7 +2258,7 @@ def main() -> int:
     # 검색 유입용 개별 코인 페이지(/coin/SYM/)·사이트맵 — 2026-12-12 추가
     try:
         import build_coin_pages
-        st = build_coin_pages.build(OUT, DOCS)
+        st = build_coin_pages.build(OUT, ROOT / "docs")
         print(f"코인 페이지 {st['pages']}장 · 사이트맵 {st['urls']}개 URL ({st['sec']:.2f}초)")
     except Exception as exc:  # noqa: BLE001
         print(f"  코인 페이지 생성 실패(사이트는 정상): {exc}", file=sys.stderr)
