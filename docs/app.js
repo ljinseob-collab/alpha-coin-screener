@@ -523,6 +523,29 @@
     return `<span class="combo-b${c.bonus < 0 ? " minus" : ""}${cls ? " " + cls : ""}" title="${esc(tip)}">✨ ${c.total.toFixed(0)}</span>`;
   }
 
+  /* 상세 모달의 ✨ 통합점수 요약 — 추천점수 + 가감점 = 통합점수와 그 근거를 한 덩어리로.
+     목록·모바일 카드의 ✨ 배지(title 툴팁)와 같은 내용을 손가락으로도 읽을 수 있게 펼친 것 */
+  function comboSummaryHtml(t) {
+    const c = comboParts(t);
+    const base = t.score.total.toFixed(0);
+    const sign = c.bonus > 0 ? "+" : c.bonus < 0 ? "−" : "±";
+    const eq = c.bonus
+      ? `추천점수 ${base}점 ${sign} 가감점 ${Math.abs(c.bonus)}점`
+      : `추천점수 ${base}점 · 가감점 없음`;
+    const why = c.why.length
+      ? c.why.map((w) => `<span class="mc-chip">${esc(w)}</span>`).join("")
+      : `<span class="mc-chip none">가감 요인 없음</span>`;
+    return `
+          <div class="m-combo${c.bonus < 0 ? " minus" : ""}">
+            <div class="mc-top">
+              <span class="mc-k">✨ 통합점수</span>
+              <b class="mc-v">${c.total.toFixed(0)}</b>
+              <span class="mc-eq">${eq}</span>
+            </div>
+            <div class="mc-why">${why}</div>
+          </div>`;
+  }
+
   function fmtTurnover(v) {
     if (v === null || v === undefined || !Number.isFinite(Number(v))) return "–";
     const n = Number(v);
@@ -1634,7 +1657,7 @@
         <div class="m-head">
           ${iconHtml(t)}
           <div class="m-hd-txt">
-            <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span></div>
+            <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span> ${comboBadgeHtml(t, "lg")}</div>
             <div class="m-name">${esc(t.name)} ${stockTagHtml(t)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
           </div>
         </div>
@@ -1681,6 +1704,7 @@ ${noticeSectionHtml(t)}
             ${bonusRows.join("")}
           </div>
           <div class="brk-total"><span>기본 ${s.base.toFixed(0)} + 가점 ${s.bonus}</span><b>${s.total.toFixed(0)}점</b></div>
+${comboSummaryHtml(t)}
         </div>
 
         ${gapSectionHtml(t)}
