@@ -1742,11 +1742,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
 #   px 가격 · sg 신호 · sc 점수[총점, 신규, 유통, 가격, 가점] · fl 플래그(핵심/언저리/주식/이벤트)
 #   rt 유통비율(%) · eq 1B 환산가 · lq 유동성 · ch 24h 변동(%) · vm 거래량/시총
 #   hc 홀더 증감률(%) · vc 24h 거래량 증감률(%) · tr 회전율(거래량÷유동성) — v2 지표부터 추가(2026-12-07)
+#   sq ⚡ 스퀴즈 포착 여부(1/0) — 2026-12-12 추가. 그 전 회차에는 필드가 없어 0으로 본다.
 # 앞으로 점수 가중치를 바꿔도 이 기록이 있으면 "어떤 점수대가 실제로 더 맞았는지"를 다시 계산할 수 있다.
 
 HISTORY_DIR = ROOT / "docs" / "data" / "history"
 HISTORY_INDEX = HISTORY_DIR / "index.json"
-HISTORY_VERSION = 2
+HISTORY_VERSION = 3
 HISTORY_KEEP_DAYS = 1        # 최근 하루는 6시간 스냅샷을 모두 보관(오늘 안의 변화)
 HISTORY_DAILY_DAYS = 180     # 그 뒤 180일은 하루 1회(그날 마지막), 이후는 주 1회
 HISTORY_MAX = 2000           # 회차 상한(넘으면 오래된 것부터 정리)
@@ -1777,6 +1778,7 @@ GROUP_DEFS = (
     ("volsurge", "v2", "📊 거래량 급증 (+50%↑)"),
     ("highturn", "v2", "🔄 고회전 (1x↑)"),
     ("combo", "v2", "✨ 통합 추천 기준"),
+    ("squeeze", "squeeze", "⚡ 스퀴즈 포착"),
     ("notice", "event", "📢 공지"),
     ("delist", "event", "⚠️ 제거예고"),
     ("whale", "event", "🐳 거래량 급증"),
@@ -1903,7 +1905,7 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         return None
     (syms, px, sg, sc, fl, rt, eqs, lq, chs) = ([], [], [], [], [], [], [], [], [])
     (mcs, fds, vls, hlds, dss, ans, hbs) = ([], [], [], [], [], [], [])
-    (hcs, vcs, trs) = ([], [], [])
+    (hcs, vcs, trs, sqs) = ([], [], [], [])
     seen: set[str] = set()
     for t in data.get("tokens") or []:
         sym = str(t.get("symbol") or "").upper()
@@ -1960,6 +1962,10 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         hcs.append(r_sig(hc, 5) if hc is not None else None)
         vcs.append(r_sig(vc, 5) if vc is not None else None)
         trs.append(r_sig(tr, 5) if tr is not None else None)
+        # ⚡ 스퀴즈(2026-12-12 추가) — 선물 펀딩비·OI 판정에서 포착된 코인만 1.
+        # 수집을 시작하기 전 회차는 sq 필드가 없고, 없는 값은 0 과 같게 본다.
+        sq = t.get("squeeze")
+        sqs.append(1 if isinstance(sq, dict) and sq.get("hit") else 0)
     if not syms:
         return None
     mk = meta.get("marketContext") or None
@@ -1971,7 +1977,7 @@ def snapshot_from_data(data: dict, src: str = "ci") -> dict | None:
         "rt": rt, "eq": eqs, "lq": lq, "ch": chs,
         "mc": mcs, "fd": fds, "vl": vls, "hld": hlds, "ds": dss,
         "an": ans, "hb": hbs,
-        "hc": hcs, "vc": vcs, "tr": trs,
+        "hc": hcs, "vc": vcs, "tr": trs, "sq": sqs,
     }
 
 
@@ -2210,6 +2216,7 @@ def compute_performance(snaps: list[dict]) -> dict:
         hc = s.get("hc") or []
         vc = s.get("vc") or []
         tr = s.get("tr") or []
+        sq = s.get("sq") or []           # ⚡ 스퀴즈 — 2026-12-12 이전 회차는 없음(0)
         lq = s.get("lq") or []
         vl = s.get("vl") or []
         chg = s.get("ch") or []
@@ -2239,6 +2246,9 @@ def compute_performance(snaps: list[dict]) -> dict:
                 groups.append("volsurge")
             if tv is not None and tv >= 1:
                 groups.append("highturn")
+            sqv = sq[i] if i < len(sq) else 0
+            if sqv:
+                groups.append("squeeze")
             liq_i = lq[i] if i < len(lq) else None
             vol_i = vl[i] if i < len(vl) else None
             chg_i = chg[i] if i < len(chg) else None

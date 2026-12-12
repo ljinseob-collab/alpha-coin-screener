@@ -2316,7 +2316,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261207b";
+  const PERF_V = "20261212a";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -2330,7 +2330,7 @@ ${refCardHtml()}
     [F_HOT, "🔥 핫", "hot"], [F_BACKER, "🏢 백커", "backer"],
   ];
   const PERF_GROUPS = ["all", "buy", "watch", "chase", "careful", "core", "loose",
-    "holderup", "volsurge", "highturn", "combo",
+    "holderup", "volsurge", "highturn", "combo", "squeeze",
     "notice", "delist", "whale", "tge", "airdrop", "hot", "backer"];
 
   const perfState = {
@@ -2514,8 +2514,16 @@ ${refCardHtml()}
       const s = g.stats[perfState.horizon];
       const isBest = bestWin && bestWin.x.key === g.key && s && s.n >= 20;
       if (!s) {
-        // v2 지표 행은 기록이 쌓이는 중일 수 있다 — 조건을 만족한 기록 수를 보여 준다
-        const wait = g.kind === "v2" && g.signals ? `데이터 수집 중 (${g.signals}건)` : "–";
+        // 기록이 쌓이는 중인 행 — 조건을 만족한 기록 수를 보여 준다
+        let wait = "–";
+        if (g.kind === "squeeze") {
+          const cnt = `${g.signals || 0}건`;
+          wait = perfState.horizon === "1d"
+            ? `${cnt} · 수집 시작(내일 +1일부터 집계)`
+            : `${cnt} · 집계 전(기록이 쌓이면 자동 계산)`;
+        } else if (g.kind === "v2" && g.signals) {
+          wait = `데이터 수집 중 (${g.signals}건)`;
+        }
         return `<tr class="perf-row ${g.kind}"><th scope="row">${esc(g.label)}</th>` +
           `<td class="num perf-wait" colspan="5">${wait}</td></tr>`;
       }
@@ -2623,6 +2631,7 @@ ${refCardHtml()}
         const now = cur.get(key);
         rows.push({
           key, p0, flags, sig: SIG_FROM_CODE[(snap.sg || [])[i]] || "watch",
+          sq: (snap.sq || [])[i] || 0,
           cur: now === undefined ? null : now,
           ret: now !== undefined && p0 > 0 ? now / p0 - 1 : null,
         });
@@ -2644,7 +2653,7 @@ ${refCardHtml()}
           <th scope="row">${esc(symOfKey(r.key))}</th>
           <td><span class="sig sig-${r.sig}">${SIG_LBL[r.sig]}</span></td>
           <td class="num">${fmtPrice(r.p0)}</td>
-          <td class="perf-badges">${FLAG_BADGES.filter((b) => r.flags & b[0] && b[0] !== F_STOCK)
+          <td class="perf-badges">${r.sq ? '<span class="bdg squeeze" title="이 회차에 ⚡ 스퀴즈 포착">⚡ 스퀴즈</span>' : ""}${FLAG_BADGES.filter((b) => r.flags & b[0] && b[0] !== F_STOCK)
             .map((b) => `<span class="bdg ${b[2]}">${b[1]}</span>`).join("")}</td>
           <td class="num">${r.cur === null ? "–" : fmtPrice(r.cur)}</td>
           <td class="num ${retCls(r.ret)}"><b>${r.ret === null ? "–" : fmtRet(r.ret)}</b></td>
