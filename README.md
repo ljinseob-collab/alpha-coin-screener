@@ -114,6 +114,17 @@ Gemini 스킬 `crypto-whale-analyst`의 진입·분할 매수·분할 익절 규
 - **시장 컨텍스트** `meta.marketContext` = 갱신 시점의 비트코인 가격·24h 등락률·공포탐욕지수(CoinGecko → Coinbase·Upbit 대체, alternative.me). 실패한 항목은 `null`이고 본 수집은 그대로 진행합니다. 회차 기록에는 `mk` 로 짧게 들어가고 `performance.json`의 `market` 에 마지막 회차 값이 들어갑니다.
 - **코인별 이력** — 상세 모달의 `📊 최근 이력`, 성과 검증 탭의 `🔎 코인별 이력 검색`. 회차 파일에서 코인 키(심볼·컨트랙트 끝 6자리)로 찾아 가격·점수·신호·홀더·거래량·회전율과 최초/현재 대비 수익률을 보여 줍니다.
 
+## ⚡ 선물 숏 스퀴즈 징후 (Gate · Bitget · OKX)
+
+2026-12-12 추가(바이낸스 선물 API 는 이 환경에서 451 로 막혀 Gate·Bitget·OKX 공개 API 로 대체). 알파코인과 **같은 코인**의 선물(무기한)에서 펀딩비·미결제약정(OI)을 받아 숏 쏠림을 표시합니다.
+
+- **수집** (`scripts/futures_data.py`, `update_data.py` 안에서 매 회차 호출): Gate `futures/usdt/contracts` · Bitget `mix/market/tickers`+`current-fund-rate` · OKX `instruments`+`open-interest`(+종목별 `funding-rate`) 벌크 호출 → 알파 380종목 중 145종목 매칭(Gate 139 · Bitget 101 · OKX 68). **심볼 + 가격 배수 검증**(1000PEPE 같은 단위 계약 포함, 선물가/현물가 0.55~1.8배)으로 다른 코인 오매칭을 걸러냅니다.
+- **펀딩비**는 8시간 환산(`rate × 8/주기`)으로 맞춥니다 — Gate 1·4·8시간, Bitget 1·4·8시간, OKX 4·8시간 주기가 섞여 있습니다.
+- **OI 24시간 변화율**은 `scripts/futures_oi.json` 에 회차마다 (시각, OI) 를 쌓아 24시간 전 값과 비교합니다. 캐시에 비교할 값이 없을 때만 Gate `contract_stats`·OKX rubik 히스토리로 한 번 채웁니다(Bitget 은 히스토리 API 가 없어 첫 하루는 비어 있고, 다음 날부터 자체 스냅샷으로 채워집니다). Gate `contract_stats` 의 `open_interest_usd` 는 롱+숏 합산이라 절반으로 나눠 현재값과 같은 잣대로 맞춥니다.
+- **판정**: ① 펀딩 8h ≤ −0.01% + OI 24h ≥ +10%, ② 펀딩 8h ≤ −0.05% + OI 24h ≥ 0%. **OI 10만 달러 미만은 제외**(포지션 몇 개로 수치가 튀어 노이즈). 여러 거래소에 있으면 OI 가 가장 큰 충족 거래소를 대표로 씁니다. 푸터·FAQ·모달 설명과 같은 문구입니다.
+- **화면**: 필터 `⚡ 스퀴즈 N` · 목록/카드 `⚡ 스퀴즈` 배지(툴팁: 거래소·펀딩·OI 24h·OI 규모) · 상세 모달의 `⚡ 선물 숏 스퀴즈 징후` 박스(조건 미달 코인도 실제 펀딩·OI 를 회색 톤으로 표시).
+- 거래소 조회가 **전부** 실패한 회차에는 직전 스냅샷의 `squeeze` 를 그대로 유지합니다(기능이 사라지지 않게). 수집이 실패해도 사이트 생성은 계속됩니다.
+
 ## ✨ 통합 추천 (v2 지표 점수)
 
 2026-12-07 추가. 목록·모바일 카드에서 **✨ 통합점수** 배지로 보이고, 프리셋 **✨ 통합 추천**을 누르면 그 순서로 정렬됩니다(체인 필터와 함께 조합 가능).
@@ -171,6 +182,8 @@ scripts/
   build_coin_pages.py  코인별 페이지 · 전체 색인 · sitemap.xml 생성 (update_data.py 끝에서 자동 호출)
   highlights.json      백커/이벤트 수기 큐레이션
   cg_supply_cache.json CoinGecko 유통량 캐시(조회 실패한 회차의 대체값)
+  futures_data.py      Gate·Bitget·OKX 선물 펀딩비·OI → 코인별 squeeze 필드(⚡ 스퀴즈)
+  futures_oi.json      선물 OI 스냅샷 캐시(OI 24시간 변화율 계산용, 96시간 보관)
 .github/workflows/update.yml   6시간마다 + 수동 실행
 ```
 
