@@ -309,6 +309,43 @@ def score_price(eq_price: float, mcap_ratio: float) -> tuple[float, float, float
     return price_pts, burden_pts, min(18.0, price_pts) + min(12.0, burden_pts)
 
 
+# ---------- 🧟 좀비 코인 감점 — 최초 상장 1년 경과 + 거래량 극저 (2026-12-12) ----------
+# 오래전에 상장돼 신규성 점수가 이미 0에 가까운데 거래가 끊긴 '좀비 코인'이 유통·가격 점수만으로
+# 상위에 남는 것을 막는다. 실측(2026-12-12 활성 380종목 중 최초 상장 1년 경과 243종목):
+# 24h 거래량 중앙값 약 $2.9만 · 하위 25% 약 $2.8천 · $1천 미만 약 50종목 · $1천~$5천 약 25종목
+# · $5천~$1만 약 12종목.
+#   · 최초 상장 365일 이상 + 24h 거래량 $1천 미만   → -20점 (사실상 죽은 코인)
+#   · 최초 상장 365일 이상 + 24h 거래량 $1천~$5천  → -12점
+#   · 최초 상장 365일 이상 + 24h 거래량 $5천~$1만  → -6점  (거래 부진)
+#   · 24h 거래량 $1만 이상이거나 상장 1년 미만이면 감점 없음 — 매집 후보를 살린다
+#     (예: TMX 상장 109일 · 24h $3천 → 그대로 유지, 사용자 지시)
+# 감점은 기본점(신규성+저유통+저가격)에 적용하고 기본점은 0 아래로 내리지 않는다(클램프).
+ZOMBIE_DAYS = 365
+ZOMBIE_VOL_DEAD = 1_000    # 이 아래는 -20점
+ZOMBIE_VOL_MID = 5_000     # 이 아래는 -12점
+ZOMBIE_VOL_WEAK = 10_000   # 이 아래는 -6점
+
+
+def zombie_cut(days, vol) -> float:
+    """최초 상장 1년 경과 + 저거래량 감점(0 / 6 / 12 / 20점). 1년 미만이면 항상 0점."""
+    if days is None or days < ZOMBIE_DAYS:
+        return 0.0
+    v = vol or 0.0
+    if v < ZOMBIE_VOL_DEAD:
+        return 20.0
+    if v < ZOMBIE_VOL_MID:
+        return 12.0
+    if v < ZOMBIE_VOL_WEAK:
+        return 6.0
+    return 0.0
+
+
+def zombie_tag(token: dict) -> str:
+    """로그 표시용 — 감점이 있을 때만 ' 좀비-15' 처럼 붙인다."""
+    z = (token.get("score") or {}).get("zombieCut") or 0
+    return f" 좀비-{z:.0f}" if z else ""
+
+
 def whale_bonus(vr: float) -> int:
     if vr >= 1.0:
         return 10
@@ -1432,6 +1469,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     # 재상장(체인 마이그레이션) 보정 — 전체 목록의 이전 회차를 찾을 색인을 만든다
     prev_listings = listing_index(raw)
     relist_stats = {"count": 0, "binance": 0, "coingecko": 0, "both": 0, "rebrand": 0}
+    zombie_stats = {"dead": 0, "strong": 0, "weak": 0}
 
     tokens = []
     for t in raw:
@@ -1479,7 +1517,11 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
         gap = float_gap(cg_supply, circ)
         s_float, gap_cut = adjust_float_score(s_float_raw, gap)
         p_pts, b_pts, s_price = score_price(eq1b, mcap_ratio)
-        base = s_new + s_float + s_price
+        # 🧟 1년 경과 + 저거래량 감점 — 기본점에서 빼고 0점 아래로는 내리지 않는다
+        z_cut = zombie_cut(eff_days, vol)
+        base = max(0.0, s_new + s_float + s_price - z_cut)
+        if z_cut > 0:
+            zombie_stats["dead" if z_cut >= 20 else "strong" if z_cut >= 12 else "weak"] += 1
 
         vr = (vol / mcap) if mcap > 0 else 0.0
         wh = whale_bonus(vr)
@@ -1555,6 +1597,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 "price": round(s_price, 1),
                 "priceLow": round(min(18.0, p_pts), 1),
                 "burden": round(min(12.0, b_pts), 1),
+                "zombieCut": round(z_cut, 1),
                 "base": round(base, 1),
                 "bonus": bonus,
                 "total": round(total_score, 1),
@@ -1571,6 +1614,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
     print(f"재상장 보정: {relist_stats['count']}종목이 최초 상장일 기준으로 내려감 "
           f"(알파 이전 회차 {relist_stats['binance']} · CoinGecko 기록 {relist_stats['coingecko']}"
           f" · 둘 다 {relist_stats['both']} · 리브랜딩 표 {relist_stats['rebrand']})")
+    print(f"🧟 좀비 감점(1년+ 저거래량): "
+          f"{zombie_stats['dead'] + zombie_stats['strong'] + zombie_stats['weak']}종목 "
+          f"(-20점 {zombie_stats['dead']} · -12점 {zombie_stats['strong']}"
+          f" · -6점 {zombie_stats['weak']})")
 
     info_cache = load_info_cache()
     seeded = seed_cache_from_snapshot(info_cache)
@@ -2473,7 +2520,8 @@ def main() -> int:
               f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}"
               f"(원 {t['score'].get('floatRaw', t['score']['float']):.0f})"
               f"/가격 {t['score']['price']:.0f}"
-              f"+가점 {t['score']['bonus']}) 유통 {(t['ratio'] or 0) * 100:.1f}% "
+              f"+가점 {t['score']['bonus']}"
+              f"{zombie_tag(t)}) 유통 {(t['ratio'] or 0) * 100:.1f}% "
               f"괴리 {(t.get('gapRatio') or 0) * 100:.1f}% "
               f"1B환산 ${t['eqPrice1B'] or 0:.4g} (실제 ${t['price']:.4g})")
     # 성과 검증 — 이번 스냅샷을 이력에 누적하고 집계를 다시 계산

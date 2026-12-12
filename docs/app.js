@@ -200,6 +200,15 @@
   // 재상장(체인 마이그레이션) 보정 — 최초 상장일 기준 (2026-12-12)
   const RELIST_MIN_DAYS = 7;    // 이보다 짧은 차이는 시점 차이로 보고 보정하지 않는다
   const RELIST_LABEL_DAYS = 30; // 이만큼 벌어지면 '최초 상장 …' 을 함께 보여 준다
+  /* ---------- 🧟 좀비 코인 감점 — 최초 상장 1년 경과 + 거래량 극저 (2026-12-12)
+     scripts/update_data.py 의 zombie_cut 과 같은 기준입니다. 오래돼 신규성 점수가 0에 가까운데
+     거래가 끊긴 코인이 유통·가격 점수만으로 상위에 남지 않게 기본점에서 깎습니다.
+     - $1천 미만 -20점 · $1천~$5천 -12점 · $5천~$1만 -6점 · $1만 이상은 0점
+     최초 상장 1년 미만은 거래량이 적어도 감점 없음(배집 후보 보존). 기본점은 0 아래로 내리지 않음. */
+  const ZOMBIE_DAYS = 365;
+  const ZOMBIE_VOL_DEAD = 1000;  // 이 아래는 -20점
+  const ZOMBIE_VOL_MID = 5000;   // 이 아래는 -12점
+  const ZOMBIE_VOL_WEAK = 10000; // 이 아래는 -6점
 
   /* ---------- 바이낸스 Web3 지갑 레퍼럴 ----------
      알파코인은 바이낸스 Web3 지갑에서 거래하므로 상세 창·푸터에 같은 레퍼럴을 둡니다.
@@ -312,6 +321,15 @@
     return [pricePts, burdenPts, Math.min(18.0, pricePts) + Math.min(12.0, burdenPts)];
   }
 
+  function zombieCut(days, vol) {
+    if (days === null || days === undefined || days < ZOMBIE_DAYS) return 0;
+    const v = vol || 0;
+    if (v < ZOMBIE_VOL_DEAD) return 20;
+    if (v < ZOMBIE_VOL_MID) return 12;
+    if (v < ZOMBIE_VOL_WEAK) return 6;
+    return 0;
+  }
+
   function whaleBonus(vr) {
     if (vr >= 1.0) return 10;
     if (vr >= 0.5) return 8;
@@ -356,7 +374,9 @@
     const sFloat = sFloatRaw * gapMult;
     const parts = scorePrice(eq1b, mcapRatio);
     const pPts = parts[0], bPts = parts[1], sPrice = parts[2];
-    const base = sNew + sFloat + sPrice;
+    // 🧟 1년 경과 + 저거래량 감점 — 기본점에서 빼고 0점 아래로는 내리지 않음
+    const zCut = zombieCut(effDays, vol);
+    const base = Math.max(0.0, sNew + sFloat + sPrice - zCut);
 
     const vr = mcap > 0 ? vol / mcap : 0.0;
     const wh = whaleBonus(vr);
@@ -440,6 +460,7 @@
         price: pyRound(sPrice, 1),
         priceLow: pyRound(Math.min(18.0, pPts), 1),
         burden: pyRound(Math.min(12.0, bPts), 1),
+        zombieCut: pyRound(zCut, 1),
         base: pyRound(base, 1),
         bonus,
         total: pyRound(totalScore, 1),
@@ -1914,12 +1935,15 @@ ${noticeSectionHtml(t)}
             <div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px">
               <span></span><span>└ 1B 환산가 ${s.priceLow.toFixed(0)}/18 · 시총÷FDV ${s.burden.toFixed(0)}/12</span>
             </div>
+            ${num(s.zombieCut) > 0 ? `<div class="brk-row" style="grid-template-columns:88px 1fr;font-size:11.5px;margin-top:-2px">
+              <span></span><span>└ <b class="zb-cut">1년+ 저거래량 차감 -${num(s.zombieCut).toFixed(0)}점</b> <span style="color:var(--muted)">· 24h 거래량 ${fmtUsd(t.volume24h)} · 최초 상장 ${fmtDays(ageDays(t))} 경과</span></span>
+            </div>` : ""}
           </div>
           <div class="brk" style="margin-top:12px">
             <div class="brk-row" style="grid-template-columns:1fr auto"><span class="brk-lbl" style="font-size:12px;color:var(--muted)">호재 가점</span><span class="brk-v">+${s.bonus}</span></div>
             ${bonusRows.join("")}
           </div>
-          <div class="brk-total"><span>기본 ${s.base.toFixed(0)} + 가점 ${s.bonus}</span><b>${s.total.toFixed(0)}점</b></div>
+          <div class="brk-total"><span>기본 ${s.base.toFixed(0)}${num(s.zombieCut) > 0 ? ` (좀비 -${num(s.zombieCut).toFixed(0)} 반영)` : ""} + 가점 ${s.bonus}</span><b>${s.total.toFixed(0)}점</b></div>
 ${comboSummaryHtml(t)}
         </div>
 

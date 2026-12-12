@@ -561,6 +561,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .brk-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12.5px}
 .brk-total{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:13px;color:var(--muted)}
 .brk-total b{color:var(--ink);font-size:15px}
+.zb-cut{color:var(--warn);font-weight:800}
 /* 점수 내역 아래 ✨ 통합점수 요약 — 추천점수 + 가감점 = 통합점수 · 근거 칩 */
 .m-combo{margin-top:10px;border:1px solid var(--accent-line);border-radius:12px;padding:10px 12px;background:var(--accent-soft)}
 .m-combo.minus{border-color:var(--line);background:var(--card-2)}
