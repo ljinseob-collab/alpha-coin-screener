@@ -726,14 +726,16 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
     for t in sorted(coins, key=lambda x: -num(x.get("liquidity"))):
         sym = t["symbol"].upper()
         key = signal_key(t)
+        ratio = "–" if t.get("ratio") is None else pct1(num(t["ratio"]) * 100) + "%"
         rows.append(
-            f'<tr><td><a href="/coin/{esc(sym)}/"><b>{esc(sym)}</b></a></td><td class="nm">{esc(display_name(t))}</td>'
-            f'<td class="num">{esc(fmt_price(t.get("price")))}</td>'
-            f'<td class="num {"up" if num(t.get("change24h")) >= 0 else "down"}">{esc(fmt_chg(t.get("change24h")))}</td>'
-            f'<td><span class="sig sig-{esc(key)} sm">{esc(SIGNAL_LBL.get(key, "–"))}</span></td>'
-            f'<td class="num">{num((t.get("score") or {}).get("total")):.0f}</td>'
-            f'<td class="num">{esc(pct1(num(t["ratio"]) * 100) + "%" if t.get("ratio") is not None else "–")}</td>'
-            f'<td class="num">{esc(fmt_usd(t.get("liquidity")))}</td></tr>'
+            f'<a class="crow" href="/coin/{esc(sym)}/">'
+            f'<span class="csym"><b>{esc(sym)}</b><i>{esc(display_name(t))}</i></span>'
+            f'<span class="cpx num">{esc(fmt_price(t.get("price")))}</span>'
+            f'<span class="cch num {"up" if num(t.get("change24h")) >= 0 else "down"}">{esc(fmt_chg(t.get("change24h")))}</span>'
+            f'<span class="csig"><span class="sig sig-{esc(key)} sm">{esc(SIGNAL_LBL.get(key, "–"))}</span></span>'
+            f'<span class="cmeta"><span>점수 <b>{num((t.get("score") or {}).get("total")):.0f}</b></span>'
+            f'<span>유통 {esc(ratio)}</span><span>유동성 {esc(fmt_usd(t.get("liquidity")))}</span></span>'
+            "</a>"
         )
     title = f"알파코인 전체 코인 색인 — 종목별 가격·유통량·매수 신호 ({len(coins)}종목)"
     desc = (f"바이낸스 알파코인 {len(coins)}종목의 가격·유통비율·1B 환산가·매수 신호를 종목별 페이지로 정리했습니다. "
@@ -772,10 +774,8 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
     <p class="asof">{esc(as_of_kst)} 스냅샷 기준 · 종목 이름을 누르면 개별 페이지로 갑니다.</p>
   </section>
   <section class="card">
-    <div class="table-wrap"><table class="list">
-      <thead><tr><th>코인</th><th>이름</th><th class="num">가격</th><th class="num">24h</th><th>신호</th><th class="num">점수</th><th class="num">유통</th><th class="num">유동성</th></tr></thead>
-      <tbody>{"".join(rows)}</tbody>
-    </table></div>
+    <div class="clist-head"><span>코인</span><span class="num">가격</span><span class="num">24h</span><span>신호</span><span class="num">점수 · 유통 · 유동성</span></div>
+    <div class="clist">{"".join(rows)}</div>
   </section>
   <footer class="foot">
     <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 페이지를 만들지 않습니다(검색·크롤 품질 관리). 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
@@ -884,12 +884,28 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .links a{color:var(--accent)}
 .rel{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .rel a{display:inline-flex;gap:6px;align-items:baseline;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--chip)}
-.table-wrap{overflow-x:auto}
-.list{width:100%;border-collapse:collapse;font-size:13px}
-.list th,.list td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.list th{font-size:11.5px;color:var(--muted);font-weight:650;position:sticky;top:0;background:var(--card)}
-.list td.nm{color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.list th.num,.list td.num{text-align:right}
+/* 코인 색인 — PC 는 한 줄, 모바일은 두 줄(코인·가격·변동 / 신호·점수·유통·유동성) */
+.clist-head{display:none}
+.clist{display:flex;flex-direction:column}
+.crow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 10px;padding:10px 2px;border-bottom:1px solid var(--line);text-decoration:none}
+.crow:hover{background:var(--chip)}
+.crow:last-child{border-bottom:0}
+.csym{display:flex;align-items:baseline;gap:6px;min-width:0}
+.csym b{font-size:14px;font-variant-numeric:tabular-nums}
+.csym i{font-style:normal;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpx{font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.cch{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:62px}
+.csig{grid-column:1;grid-row:2}
+.cmeta{grid-column:2/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:flex-end;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cmeta b{color:var(--ink-2)}
+@media (min-width:721px){
+  .clist-head{display:grid;grid-template-columns:1fr 96px 72px 96px 220px;gap:10px;padding:4px 2px 8px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+  .clist-head .num{text-align:right}
+  .crow{grid-template-columns:1fr 96px 72px 96px 220px}
+  .csig{grid-column:4;grid-row:1}
+  .cmeta{grid-column:5;grid-row:1}
+  .csym i{font-size:12.5px}
+}
 .foot{padding:6px 4px 20px;font-size:12.5px;color:var(--muted)}
 .foot p{margin-bottom:10px}
 .foot-nav{display:flex;flex-wrap:wrap;gap:10px}
