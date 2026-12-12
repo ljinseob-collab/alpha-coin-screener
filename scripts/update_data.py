@@ -692,6 +692,53 @@ RELIST_MIN_DAYS = 7      # 이보다 짧은 차이는 데이터 시점 차이로
 RELIST_LABEL_DAYS = 30   # 이만큼 벌어지면 화면에 최초 상장일을 함께 표기
 
 
+# ---------- 리브랜딩(이름·티커·컨트랙트 교체) 보정 — 수동 확인 목록 (2026-12-12) ----------
+# 위 자동 감지는 '컨트랙트가 같거나 이름이 겹치는' 경우만 잡는다. 그래서 구형 코인을
+# 종료하고 새 이름·티커·새 컨트랙트로 다시 올린 '리브랜딩'은 자동으로 걸리지 않는다.
+# 아래 표에 **사람이 확인한 것만** 적는다 — 기준(2026-12-12 사용자 지시):
+#   · 넣는 것 = 이미지 세탁형. 기술/생태계 도약이나 메이저 자금 유입 없이 이름·티커·체인만
+#     바꾸고 발행량을 늘려 신상처럼 다시 올린 구형 코인(예: APM).
+#   · 빼는 것 = 실질 업그레이드형. 대형 VC·메이저 생태계 확장·실제 기술/메인넷 도약이
+#     유동성·거래량과 함께 확인되는 정상 리브랜딩(예: CLEAR ← CPOOL, XDP ← Lotus Protocol,
+#     TMX ← Term Structure, ARX ← Elusiv, DOS ← dappOS 인텐트 네트워크).
+#   · '이름만 바뀌고 토큰은 처음 발행'인 경우(대부분)는 보정 대상이 아니다 — 토큰 자체가
+#     새것이므로 신규성 점수가 맞다.
+# 키: 컨트랙트 주소(소문자). 심볼 키도 허용하지만 컨트랙트를 먼저 본다(같은 심볼이 여럿).
+REBRAND_FIRST_LISTED: dict[str, dict] = {
+    # apM: 2020-03 상장한 구 ERC-20 apM Coin(CMC 최초 기록 2020-03-04)을 2026-09-07 계약 종료 후
+    # BEP-20 apM Fashion 으로 교체(1:2 스냅샷, 발행량 1.8B → 10B). 신규 투자·기술 도약 없이
+    # 이름·체인·발행량만 바꿔 2026-09-17 알파에 새 코인처럼 올렸고 24h 거래량은 $1.4K 수준.
+    "0x72a22faa6a522c81a8f5d508381e18af3da0921e": {
+        "symbol": "APM",
+        "first_listed_at": "2020-03-04",
+        "was": "apM Coin (ERC-20)",
+        "note": "구 apM Coin(ERC-20, 2020-03) 계약 종료 → BEP-20 apM Fashion 교체(2026-09-17 TGE)",
+    },
+    # THORWallet: 2021-12 상장한 TGT 를 2025-07-25 TITN 으로 1:2.66 합병. 공지 스스로
+    # '새 차트가 최고의 마케팅', '새 토큰이 CEX 상장 기회를 연다'고 밝혔고 메이저 자금 유입·
+    # 기술 도약 없이 티커·체인(Arbitrum → Base)만 바꿨다. 현재 24h 거래량 $5.6K.
+    "0xe62bfbe57763ec24c0f130426f34dbce11fc5b06": {
+        "symbol": "TITN",
+        "first_listed_at": "2021-12-21",
+        "was": "THORWallet TGT",
+        "note": "구 TGT(2021-12) → TITN 합병(2025-07-25, 1:2.66)",
+    },
+}
+
+
+def rebrand_entry(t: dict) -> dict | None:
+    """수동 리브랜딩 표에서 이 코인의 항목을 찾는다(컨트랙트 우선, 없으면 심볼)."""
+    contract = (t.get("contractAddress") or "").strip().lower()
+    if contract and contract in REBRAND_FIRST_LISTED:
+        return REBRAND_FIRST_LISTED[contract]
+    symbol = str(t.get("symbol") or "").strip().upper()
+    if symbol:
+        for key, val in REBRAND_FIRST_LISTED.items():
+            if not key.startswith("0x") and key.upper() == symbol:
+                return val
+    return None
+
+
 def norm_coin(s) -> str:
     """심볼·이름 대조용 — 소문자 영숫자만 남긴다(한자·한글 이름은 빈 값이 되어 대조에서 빠진다)."""
     return re.sub(r"[^a-z0-9]+", "", str(s or "").lower())
@@ -735,8 +782,14 @@ def parse_cg_date(value) -> datetime | None:
 
 
 def first_listed(t: dict, listed: datetime | None, rows: list[dict],
-                 cg_first: datetime | None) -> tuple[datetime | None, str]:
-    """최초 상장일 추정 — 후보 중 가장 이른 날과 그 근거(binance-prev·coingecko)."""
+                 cg_first: datetime | None,
+                 rebrand: dict | None = None) -> tuple[datetime | None, str]:
+    """최초 상장일 추정 — 후보 중 가장 이른 날과 그 근거.
+
+    근거(src)는 alpha·binance-prev·coingecko·rebrand 를 '+' 로 이어 붙인다. 리브랜딩 표에
+    있는 코인은 그 날짜가 가장 이르면 src 가 'rebrand'(다른 근거가 더 이르면 '... +rebrand')가
+    되어 화면에서 '리브랜딩' 코인으로 구분해 보여 준다.
+    """
     best = listed
     src = "alpha" if listed else ""
     contract = (t.get("contractAddress") or "").strip().lower()
@@ -755,6 +808,12 @@ def first_listed(t: dict, listed: datetime | None, rows: list[dict],
         src = "coingecko" if not prev_src else "binance-prev+coingecko"
     elif prev_src:
         src = prev_src
+    rebrand_at = parse_cg_date((rebrand or {}).get("first_listed_at"))
+    if rebrand_at:
+        if best is None or rebrand_at < best:
+            best, src = rebrand_at, "rebrand"
+        elif rebrand_at == best and "rebrand" not in src:
+            src = f"{src}+rebrand" if src else "rebrand"
     return best, src
 
 
@@ -1372,7 +1431,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
 
     # 재상장(체인 마이그레이션) 보정 — 전체 목록의 이전 회차를 찾을 색인을 만든다
     prev_listings = listing_index(raw)
-    relist_stats = {"count": 0, "binance": 0, "coingecko": 0, "both": 0}
+    relist_stats = {"count": 0, "binance": 0, "coingecko": 0, "both": 0, "rebrand": 0}
 
     tokens = []
     for t in raw:
@@ -1397,15 +1456,17 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
 
         # 최초 상장일 기준 경과일 — 재상장(마이그레이션) 코인의 신규성 착시 보정
         cg = cg_map.get((cg_platform(t), str(t.get("contractAddress") or "").lower()))
+        rb = rebrand_entry(t)
         first_at, first_src = first_listed(t, listed, prev_listings,
-                                           parse_cg_date((cg or {}).get("cgFirst")))
+                                           parse_cg_date((cg or {}).get("cgFirst")), rb)
         first_days = (max(0, (now - first_at).total_seconds() / 86400)
                       if first_at else days)
         relist_days = None
         if days is not None and first_days is not None and first_days - days >= RELIST_MIN_DAYS:
             relist_days = first_days - days
             relist_stats["count"] += 1
-            for key, tag in (("binance", "binance-prev"), ("coingecko", "coingecko")):
+            for key, tag in (("binance", "binance-prev"), ("coingecko", "coingecko"),
+                             ("rebrand", "rebrand")):
                 if tag in (first_src or ""):
                     relist_stats[key] += 1
             if "+" in (first_src or ""):
@@ -1481,6 +1542,9 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "firstDays": round(first_days, 1) if first_days is not None else None,
             "relistDays": round(relist_days, 1) if relist_days is not None else None,
             "relistSrc": (first_src or "alpha") if relist_days is not None else None,
+            # 리브랜딩(구형 코인 교체)으로 최초 상장일을 내린 경우 — 화면에 '구 apM Coin' 처럼 표기
+            "rebrandFrom": (rb or {}).get("was") if (rb and relist_days is not None) else None,
+            "rebrandNote": (rb or {}).get("note") if (rb and relist_days is not None) else None,
             "ratio": round(ratio, 6) if ratio is not None else None,
             "volMcap": round(vr, 4),
             "score": {
@@ -1506,7 +1570,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
 
     print(f"재상장 보정: {relist_stats['count']}종목이 최초 상장일 기준으로 내려감 "
           f"(알파 이전 회차 {relist_stats['binance']} · CoinGecko 기록 {relist_stats['coingecko']}"
-          f" · 둘 다 {relist_stats['both']})")
+          f" · 둘 다 {relist_stats['both']} · 리브랜딩 표 {relist_stats['rebrand']})")
 
     info_cache = load_info_cache()
     seeded = seed_cache_from_snapshot(info_cache)
@@ -1623,6 +1687,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "gap_count": sum(1 for g in gaps if g > GAP_TOLERANCE),
             "gap_badge": sum(1 for g in gaps if g >= GAP_BADGE_RATIO),
             "relist_count": relist_stats["count"],
+            "relist_rebrand": relist_stats["rebrand"],
             "relist_binance": relist_stats["binance"],
             "relist_coingecko": relist_stats["coingecko"],
             "relist_both": relist_stats["both"],

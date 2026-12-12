@@ -344,6 +344,9 @@
       firstDays: firstDays === null ? null : pyRound(firstDays, 1),
       relistDays: relistDays === null ? null : pyRound(relistDays, 1),
       relistSrc: (prev && prev.relistSrc) || null,
+      // 리브랜딩(구형 코인 교체) 표기 — 스냅샷 값을 그대로 이어받는다(2026-12-12)
+      rebrandFrom: (prev && prev.rebrandFrom) || null,
+      rebrandNote: (prev && prev.rebrandNote) || null,
       ratio: ratio === null ? null : pyRound(ratio, 6),
       volMcap: pyRound(vr, 4),
       score: {
@@ -611,13 +614,21 @@
     return kst.toISOString().slice(0, 10);
   }
 
-  // 재상장(체인 마이그레이션) 코인 — '최초 상장일' 기준으로 보여 준다(2026-12-12)
+  // 재상장(체인 마이그레이션)·리브랜딩 코인 — '최초 상장일' 기준으로 보여 준다(2026-12-12)
   function relistInfo(t) {
     const rd = num(t.relistDays);
     if (!rd || rd < RELIST_LABEL_DAYS || !t.firstListedAt) return null;
+    // 리브랜딩(구형 코인을 새 이름·티커·컨트랙트로 교체)은 표현을 따로 쓴다 — 2026-12-12
+    const isRebrand = /rebrand/.test(String(t.relistSrc || ""));
+    const why = isRebrand
+      ? (t.rebrandFrom ? `리브랜딩: 구 ${t.rebrandFrom}` : "리브랜딩")
+      : "알파 재상장";
     return {
       rd,
+      isRebrand,
+      why,
       title: `최초 상장 ${fmtDate(t.firstListedAt)} (${fmtDays(t.firstDays)} 경과) · ` +
+             `${why}${isRebrand && t.rebrandNote ? ` — ${t.rebrandNote}` : ""} · ` +
              `알파 재상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)`,
     };
   }
@@ -633,7 +644,7 @@
   function sinceHtml(t) {
     const rl = relistInfo(t);
     if (!rl) return fmtDays(t.days);
-    return `<span title="${esc(rl.title)}">${fmtDays(t.firstDays)}<i class="rl-mark">↻</i></span>`;
+    return `<span title="${esc(rl.title)}">${fmtDays(t.firstDays)}<i class="rl-mark">${rl.isRebrand ? "⇄" : "↻"}</i></span>`;
   }
 
   function esc(s) {
@@ -1766,7 +1777,7 @@
           <div class="m-hd-txt">
             <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span> ${comboBadgeHtml(t, "lg")}</div>
             <div class="m-name">${esc(t.name)} ${stockTagHtml(t)} ${relistInfo(t)
-              ? `<span title="체인 마이그레이션으로 알파에 다시 상장된 코인입니다">· 최초 상장 ${fmtDate(t.firstListedAt)} (${fmtDays(t.firstDays)} 경과) · 알파 재상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span>`
+              ? `<span title="${esc(relistInfo(t).title)}">· 최초 상장 ${fmtDate(t.firstListedAt)} (${fmtDays(t.firstDays)} 경과) · ${relistInfo(t).isRebrand ? `${esc(relistInfo(t).why)} · ` : ""}알파 재상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span>`
               : `<span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span>`}</div>
           </div>
         </div>
@@ -1801,7 +1812,7 @@ ${noticeSectionHtml(t)}
           <h3>점수 breakdown</h3>
           <div class="brk">
             ${brkRow("신규성", s.new, 35)}
-            ${relistInfo(t) ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 최초 상장 기준 — 알파 재상장보다 ${Math.round(relistInfo(t).rd)}일 앞섬</span></div>` : ""}
+            ${relistInfo(t) ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 최초 상장 기준 — ${relistInfo(t).isRebrand ? "리브랜딩으로 " : "알파 재상장보다 "}${Math.round(relistInfo(t).rd)}일 앞섬</span></div>` : ""}
             ${brkRow("저유통", s.float, 35)}
             ${gapCutOf(t) > 0.05 ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 유통량 괴리 ${((gapPctOf(t) || 0) * 100).toFixed(1)}% → ${gapCutOf(t).toFixed(1)}점 감점</span></div>` : ""}
             ${brkRow("저가격·가성비", s.price, 30)}
