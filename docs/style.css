@@ -343,6 +343,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .score-bar i{display:block;height:100%;border-radius:999px;background:var(--score-grad)}
 .cell-n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .cell-n small{color:var(--muted);font-size:11px}
+/* 재상장 코인 — 최초 상장일 기준 표기 표시 */
+.rl-mark{font-style:normal;font-size:9.5px;vertical-align:super;color:var(--accent);margin-left:1px}
 /* 실제 가격 — 코인명 바로 뒤에서 가장 먼저 눈에 들어오도록 기본 색·굵게 */
 .col-price b{font-weight:800;font-size:16px;color:var(--ink);letter-spacing:-.01em}
 .col-eq b{font-weight:800;color:var(--accent)}

@@ -634,11 +634,18 @@ def attach_cg_supply(tokens: list[dict], lookup: bool = True) -> tuple[dict, dic
         if norm_symbol(row.get("symbol")) != norm_symbol(tok.get("symbol")):
             stats["skipped"] += 1
             continue
+        # CoinGecko 시장 데이터의 가장 이른 기록일 — 재상장(마이그레이션) 보정에 쓴다.
+        ath = str(row.get("ath_date") or "")[:10]
+        atl = str(row.get("atl_date") or "")[:10]
+        cg_first = min([d for d in (ath, atl) if len(d) == 10], default="")
         info = {
             "cgId": coin_id,
             "cgSupply": supply,
             "cgTotal": num(row.get("total_supply")) or None,
             "cgMarketCap": num(row.get("market_cap")) or None,
+            "cgAth": ath,
+            "cgAtl": atl,
+            "cgFirst": cg_first,
             "checked": today,
         }
         out[key] = info
@@ -667,6 +674,88 @@ def adjust_float_score(s_float_raw: float, gap) -> tuple[float, float]:
         return s_float_raw, 0.0
     cut = s_float_raw * gap
     return s_float_raw - cut, cut
+
+
+# ---------- 재상장(체인 마이그레이션) 보정 — 신규성 착시 제거 (2026-12-12) ----------
+# 바이낸스 알파 API 의 listingTime 은 '지금 상장된 회차'의 시각이다. 그래서 WARD 처럼
+# 체인 마이그레이션·컨트랙트 교체로 알파에 다시 올라온 코인은 실제보다 훨씬 새 코인으로
+# 보인다(2026-02 첫 상장 → 2026-10 재상장인데 '43일' → 신규성 32.7점, 목록 1위).
+# 최초 상장일 = 아래 셋 중 가장 이른 날로 본다.
+#   1) 지금 회차의 바이낸스 listingTime
+#   2) 같은 코인의 이전 알파 회차 — 전체 목록(690개, 상장폐지·offline 포함)에서
+#      컨트랙트가 같거나 (심볼 같고 이름이 같거나 앞부분이 겹치고) 그 회차가 retire 된 경우
+#   3) CoinGecko 시장 데이터의 가장 이른 기록일 — 이미 받는 markets 행의 ath_date·atl_date
+#      중 이른 쪽(컨트랙트 주소가 정확히 맞고 심볼이 같은 코인만)
+# 신규성 35점은 이 최초 상장일 기준 경과일로 계산하고, 알파 재상장과 차이가 크면 화면에
+# '최초 상장 311일 (알파 재상장 43일)' 처럼 함께 보여 준다. 추가 API 호출은 없다.
+RELIST_MIN_DAYS = 7      # 이보다 짧은 차이는 데이터 시점 차이로 보고 보정하지 않는다
+RELIST_LABEL_DAYS = 30   # 이만큼 벌어지면 화면에 최초 상장일을 함께 표기
+
+
+def norm_coin(s) -> str:
+    """심볼·이름 대조용 — 소문자 영숫자만 남긴다(한자·한글 이름은 빈 값이 되어 대조에서 빠진다)."""
+    return re.sub(r"[^a-z0-9]+", "", str(s or "").lower())
+
+
+def names_alike(a: str, b: str) -> bool:
+    """'Warden' ↔ 'Warden Protocol', 'Griffin AI' ↔ 'GriffinAI' 처럼 같은 코인의 이름."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    return min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a))
+
+
+def listing_index(raw: list[dict]) -> list[dict]:
+    """전체 알파 토큰 목록(상장폐지·offline 포함)을 '이전 회차 찾기'용으로 편다."""
+    rows = []
+    for t in raw:
+        ts = num(t.get("listingTime"))
+        if not ts:
+            continue
+        rows.append({
+            "at": datetime.fromtimestamp(ts / 1000, tz=timezone.utc),
+            "contract": (t.get("contractAddress") or "").strip().lower(),
+            "sym": norm_coin(t.get("symbol")),
+            "name": norm_coin(t.get("name")),
+            "retired": bool(t.get("offline") or t.get("offsell") or t.get("fullyDelisted")),
+        })
+    return rows
+
+
+def parse_cg_date(value) -> datetime | None:
+    """CoinGecko 날짜 문자열(YYYY-MM-DD 또는 ISO) → UTC datetime. 못 읽으면 None."""
+    text = str(value or "")
+    if len(text) < 10:
+        return None
+    try:
+        return datetime.fromisoformat(text[:10]).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def first_listed(t: dict, listed: datetime | None, rows: list[dict],
+                 cg_first: datetime | None) -> tuple[datetime | None, str]:
+    """최초 상장일 추정 — 후보 중 가장 이른 날과 그 근거(binance-prev·coingecko)."""
+    best = listed
+    src = "alpha" if listed else ""
+    contract = (t.get("contractAddress") or "").strip().lower()
+    sym = norm_coin(t.get("symbol"))
+    name = norm_coin(t.get("name"))
+    prev_src = ""
+    for r in rows:
+        same = (r["contract"] and r["contract"] == contract) or (
+            sym and r["sym"] == sym and names_alike(name, r["name"]) and r["retired"])
+        if not same:
+            continue
+        if best is None or r["at"] < best:
+            best, prev_src = r["at"], "binance-prev"
+    if cg_first and (best is None or cg_first < best):
+        best = cg_first
+        src = "coingecko" if not prev_src else "binance-prev+coingecko"
+    elif prev_src:
+        src = prev_src
+    return best, src
 
 
 def fetch_new_info(t: dict) -> dict | None:
@@ -1281,6 +1370,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
           f" · 심볼 불일치 제외 {cg_stats['skipped']} · 캐시 재사용 {cg_stats['cached']}"
           f" (출처 {cg_stats['source']})")
 
+    # 재상장(체인 마이그레이션) 보정 — 전체 목록의 이전 회차를 찾을 색인을 만든다
+    prev_listings = listing_index(raw)
+    relist_stats = {"count": 0, "binance": 0, "coingecko": 0, "both": 0}
+
     tokens = []
     for t in raw:
         if t.get("offline") or t.get("offsell") or t.get("fullyDelisted"):
@@ -1302,9 +1395,25 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             listed = None
             days = None
 
-        s_new = score_new(days)
-        s_float_raw = score_float(ratio)
+        # 최초 상장일 기준 경과일 — 재상장(마이그레이션) 코인의 신규성 착시 보정
         cg = cg_map.get((cg_platform(t), str(t.get("contractAddress") or "").lower()))
+        first_at, first_src = first_listed(t, listed, prev_listings,
+                                           parse_cg_date((cg or {}).get("cgFirst")))
+        first_days = (max(0, (now - first_at).total_seconds() / 86400)
+                      if first_at else days)
+        relist_days = None
+        if days is not None and first_days is not None and first_days - days >= RELIST_MIN_DAYS:
+            relist_days = first_days - days
+            relist_stats["count"] += 1
+            for key, tag in (("binance", "binance-prev"), ("coingecko", "coingecko")):
+                if tag in (first_src or ""):
+                    relist_stats[key] += 1
+            if "+" in (first_src or ""):
+                relist_stats["both"] += 1
+        eff_days = first_days if relist_days is not None else days
+
+        s_new = score_new(eff_days)
+        s_float_raw = score_float(ratio)
         cg_supply = (cg or {}).get("cgSupply")
         gap = float_gap(cg_supply, circ)
         s_float, gap_cut = adjust_float_score(s_float_raw, gap)
@@ -1366,6 +1475,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "count24h": int(num(t.get("count24h"))),
             "listedAt": listed.isoformat().replace("+00:00", "Z") if listed else None,
             "days": round(days, 1) if days is not None else None,
+            # 최초 상장일 기준 — 재상장 코인은 알파 listingTime 보다 훨씬 이르다(2026-12-12)
+            "firstListedAt": (first_at.isoformat().replace("+00:00", "Z")
+                              if first_at else None),
+            "firstDays": round(first_days, 1) if first_days is not None else None,
+            "relistDays": round(relist_days, 1) if relist_days is not None else None,
+            "relistSrc": (first_src or "alpha") if relist_days is not None else None,
             "ratio": round(ratio, 6) if ratio is not None else None,
             "volMcap": round(vr, 4),
             "score": {
@@ -1388,6 +1503,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                 "checked": hl.get("checked", ""),
             } if hl else None),
         })
+
+    print(f"재상장 보정: {relist_stats['count']}종목이 최초 상장일 기준으로 내려감 "
+          f"(알파 이전 회차 {relist_stats['binance']} · CoinGecko 기록 {relist_stats['coingecko']}"
+          f" · 둘 다 {relist_stats['both']})")
 
     info_cache = load_info_cache()
     seeded = seed_cache_from_snapshot(info_cache)
@@ -1503,6 +1622,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "cg_matched": len(gaps),
             "gap_count": sum(1 for g in gaps if g > GAP_TOLERANCE),
             "gap_badge": sum(1 for g in gaps if g >= GAP_BADGE_RATIO),
+            "relist_count": relist_stats["count"],
+            "relist_binance": relist_stats["binance"],
+            "relist_coingecko": relist_stats["coingecko"],
+            "relist_both": relist_stats["both"],
             "exchanges_with": sum(1 for t in tokens if t.get("exchanges")),
             "exchanges_known": sum(1 for t in tokens if t.get("exchanges") is not None),
             "cex_as_of": now.astimezone(KST).isoformat(timespec="seconds"),

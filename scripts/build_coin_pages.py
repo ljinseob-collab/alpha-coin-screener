@@ -301,10 +301,15 @@ def chain_text(t: dict) -> str:
 
 
 def days_text(t: dict) -> str:
-    d = t.get("days")
+    """경과일 — 재상장(체인 마이그레이션) 코인은 최초 상장일 기준으로 보여 준다(2026-12-12)."""
+    relist = t.get("relistDays") or 0
+    d = t.get("firstDays") if relist and t.get("firstDays") is not None else t.get("days")
     if d is None:
         return ""
-    return f"상장 {int(d)}일 차" if d < 400 else f"상장 {int(d)}일"
+    base = f"상장 {int(d)}일 차" if d < 400 else f"상장 {int(d)}일"
+    if relist:
+        base = f"최초 {base} (알파 재상장 {int(t.get('days') or 0)}일)"
+    return base
 
 
 def exchange_rows(t: dict) -> list[tuple[str, str]]:
@@ -670,6 +675,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
       <li><span class="k">체인</span><b>{esc(chain_text(t))}</b></li>
       {f'<li><span class="k">분류</span><b>{esc(t.get("category"))}</b></li>' if t.get('category') else ''}
       {f'<li><span class="k">상장일</span><b>{esc(listed)} ({esc(days_text(t))})</b></li>' if listed else ''}
+      {f'<li><span class="k">최초 상장일</span><b>{esc(str(t.get("firstListedAt"))[:10])} — 알파 재상장 전부터 거래된 코인</b></li>' if t.get('relistDays') and t.get('firstListedAt') else ''}
       {f'<li><span class="k">계약 주소</span><b class="mono">{esc(contract)}</b></li>' if contract else ''}
       {f'<li><span class="k">공식 사이트</span><b><a href="{esc(website)}" target="_blank" rel="noopener nofollow">바로 가기 ↗</a></b></li>' if website else ''}
     </ul>

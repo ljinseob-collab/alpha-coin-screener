@@ -114,6 +114,9 @@
      유통량 점수를 괴리율만큼 깎습니다. */
   const GAP_TOLERANCE = 0.05; // 이 안의 차이는 같은 값(감점 없음)
   const GAP_BADGE = 0.25;     // 이 이상 벌어지면 목록·카드에 ⚠️ 유통량 괴리 배지
+  // 재상장(체인 마이그레이션) 보정 — 최초 상장일 기준 (2026-12-12)
+  const RELIST_MIN_DAYS = 7;    // 이보다 짧은 차이는 시점 차이로 보고 보정하지 않는다
+  const RELIST_LABEL_DAYS = 30; // 이만큼 벌어지면 '최초 상장 …' 을 함께 보여 준다
 
   /* ---------- 바이낸스 Web3 지갑 레퍼럴 ----------
      알파코인은 바이낸스 Web3 지갑에서 거래하므로 상세 창·푸터에 같은 레퍼럴을 둡니다.
@@ -251,7 +254,17 @@
     const listed = lt > 0 ? new Date(lt) : null;
     const days = listed ? Math.max(0, (now - listed.getTime()) / 86400000) : null;
 
-    const sNew = scoreNew(days);
+    // 최초 상장일 기준 경과일 — 재상장(체인 마이그레이션) 코인의 신규성 착시 보정
+    const firstIso = (prev && prev.firstListedAt) || null;
+    let firstDays = days;
+    if (firstIso) {
+      const fd = new Date(firstIso);
+      if (!isNaN(fd.getTime())) firstDays = Math.max(0, (now - fd.getTime()) / 86400000);
+    }
+    const relistDays = days !== null && firstDays !== null ? firstDays - days : null;
+    const effDays = relistDays !== null && relistDays >= RELIST_MIN_DAYS ? firstDays : days;
+
+    const sNew = scoreNew(effDays);
     const sFloatRaw = scoreFloat(ratio);
     // 유통량 착시 보정 — 바이낸스(CMC) 유통량과 CoinGecko 유통량이 5% 넘게 다르면 그만큼 감점
     const cgSupply = prev && prev.cgSupply ? num(prev.cgSupply) : null;
@@ -327,6 +340,10 @@
       count24h: Math.trunc(num(raw.count24h)),
       listedAt: listed ? listed.toISOString() : null,
       days: days === null ? null : pyRound(days, 1),
+      firstListedAt: (prev && prev.firstListedAt) || (listed ? listed.toISOString() : null),
+      firstDays: firstDays === null ? null : pyRound(firstDays, 1),
+      relistDays: relistDays === null ? null : pyRound(relistDays, 1),
+      relistSrc: (prev && prev.relistSrc) || null,
       ratio: ratio === null ? null : pyRound(ratio, 6),
       volMcap: pyRound(vr, 4),
       score: {
@@ -592,6 +609,23 @@
     const d = new Date(iso);
     const kst = new Date(d.getTime() + 9 * 3600 * 1000);
     return kst.toISOString().slice(0, 10);
+  }
+
+  // 재상장(체인 마이그레이션) 코인 — '최초 상장일' 기준으로 보여 준다(2026-12-12)
+  function relistInfo(t) {
+    const rd = num(t.relistDays);
+    if (!rd || rd < RELIST_LABEL_DAYS || !t.firstListedAt) return null;
+    return {
+      rd,
+      title: `최초 상장 ${fmtDate(t.firstListedAt)} (${fmtDays(t.firstDays)} 경과) · ` +
+             `알파 재상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)`,
+    };
+  }
+
+  function sinceHtml(t) {
+    const rl = relistInfo(t);
+    if (!rl) return fmtDays(t.days);
+    return `<span title="${esc(rl.title)}">${fmtDays(t.firstDays)}<i class="rl-mark">↻</i></span>`;
   }
 
   function esc(s) {
@@ -1274,7 +1308,7 @@
       <div class="cell-n col-eq"><b>${fmtPrice(eq1b(t))}</b></div>
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n col-vol"><b>${fmtUsd(t.volume24h)}</b>${deltaHtml(t.volChangePct)}</div>
-      <div class="col-since cell-n"><small>${fmtDays(t.days)}</small></div>
+      <div class="col-since cell-n"><small>${sinceHtml(t)}</small></div>
       <div class="badges">${gapBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
@@ -1302,7 +1336,7 @@
         <div><div class="c-k">시총</div><div class="c-v">${fmtUsd(t.marketCap)}</div></div>
         <div><div class="c-k">FDV</div><div class="c-v">${fmtUsd(t.fdv)}</div></div>
         <div><div class="c-k">24h 거래량</div><div class="c-v">${fmtUsd(t.volume24h)} ${deltaHtml(t.volChangePct)}</div></div>
-        <div><div class="c-k">상장</div><div class="c-v">${fmtDays(t.days)}</div></div>
+        <div><div class="c-k">상장</div><div class="c-v">${sinceHtml(t)}</div></div>
       </div>
       <div class="c-bot">
         <div class="badges">${gapBadgeHtml(t)}${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
@@ -1723,7 +1757,9 @@
           ${iconHtml(t)}
           <div class="m-hd-txt">
             <div class="m-title" id="m-title">${esc(t.symbol)} <span class="chain ${chainClass(t.chain)}">${esc(t.chain)}</span> ${comboBadgeHtml(t, "lg")}</div>
-            <div class="m-name">${esc(t.name)} ${stockTagHtml(t)} <span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span></div>
+            <div class="m-name">${esc(t.name)} ${stockTagHtml(t)} ${relistInfo(t)
+              ? `<span title="체인 마이그레이션으로 알파에 다시 상장된 코인입니다">· 최초 상장 ${fmtDate(t.firstListedAt)} (${fmtDays(t.firstDays)} 경과) · 알파 재상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span>`
+              : `<span>· 상장 ${fmtDate(t.listedAt)} (${fmtDays(t.days)} 경과)</span>`}</div>
           </div>
         </div>
         <div class="m-sigscore">${sigScoreHtml(t, "modal")}</div>
@@ -1757,6 +1793,7 @@ ${noticeSectionHtml(t)}
           <h3>점수 breakdown</h3>
           <div class="brk">
             ${brkRow("신규성", s.new, 35)}
+            ${relistInfo(t) ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 최초 상장 기준 — 알파 재상장보다 ${Math.round(relistInfo(t).rd)}일 앞섬</span></div>` : ""}
             ${brkRow("저유통", s.float, 35)}
             ${gapCutOf(t) > 0.05 ? `<div class="brk-row" style="grid-template-columns:88px 1fr;color:var(--muted);font-size:11.5px;margin-top:-2px"><span></span><span>└ 유통량 괴리 ${((gapPctOf(t) || 0) * 100).toFixed(1)}% → ${gapCutOf(t).toFixed(1)}점 감점</span></div>` : ""}
             ${brkRow("저가격·가성비", s.price, 30)}
