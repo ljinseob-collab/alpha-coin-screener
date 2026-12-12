@@ -2340,7 +2340,7 @@ ${refCardHtml()}
   const PERF_URL = "data/performance.json";
   const HISTORY_INDEX_URL = "data/history/index.json";
   const HISTORY_MONTH_URL = (m) => "data/history/" + m + ".json";
-  const PERF_V = "20261212a";
+  const PERF_V = "20261213a";
   const SHOT_KEY = "alphaScreener.perfShots";
   const SHOT_MAX = 30;
   const F_CORE = 1, F_LOOSE = 2, F_STOCK = 4, F_NOTICE = 8, F_DELIST = 16;
@@ -2449,6 +2449,7 @@ ${refCardHtml()}
     if (!perfState.data) return;
     renderPerfMeta();
     renderPerfCards();
+    renderPerfBench();
     renderPerfTable();
     renderPerfChart();
     renderSnapshot();
@@ -2512,6 +2513,65 @@ ${refCardHtml()}
         worst ? `${worst.x.label} · ${hLabel}` : "–", "bad") +
       card("기록 기간", perfState.data.coverage.snapshots + "회",
         `${perfState.data.coverage.days}일 · 하루 1회 이상 누적`);
+  }
+
+  /* ---------- 1-b) ₿ BTC 벤치마크 대비 ----------
+     "신호가 시장보다 나았는가"를 한눈에 본다. 기준선은 비트코인 하나.
+     scripts/update_data.py 가 CoinGecko 시간별 시세(scripts/btc_history.json)를 회차 시각에 붙여
+     +1·3·7일 뒤 수익률을 내고 performance.json 의 benchmark 에 집계해 둔다.
+     코인 쪽 수치는 같은 파일의 classes.coin.groups[buy|combo|all].stats 를 그대로 쓴다. */
+  const BENCH_HZ = ["1d", "3d", "7d"];
+
+  function renderPerfBench() {
+    const box = $("#perf-bench");
+    if (!box) return;
+    const b = perfState.data.benchmark;
+    const hs = (perfState.data.horizons || []).filter((h) => BENCH_HZ.indexOf(h.k) >= 0);
+    if (!b || !b.ok || !b.stats || !hs.length) {
+      box.innerHTML = "";
+      return;
+    }
+    const groups = perfState.data.classes.coin.groups;
+    const btcStat = (k) => (b.stats[k] || null);
+    const rows = (b.compare || [])
+      .map((c) => {
+        const g = groups[c.k];
+        return g ? { k: c.k, label: c.label || g.label, tokens: g.tokens, stats: g.stats } : null;
+      })
+      .filter(Boolean);
+    rows.push({ k: "btc", label: "₿ BTC (벤치마크)", quotes: (b.stats["1d"] || {}).n || 0, stats: b.stats, bench: true });
+
+    const head = hs.map((h) => `<th scope="col" class="num">${esc(h.label)}</th>`).join("");
+    const body = rows.map((r) => {
+      const cells = hs.map((h) => {
+        const s = r.stats ? r.stats[h.k] : null;
+        if (!s || !s.n) return `<td class="num">–</td>`;
+        const bs = btcStat(h.k);
+        if (r.bench || !bs || bs.avg === null || s.avg === null) {
+          return `<td class="num ${retCls(s.avg)}">${fmtRet(s.avg)}</td>`;
+        }
+        const d = (s.avg - bs.avg) * 100;               // 퍼센트포인트(p) 차이
+        const sign = d >= 0 ? "+" : "";
+        return `<td class="num ${retCls(s.avg)}">${fmtRet(s.avg)}` +
+          `<span class="pb-d ${d >= 0 ? "up" : "down"}">${sign}${d.toFixed(1)}p</span></td>`;
+      }).join("");
+      const sub = r.bench
+        ? `${r.quotes}회차 · 시세 ${b.quotes}개`
+        : `${(r.tokens || 0)}종목`;
+      return `<tr class="perf-row ${r.bench ? "bench" : ""}"><th scope="row">` +
+        `<span class="perf-lbl">${esc(r.label)}</span><span class="pb-n">${sub}</span></th>${cells}</tr>`;
+    }).join("");
+
+    const from = String(b.from || "").replace("T", " ").slice(0, 16);
+    const to = String(b.to || "").replace("T", " ").slice(0, 16);
+    box.innerHTML = `<h3 class="perf-h3">₿ BTC 벤치마크 대비</h3>` +
+      `<p class="perf-sub">같은 기간 <b>비트코인보다 더 벌었는지</b> 봅니다. BTC는 CoinGecko 시간별 시세로 회차마다 +1·3·7일 뒤 수익률을 내 평균했고(${esc(from)} ~ ${esc(to)}), ` +
+      `회색 작은 숫자 <b>p</b>는 같은 기간 BTC 대비 차이(퍼센트포인트)입니다.</p>` +
+      `<div class="perf-table-wrap"><table class="perf-table bench-table">` +
+      `<thead><tr><th scope="col">표시</th>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+      `<p class="perf-note">BTC는 시장 전체(알트코인 다수)의 방향을 보는 기준선입니다. ` +
+      `신호가 BTC보다 나으면 <b>양수 p</b>, 못하면 음수 p입니다. ` +
+      `표본이 적은 기간(+7일)은 며칠 더 쌓이면 더 안정적입니다.</p>`;
   }
 
   function sortedGroups() {

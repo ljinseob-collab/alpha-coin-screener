@@ -66,6 +66,41 @@ INFO_PENDING = ""
 PLACEHOLDER_DETAIL = "확인된 프로젝트 설명이 없습니다. 발행 체인과 분류만 확인되었으니 공식 채널을 직접 확인하세요."
 MAX_DESC_EN = 600
 
+# ---------- 손으로 바로잡은 프로젝트 정보 ----------
+# 캐시(coin_info_cache.json)에 붙은 설명이 실제 프로젝트와 어긋나면 여기서 덮어쓴다.
+# 티커만 보고 붙인 설명(예: FIGHT → 트럼프 'FIGHT' 구호 밈코인)은 다른 코인을 가리키는
+# 경우가 있으므로, 공식 사이트·화이트페이퍼로 확인한 값만 적는다. 키는 컨트랙트 주소(소문자).
+INFO_CORRECTIONS: dict[str, dict] = {
+    # FIGHT: 2026-12-13 사용자 지시("트럼프 연설 밈코인" → 실제 프로젝트로).
+    # BSC 0xB2D97C4ed2d0Ef452654F5CAB3da3735B5e6F3ab = Fight.ID(전투 스포츠 웹3 생태계)의
+    # FIGHT. UFC와 다년 협업(로열티 레이어·Prize$Fight·FightGear)하고, 개발사는 UFC Strike를
+    # 만든 Concept Labs. 근거: read.fight.foundation(화이트페이퍼·UFC 파트너십), coingecko
+    # fight-2, 바이낸스 알파 상장 공지(2026-01-22). 티커가 같다는 이유로 트럼프 총격 사건 당시의
+    # 'FIGHT' 구호 밈코인 설명이 붙어 있었다.
+    "0xb2d97c4ed2d0ef452654f5cab3da3735b5e6f3ab": {
+        "symbol": "FIGHT",
+        "purposeShort": "UFC 공식 웹3 팬·로열티 플랫폼",
+        "purposeDetail": ("UFC와 다년 협업한 Fight.ID가 만든 전투 스포츠 웹3 생태계의 토큰입니다. "
+                          "체인상 팬 아이덴티티(FightID)와 평판 포인트(FP)로 프리미엄 경험·파이터 "
+                          "커뮤니티·굿즈에 접근하고, UFC Strike 라이선스 수집품 판매·로열티가 수익 기반입니다."),
+        "category": "엔터테인먼트",
+        "website": "https://fight.id",
+        "note": "2026-12-13 정정 — 직전 설명이 트럼프 밈코인으로 잘못 붙어 있었음",
+    },
+}
+
+
+def apply_info_correction(tok: dict) -> bool:
+    """확인된 정정 표에 있으면 설명 필드를 덮어쓴다(정정했으면 True)."""
+    contract = (tok.get("contract") or tok.get("contractAddress") or "").strip().lower()
+    fix = INFO_CORRECTIONS.get(contract)
+    if not fix:
+        return False
+    for field in ("purposeShort", "purposeDetail", "category", "website"):
+        if fix.get(field):
+            tok[field] = fix[field]
+    return True
+
 HEADERS = {
     "accept": "*/*",
     "accept-language": "en-US,en;q=0.9",
@@ -1165,6 +1200,10 @@ def attach_info(tokens: list[dict], cache: dict, lookup: bool) -> int:
             tok["category"] = info.get("category", "")
             tok["infoSrc"] = info.get("src", "")
             tok["checked"] = info.get("checked", "")
+            # 손으로 확인한 정정(INFO_CORRECTIONS)이 있으면 캐시보다 우선한다
+            if apply_info_correction(tok):
+                tok["infoSrc"] = "manual"
+                tok["checked"] = datetime.now(tz=KST).strftime("%Y-%m-%d")
         else:
             tok["purposeShort"] = ""
             tok["purposeDetail"] = ""
@@ -2203,6 +2242,127 @@ def _pct(v):
     return None if v is None else round(v, 5)
 
 
+# ---------- 벤치마크(비트코인) — 성과 검증 '시장 대비' 비교 ----------
+# 성과 검증 탭은 "신호가 시장보다 나았는가"를 보여 줘야 한다. 기준선은 비트코인 하나만 쓰고,
+# CoinGecko 공개 API의 **시간별** 시세(최근 90일 구간)를 회차 시각에 붙여 코인과 같은 방식으로
+# +1·3·7·14·30일·최신 수익률을 낸다. 받은 시세는 scripts/btc_history.json 에 쌓아 두고
+# 다음 실행에는 비어 있는 뒷부분만 받는다(한 번에 1회 호출). 시세를 못 받으면 저장본으로 계산하고,
+# 저장본도 없으면 비교 칸만 비운다 — 나머지 갱신은 그대로 진행한다.
+BTC_SERIES = ROOT / "scripts" / "btc_history.json"
+BTC_RANGE_URL = ("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart/range"
+                 "?vs_currency=usd&from={frm}&to={to}")
+BTC_KEEP_DAYS = 400          # 이보다 오래된 시세는 버린다(이력은 최대 2000회차 = 1년 남짓)
+BTC_LABEL = "₿ BTC (CoinGecko)"
+
+
+def load_btc_series(snaps: list[dict]) -> dict[int, float]:
+    """시간별 BTC 시세 {유닉스초: 달러} — 저장본을 읽고 비어 있는 구간만 받아 채운다."""
+    stored = load_json(BTC_SERIES, {})
+    series: dict[int, float] = {}
+    if isinstance(stored, dict):
+        for k, v in (stored.get("px") or {}).items():
+            try:
+                ts, price = int(k), float(v)
+            except (TypeError, ValueError):
+                continue
+            if price > 0:
+                series[ts] = price
+    now = int(time.time())
+    ts_list = [s.get("ts") or 0 for s in snaps if s.get("ts")]
+    need_from = (min(ts_list) if ts_list else now) - 3600
+    covered = bool(series) and min(series) <= need_from + 3600 and max(series) >= now - 3 * 3600
+    if not covered:
+        start = need_from if (not series or min(series) > need_from + 86400) else max(series) - 2 * 3600
+        data = cg_get_json(BTC_RANGE_URL.format(frm=int(start), to=now), timeout=60)
+        prices = (data or {}).get("prices") or []
+        for row in prices:
+            try:
+                ts, price = int(row[0] // 1000), float(row[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if price > 0:
+                series[ts] = price
+        if prices:
+            print(f"  BTC 시세 {len(prices)}개 수집(CoinGecko)")
+    # 오래된 시세는 버리고, 바뀌었을 때만 저장한다
+    floor = max(need_from - 30 * 86400, now - BTC_KEEP_DAYS * 86400)
+    series = {t: p for t, p in series.items() if t >= floor}
+    if not series:
+        return {}
+    ts_sorted = sorted(series)
+    step = (ts_sorted[1] - ts_sorted[0]) if len(ts_sorted) > 1 else 3600
+    payload = {
+        "v": 1, "src": "coingecko", "updated": datetime.now(tz=KST).isoformat(timespec="seconds"),
+        "step_h": round(step / 3600, 0),
+        "px": {str(t): round(series[t], 2) for t in ts_sorted},
+    }
+    body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    try:
+        if not BTC_SERIES.exists() or BTC_SERIES.read_text(encoding="utf-8") != body:
+            BTC_SERIES.write_text(body, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  BTC 시세 저장 실패(무시): {exc}", file=sys.stderr)
+    return series
+
+
+def btc_benchmark(snaps: list[dict], series: dict[int, float]) -> dict:
+    """회차 시각마다 BTC의 +1·3·7·14·30일·최신 수익률 → 평균·중앙값·승률.
+
+    코인과 같은 방식(회차 시각 대비 가장 가까운 시세)으로 재서 비교선이 된다.
+    회차가 적으면 표본 n 이 그대로 회차 수다.
+    """
+    out: dict = {"ok": False, "label": BTC_LABEL, "symbol": "BTC", "src": "coingecko",
+                  "stats": {}}
+    if not series:
+        return out
+    tsl = sorted(series)
+    pxl = [series[t] for t in tsl]
+    ordered = sorted([s for s in snaps if s.get("ts")], key=lambda s: s["ts"])
+    if not ordered:
+        return out
+    last_ts = ordered[-1]["ts"]
+
+    def price_at(target: int, tol_days: float):
+        pos = bisect.bisect_left(tsl, target)
+        cand = [q for q in (pos, pos - 1) if 0 <= q < len(tsl)]
+        if not cand:
+            return None
+        q = min(cand, key=lambda x: abs(tsl[x] - target))
+        if abs(tsl[q] - target) > tol_days * 86400:
+            return None
+        return pxl[q]
+
+    vals: dict[str, list[float]] = {hk: [] for hk, _ in HORIZONS}
+    vals["latest"] = []
+    days: dict[str, list[float]] = {k: [] for k in vals}
+    for s in ordered:
+        t0 = s["ts"]
+        p0 = price_at(t0, 0.25)          # 회차 시각 ±6시간 안의 시세
+        if not p0:
+            continue
+        for hk, d in HORIZONS:
+            p1 = price_at(t0 + d * 86400, 0.75 if d <= 3 else 0.35 * d)
+            if p1:
+                vals[hk].append(p1 / p0 - 1)
+                days[hk].append(float(d))
+        if last_ts > t0 and (last_ts - t0) >= 21600:
+            p1 = price_at(last_ts, 0.25)
+            if p1:
+                vals["latest"].append(p1 / p0 - 1)
+                days["latest"].append((last_ts - t0) / 86400)
+    steps = [(tsl[i + 1] - tsl[i]) for i in range(len(tsl) - 1)]
+    step = statistics.median(steps) if steps else 3600
+    out.update({
+        "ok": any(vals[k] for k in vals),
+        "gran": "hourly" if step <= 2 * 3600 else ("daily" if step >= 20 * 3600 else "mixed"),
+        "quotes": len(tsl),
+        "from": datetime.fromtimestamp(tsl[0], KST).isoformat(timespec="seconds"),
+        "to": datetime.fromtimestamp(tsl[-1], KST).isoformat(timespec="seconds"),
+        "stats": {k: _stats(vals[k], days[k]) for k in vals},
+    })
+    return out
+
+
 def _stats(vals: list[float], days: list[float]) -> dict | None:
     if not vals:
         return None
@@ -2217,12 +2377,13 @@ def _stats(vals: list[float], days: list[float]) -> dict | None:
     }
 
 
-def compute_performance(snaps: list[dict]) -> dict:
+def compute_performance(snaps: list[dict], btc: dict[int, float] | None = None) -> dict:
     """스냅샷 이력 → 표·차트용 집계(performance.json).
 
     각 회차의 코인 하나하나를 '추적 포인트'로 보고, 그 시점 가격 대비
     +1·3·7·14·30일 뒤(가장 가까운 스냅샷)와 최신 스냅샷의 수익률을 낸다.
     같은 코인이 여러 회차에 잡히면 회차마다 따로 센다(그때마다 신호가 새로 뜬 것).
+    btc 는 시간별 비트코인 시세 — "시장 대비 초과 수익" 비교용 벤치마크를 함께 낸다.
     """
     snaps = sorted([s for s in snaps if s.get("px") and s.get("ts")], key=lambda s: s["ts"])
     ts_all = [s["ts"] for s in snaps]
@@ -2363,6 +2524,14 @@ def compute_performance(snaps: list[dict]) -> dict:
     span_days = round((rows[-1]["ts"] - rows[0]["ts"]) / 86400, 2) if len(rows) > 1 else 0
     # 마지막 회차의 시장 컨텍스트(비트코인·공포탐욕) — 화면 '성과 검증' 요약에 같이 보여 준다
     market = snaps[-1].get("mk") if snaps else None
+    # 벤치마크 비교 — 화면이 바로 그릴 수 있게 BTC 집계와 비교 대상 키를 함께 담는다
+    bench = btc_benchmark(snaps, btc or {})
+    labels = {g: label for g, _, label in GROUP_DEFS}
+    bench["compare"] = [
+        {"k": "buy", "label": labels["buy"]},
+        {"k": "combo", "label": labels["combo"]},
+        {"k": "all", "label": "전체 평균"},
+    ]
     return {
         "generated_at": datetime.now(tz=KST).isoformat(timespec="seconds"),
         "market": market,
@@ -2371,6 +2540,7 @@ def compute_performance(snaps: list[dict]) -> dict:
                      "days": span_days, "points": rows[-1].get("n") if rows else 0},
         "classes": classes,
         "timeline": rows,
+        "benchmark": bench,
     }
 
 
@@ -2383,13 +2553,27 @@ def update_history(data: dict, now: datetime) -> None:
         print(f"성과 이력: {'추가' if added else '같은 시각이라 건너뜀'} ({snap['t']}, {snap['n']}종목)")
     months = load_all_snapshots()
     snaps = [s for m in sorted(months) for s in months[m]]
-    perf = compute_performance(snaps)
+    btc: dict[int, float] = {}
+    try:
+        btc = load_btc_series(snaps)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  BTC 벤치마크 시세 실패 — 저장된 시세만 사용합니다: {exc}", file=sys.stderr)
+    perf = compute_performance(snaps, btc)
     payload = json.dumps(perf, ensure_ascii=False, separators=(",", ":"))
     if not PERF.exists() or PERF.read_text(encoding="utf-8") != payload:
         PERF.write_text(payload, encoding="utf-8")
     cov = perf["coverage"]
     print(f"성과 집계: 회차 {cov['snapshots']} · 기간 {cov['days']}일 ({cov['first']} ~ {cov['last']})"
           f" · performance.json {PERF.stat().st_size / 1024:.1f} KB")
+    bench = perf.get("benchmark") or {}
+    if bench.get("ok"):
+        def _r(k):
+            s = (bench.get("stats") or {}).get(k) or {}
+            return f"{s['avg'] * 100:+.2f}%" if s.get("avg") is not None else "–"
+        print(f"BTC 벤치마크: 시세 {bench.get('quotes')}개({bench.get('gran')}) "
+              f"· +1일 {_r('1d')} · +3일 {_r('3d')} · +7일 {_r('7d')}")
+    else:
+        print("BTC 벤치마크: 시세가 없어 비교 칸을 비웁니다")
 
 
 def maybe_commit_data() -> None:
@@ -2404,9 +2588,12 @@ def maybe_commit_data() -> None:
         return
     git = lambda *a: subprocess.run(["git", *a], cwd=str(ROOT), capture_output=True, text=True)
     try:
-        git("add", "docs/data/alpha.json", "docs/data/performance.json",
-            "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json",
-            "scripts/futures_oi.json", "docs/coin", "docs/sitemap.xml")
+        paths = ["docs/data/alpha.json", "docs/data/performance.json",
+                 "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json",
+                 "scripts/futures_oi.json", "scripts/btc_history.json",
+                 "docs/coin", "docs/sitemap.xml"]
+        # 아직 없는 파일이 섞이면 git add 자체가 실패하므로 있는 것만 넣는다
+        git("add", *[p for p in paths if (ROOT / p).exists()])
         if git("diff", "--cached", "--quiet").returncode == 0:
             print("커밋할 데이터 변경 없음")
             return
@@ -2452,7 +2639,12 @@ def main() -> int:
         n = rebuild_from_git()
         months = load_all_snapshots()
         snaps = [s for m in sorted(months) for s in months[m]]
-        perf = compute_performance(snaps)
+        try:
+            btc = load_btc_series(snaps)
+        except Exception as exc:  # noqa: BLE001
+            print(f"BTC 벤치마크 시세 실패(무시): {exc}", file=sys.stderr)
+            btc = {}
+        perf = compute_performance(snaps, btc)
         PERF.write_text(json.dumps(perf, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
         print(f"이력 재구성: 스냅샷 {len(snaps)}회(새로 {n}회) · "

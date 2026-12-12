@@ -939,6 +939,20 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .perf-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .perf-card.good .stat-v{color:var(--ok)}
 .perf-card.bad .stat-v{color:var(--bad)}
+/* ₿ BTC 벤치마크 대비 (2026-12-13) — 표는 기존 성과 표와 같은 톤으로, 모바일은 4칸만 */
+.perf-bench{margin-top:4px}
+.perf-bench .perf-table{min-width:420px}
+.perf-bench .perf-table th,.perf-bench .perf-table td{padding:8px 12px}
+.perf-row.bench{background:var(--card-2)}
+.perf-row.bench th .perf-lbl{color:var(--ink)}
+.pb-n{display:block;margin-top:1px;font-size:10.5px;font-weight:600;color:var(--muted)}
+.pb-d{display:block;margin-top:1px;font-size:10.5px;font-weight:700}
+.pb-d.up{color:var(--up)}
+.pb-d.down{color:var(--down)}
+@media (max-width:640px){
+  .perf-bench .perf-table{min-width:0}
+  .perf-bench .perf-table th,.perf-bench .perf-table td{padding:8px 8px}
+}
 .perf-table-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);-webkit-overflow-scrolling:touch}
 .perf-table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
 .perf-table th,.perf-table td{padding:9px 12px;border-bottom:1px solid var(--line-2);text-align:left;white-space:nowrap}
