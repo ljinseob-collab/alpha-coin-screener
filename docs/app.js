@@ -22,6 +22,7 @@
     maxPrice: Number.POSITIVE_INFINITY,
     minScore: 0,
     buyOnly: false,
+    squeezeOnly: false, // ⚡ 선물 숏 스퀴즈 징후만 보기
     view: "screen",
     coinPages: new Set(), // 개별 페이지(/coin/SYM/)가 있는 코인 — alpha.json meta.coinPages
   };
@@ -56,6 +57,88 @@
   };
 
   const KIND_LBL = { all: "", coin: " \u00b7 \uc77c\ubc18 \ucf54\uc778", stock: " \u00b7 \ud83d\udcc8 \uc8fc\uc2dd \ucf54\uc778" };
+
+  /* ---------- ⚡ 선물 숏 스퀴즈 징후 (Gate · Bitget · OKX 선물 펀딩비·미결제약정) ----------
+     선물에서 숏(매도 포지션)이 펀딩비를 물면서도 미결제약정(OI)이 늘거나 버티면,
+     숏 청산(강제 매수)이 위쪽 압력이 될 수 있다고 봅니다. 값은 scripts/update_data.py 가
+     6시간마다 Gate·Bitget·OKX 공개 API 에서 받아 alpha.json 의 squeeze 에 담고,
+     브라우저는 그 값을 그대로 보여 줍니다(실시간 시세 갱신 때도 스냅샷 값을 유지). */
+  const SQ_NAME = { gate: "Gate", bitget: "Bitget", okx: "OKX" };
+  const SQ_RULE_TXT = "펀딩 8시간 −0.01% 이하 + OI 24h +10% 이상, 또는 펀딩 8시간 −0.05% 이하 + OI 24h 0% 이상";
+  const SQ_MIN_OI = 100000; // OI 10만 달러 미만은 포지션 몇 개로 수치가 튀어 신호에서 뺀다(수집 스크립트와 같은 값)
+
+  function sqOf(t) {
+    const s = t && t.squeeze;
+    if (!s || (!s.oiUsd && (s.funding8h === null || s.funding8h === undefined))) return null;
+    return s;
+  }
+
+  function fmtFunding8h(v) {
+    if (v === null || v === undefined || !isFinite(Number(v))) return "–";
+    const n = Number(v);
+    const abs = Math.abs(n);
+    const txt = abs >= 0.1 ? abs.toFixed(3) : abs >= 0.001 ? abs.toFixed(3) : abs.toFixed(4);
+    return (n > 0 ? "+" : n < 0 ? "−" : "") + txt + "%";
+  }
+
+  function fmtOiChg(v) {
+    if (v === null || v === undefined || !isFinite(Number(v))) return "–";
+    const n = Number(v);
+    return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + "%";
+  }
+
+  // 목록(PC 행)·모바일 카드 호재 칸의 ⚡ 스퀴즈 배지 — 조건을 만족한 코인에만
+  function squeezeBadgeHtml(t) {
+    const s = sqOf(t);
+    if (!s || !s.hit) return "";
+    const tip = `${SQ_NAME[s.src] || s.src} 선물 · 펀딩 ${fmtFunding8h(s.funding8h)}(8h) · ` +
+      `OI 24h ${fmtOiChg(s.oiChg24h)} · OI ${fmtUsd(s.oiUsd)} — ` +
+      "숏이 펀딩비를 물면서 미결제약정이 늘거나 버텼습니다(숏 스퀴즈 후보)";
+    return `<span class="bdg squeeze" title="${esc(tip)}">⚡ 스퀴즈</span>`;
+  }
+
+  // 상세 모달 본문 맨 위 — 선물 상장 코인은 실제 펀딩비·OI 를, 조건 충족 코인은 징후 카드로
+  function squeezeSectionHtml(t) {
+    const s = sqOf(t);
+    if (!s) return "";
+    const venues = (s.venues || []).slice().sort((a, b) => (b.oiUsd || 0) - (a.oiUsd || 0));
+    const venueLine = venues.length > 1
+      ? `<p class="sq-venues">거래소별 — ${venues.map((v) =>
+          `${SQ_NAME[v.ex] || v.ex} 펀딩 ${fmtFunding8h(v.funding8h)}` +
+          (v.oiChg24h === null || v.oiChg24h === undefined ? "" : ` (OI 24h ${fmtOiChg(v.oiChg24h)})`)
+        ).join(" · ")}</p>`
+      : "";
+    const thin = (s.oiUsd || 0) < SQ_MIN_OI
+      ? ` OI 규모가 ${fmtUsd(s.oiUsd)} 로 $10만 미만이라 신호에서는 뺍니다.` : "";
+    if (s.hit) {
+      const note = s.rule === "B"
+        ? `펀딩비가 −0.05% 아래로 극단적인데 미결제약정(OI)이 줄지 않고 버텼습니다. 숏 쏠림이 풀리는 국면에서 숏 청산(강제 매수)이 위쪽 압력이 될 수 있습니다.${thin}`
+        : `숏이 펀딩비를 물면서 OI 가 24시간 사이 크게 늘었습니다. 숏 청산(강제 매수)이 위쪽 압력이 될 수 있는 구간입니다.${thin}`;
+      return `<div class="m-sec sq-sec">
+        <div class="sq-box sq-hit">
+          <div class="sq-line">
+            <span class="sq-tag">⚡ 선물 숏 스퀴즈 징후</span>
+            <b class="sq-funding">${SQ_NAME[s.src] || s.src} 선물 펀딩비 ${fmtFunding8h(s.funding8h)} (8h)</b>
+            <b class="sq-oi">미결제약정(OI) 24h ${fmtOiChg(s.oiChg24h)}</b>
+          </div>
+          <p class="sq-note">OI ${fmtUsd(s.oiUsd)} 규모 · 펀딩 ${s.interval ? s.interval + "시간" : "8시간"} 주기 → 8시간 환산. ${note}</p>
+          ${venueLine}
+        </div>
+      </div>`;
+    }
+    const tone = (s.funding8h || 0) < 0 ? "sq-box sq-neg" : "sq-box";
+    return `<div class="m-sec sq-sec">
+      <div class="${tone}">
+        <div class="sq-line">
+          <span class="sq-tag sq-tag-plain">선물 펀딩·미결제약정</span>
+          <b class="sq-funding">${SQ_NAME[s.src] || s.src} 선물 펀딩비 ${fmtFunding8h(s.funding8h)} (8h)</b>
+          <b class="sq-oi">OI 24h ${fmtOiChg(s.oiChg24h)}</b>
+        </div>
+        <p class="sq-note">OI ${fmtUsd(s.oiUsd)} 규모. ⚡ 스퀴즈 기준(${SQ_RULE_TXT})에는 들지 않습니다.${thin}</p>
+        ${venueLine}
+      </div>
+    </div>`;
+  }
 
   /* ---------- 주식 코인(토큰화 주식·ETF) 판별 ----------
      바이낸스 알파에는 Ondo가 발행한 토큰화 주식·ETF가 섞여 있고, 이름이 "(Ondo)"로 끝납니다
@@ -365,6 +448,8 @@
       announcements: (prev && prev.announcements) || [],
       // 상장 거래소는 스냅샷(alpha.json) 값을 그대로 이어받는다(실시간 API에는 없음)
       exchanges: (prev && prev.exchanges !== undefined) ? prev.exchanges : null,
+      // 선물 펀딩·OI(⚡ 스퀴즈) — 실시간 시세 갱신 뒤에도 스냅샷 값을 유지한다
+      squeeze: (prev && prev.squeeze) || null,
       cmcSlug: (prev && prev.cmcSlug) || "",
       highlight: highlight
         ? {
@@ -1226,6 +1311,10 @@
     if (t.price > state.maxPrice) return false;
     if (t.score.total < state.minScore) return false;
     if (state.buyOnly && getTradePlan(t).key !== "buy") return false;
+    if (state.squeezeOnly) {
+      const s = sqOf(t);
+      if (!s || !s.hit) return false;
+    }
     return true;
   }
 
@@ -1328,7 +1417,7 @@
       <div class="cell-n col-mcap">${fmtUsd(t.marketCap)}</div>
       <div class="cell-n col-vol"><b>${fmtUsd(t.volume24h)}</b>${deltaHtml(t.volChangePct)}</div>
       <div class="col-since cell-n"><small>${sinceHtml(t)}</small></div>
-      <div class="badges">${gapBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
+      <div class="badges">${squeezeBadgeHtml(t)}${gapBadgeHtml(t)}${noticeChipsHtml(noticeChips(t), 2)}${badgesHtml(t.badges, 2)}</div>
     </div>`;
   }
 
@@ -1358,7 +1447,7 @@
         <div><div class="c-k">상장</div><div class="c-v">${sinceHtml(t)}</div></div>
       </div>
       <div class="c-bot">
-        <div class="badges">${gapBadgeHtml(t)}${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
+        <div class="badges">${squeezeBadgeHtml(t)}${gapBadgeHtml(t)}${turnBadgeHtml(t)}${stockTagHtml(t)}${noticeChipsHtml(noticeChips(t))}${badgesHtml(t.badges)}</div>
       </div>
     </button>`;
   }
@@ -1378,17 +1467,22 @@
   function render() {
     renderCounts();
     renderHook();
+    const sqN = $("#sq-n");
+    if (sqN) sqN.textContent = String(state.tokens.filter((t) => { const s = sqOf(t); return !!(s && s.hit); }).length);
     const rows = sorted(state.tokens.filter((t) => passes(t, false)));
     const base = PRESETS[state.preset] ? PRESETS[state.preset].title : "직접 설정한 조건";
     const exLbl = EXCH_FILTER_LBL[state.exchange] ? ` · ${EXCH_FILTER_LBL[state.exchange]}` : "";
-    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + exLbl + (KIND_LBL[state.kind] || "");
+    $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + exLbl +
+      (state.squeezeOnly ? " · ⚡ 스퀴즈" : "") + (KIND_LBL[state.kind] || "");
     $("#list-count").textContent = `${rows.length}종목`;
     if (!rows.length) {
       const alt = countWithoutPreset();
       const kindTxt = state.kind === "stock" ? "주식 코인" : state.kind === "coin" ? "일반 코인" : "";
       const why = state.kind === "stock"
-        ? `<p class="empty-why">주식 코인은 유통비율이 100%로 잡혀 유통·1B 환산가 조건을 거는 프리셋에는 걸리지 않습니다.</p>`
-        : "";
+        ? `<p class="empty-why">주식 코인은 유통버율이 100%로 잡혀 유통·1B 환산가 조건을 거는 프리셋에는 걸리지 않습니다.</p>`
+        : (state.squeezeOnly
+            ? `<p class="empty-why">지금은 ⚡ 스퀴즈 기준(${SQ_RULE_TXT} · OI $10만 이상)을 만족하는 코인이 없습니다. 선물 펀딩·OI는 6시간마다 다시 계산합니다.</p>`
+            : "");
       const more = alt > 0
         ? `<button type="button" class="empty-more" data-act="relax">${kindTxt || "전체 활성"} 전체 보기 (${alt}종목)</button>`
         : "";
@@ -1789,6 +1883,7 @@
         </div>
       </div>
       <div class="m-body">
+${squeezeSectionHtml(t)}
 ${tradePlanHtml(t)}
         <div class="m-sec">
           <h3>📌 어떤 코인인가요?</h3>
@@ -1965,6 +2060,8 @@ ${refCardHtml()}
     $("#min-score").value = state.minScore;
     const bo = $("#buy-only");
     if (bo) bo.checked = state.buyOnly;
+    const sq = $("#squeeze-only");
+    if (sq) sq.checked = state.squeezeOnly;
   }
 
   function setPreset(p) {
@@ -2025,6 +2122,8 @@ ${refCardHtml()}
     $("#q").addEventListener("input", debounce((e) => { state.q = e.target.value.trim(); render(); }, 160));
     const buyOnly = $("#buy-only");
     if (buyOnly) buyOnly.addEventListener("change", (e) => { state.buyOnly = e.target.checked; render(); });
+    const squeezeOnly = $("#squeeze-only");
+    if (squeezeOnly) squeezeOnly.addEventListener("change", (e) => { state.squeezeOnly = e.target.checked; render(); });
     $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
     $("#toggle-cond").addEventListener("click", () => {
       const box = $("#cond-box");
@@ -2075,6 +2174,9 @@ ${refCardHtml()}
       state.exchange = "all";
       state.minScore = 0; $("#min-score").value = 0;
       state.buyOnly = false;
+      state.squeezeOnly = false;
+      const sqBox = $("#squeeze-only");
+      if (sqBox) sqBox.checked = false;
       setPreset("core");
       renderCounts();
     });

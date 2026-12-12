@@ -1414,7 +1414,7 @@ def attach_exchanges(tokens: list[dict], cache: dict, prev_map: dict, lookup: bo
 def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup: bool = True,
           announcements: list[dict] | None = None, baseline: dict | None = None,
           market: dict | None = None, fetch_exchanges: bool = True,
-          fetch_cg: bool = True) -> dict:
+          fetch_cg: bool = True, futures_enabled: bool = True) -> dict:
     highlights = {}
     if HIGHLIGHTS.exists():
         try:
@@ -1647,6 +1647,25 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
         print(f"전일 대비 변화율: 홀더 {changed_h}종목 · 거래량 {changed_v}종목"
               f" (기준 {baseline.get('t')})")
 
+    # ---------- ⚡ 선물 숏 스퀴즈 징후 (Gate·Bitget·OKX 펀딩비·미결제약정) ----------
+    # 선물 공개 API 가 막히거나 느려도 사이트 데이터는 그대로 나가야 하므로 통째로 try 안에서 돈다.
+    fut_stats = {"venues": {}, "matched": {}, "futures_tokens": 0, "squeeze": 0, "caught": []}
+    if futures_enabled:
+        try:
+            import futures_data
+            fut_stats = futures_data.attach(tokens, now)
+            venue_txt = " · ".join(f"{k} {v}종목" for k, v in fut_stats["venues"].items())
+            mat = fut_stats.get("matched") or {}
+            print(f"선물 펀딩·OI: {venue_txt} → 알파코인 매칭 {fut_stats['futures_tokens']}종목"
+                  f" (Gate {mat.get('gate', 0)} · Bitget {mat.get('bitget', 0)} ·"
+                  f" OKX {mat.get('okx', 0)})"
+                  f" · ⚡ 스퀴즈 {fut_stats['squeeze']}")
+            for c in fut_stats.get("caught") or []:
+                print(f"  ⚡ {c['symbol']:<9} {c['src']:<6} 펀딩 {c['funding8h']:+.4f}% · "
+                      f"OI 24h {c['oiChg24h']:+.2f}% · OI ${c['oiUsd']/1e6:.1f}M")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  선물 펀딩·OI 수집 실패(화면은 스퀴즈 없이 정상): {exc}", file=sys.stderr)
+
     tokens.sort(key=lambda x: -x["score"]["total"])
     for i, t in enumerate(tokens, 1):
         t["rank"] = i
@@ -1691,6 +1710,12 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "relist_binance": relist_stats["binance"],
             "relist_coingecko": relist_stats["coingecko"],
             "relist_both": relist_stats["both"],
+            # 선물 펀딩·OI (⚡ 스퀴즈) — 화면 필터 옆 개수·모달 표기용
+            "futures_count": fut_stats.get("futures_tokens", 0),
+            "futures_matched": fut_stats.get("matched", {}),
+            "futures_venues": fut_stats.get("venues", {}),
+            "squeeze_count": fut_stats.get("squeeze", 0),
+            "squeeze_coins": [c["symbol"] for c in (fut_stats.get("caught") or [])],
             "exchanges_with": sum(1 for t in tokens if t.get("exchanges")),
             "exchanges_known": sum(1 for t in tokens if t.get("exchanges") is not None),
             "cex_as_of": now.astimezone(KST).isoformat(timespec="seconds"),
@@ -2324,7 +2349,7 @@ def maybe_commit_data() -> None:
     try:
         git("add", "docs/data/alpha.json", "docs/data/performance.json",
             "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json",
-            "docs/coin", "docs/sitemap.xml")
+            "scripts/futures_oi.json", "docs/coin", "docs/sitemap.xml")
         if git("diff", "--cached", "--quiet").returncode == 0:
             print("커밋할 데이터 변경 없음")
             return
@@ -2360,6 +2385,8 @@ def main() -> int:
                     help="상장 거래소(CMC 마켓 페어) 조회 생략(직전 스냅샷 값 유지)")
     ap.add_argument("--no-cg", action="store_true",
                     help="CoinGecko 유통량 조회 생략(직전 캐시 값 유지)")
+    ap.add_argument("--no-futures", action="store_true",
+                    help="선물 펀딩비·OI(⚡ 스퀴즈) 수집 생략")
     ap.add_argument("--rebuild-history", action="store_true",
                     help="git 이력의 alpha.json 커밋에서 성과 이력을 다시 만든다")
     args = ap.parse_args()
@@ -2418,7 +2445,8 @@ def main() -> int:
                 info_lookup=not args.no_info_lookup, announcements=announcements,
                 baseline=args.baseline_snap, market=args.market,
                 fetch_exchanges=not args.no_exchanges,
-                fetch_cg=not args.no_cg)
+                fetch_cg=not args.no_cg,
+                futures_enabled=not args.no_futures)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     m = out["meta"]
