@@ -1773,11 +1773,13 @@ ${refCardHtml()}
     lastFocus = document.activeElement;
     state.openSym = t.symbol;
     state.openContract = t.contract;
-    $("#m-body").innerHTML = modalHtml(t);
+    const body = $("#m-body");
+    body.innerHTML = modalHtml(t);
     const modal = $("#modal");
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    $("#m-close").focus();
+    body.scrollTop = 0;               // hidden 상태에서는 scrollTop 지정이 무시되므로 표시 후 초기화
+    $("#m-close").focus({ preventScroll: true });
     fillModalHistory(t);
   }
 
@@ -1786,10 +1788,10 @@ ${refCardHtml()}
     if (!state.openSym) return;
     const t = findToken(state.openSym, state.openContract);
     if (!t) { closeModal(); return; }
-    const card = document.querySelector(".modal-card");
-    const scroll = card ? card.scrollTop : 0;
-    $("#m-body").innerHTML = modalHtml(t);
-    if (card) card.scrollTop = scroll;
+    const body = $("#m-body");
+    const scroll = body ? body.scrollTop : 0;
+    if (body) body.innerHTML = modalHtml(t);
+    if (body) body.scrollTop = scroll;
     fillModalHistory(t);
   }
 

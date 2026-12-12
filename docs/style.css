@@ -490,23 +490,27 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .cards{display:none}
 
 /* ---------- 모달 ---------- */
-.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;overscroll-behavior:contain}
 .modal[hidden]{display:none}
 .modal-backdrop{position:absolute;inset:0;background:rgba(8,12,20,.55);backdrop-filter:blur(2px)}
+/* 카드 자체는 스크롤하지 않는다 — 안쪽 #m-body만 스크롤해 닫기 버튼이 밀리지 않게 한다 */
 .modal-card{
   position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
-  width:min(680px,100%);max-height:min(88vh,880px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);
+  width:min(680px,100%);max-height:min(88vh,880px);
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);
 }
-/* 닫기 버튼 — 흐름에서 빠진 채 오른쪽 위에 고정. 히어로 내용 폭은 줄이지 않는다 */
+/* 닫기 버튼 — 카드 오른쪽 위에 고정(스크롤과 무관하게 제자리). 히어로 내용 폭은 줄이지 않는다 */
 .modal-headbar{
-  position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
-  padding:10px 20px 0;margin-bottom:-42px;pointer-events:none;
+  position:absolute;top:10px;right:16px;z-index:5;display:flex;justify-content:flex-end;pointer-events:none;
 }
 .modal-x{
   width:32px;height:32px;border-radius:999px;padding:0;line-height:1;
   border:1px solid var(--line);background:var(--card-2);color:var(--muted);font-size:13px;
   display:flex;align-items:center;justify-content:center;pointer-events:auto;
+  box-shadow:0 2px 8px rgba(0,0,0,.10);
 }
+/* 모달의 실제 스크롤 영역 — 히어로부터 맨 아래까지 여기서 스크롤된다 */
+#m-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* 모달 상단 히어로 — 아이콘·제목(1줄) / 가격줄(좌) + 신호·점수 배지(우) */
 .m-hero{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:12px;row-gap:0;padding:20px 20px 14px}
 .m-head{display:flex;gap:12px;align-items:center;flex:1 0 100%;min-width:0;padding:0 44px 0 0}
@@ -868,7 +872,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
   .live-btn{font-size:11.5px;padding:6px 9px;min-width:calc(9.1em + 20px)}
   .live-auto{font-size:11.5px}
   .modal{padding:0;align-items:flex-end}
-  .modal-card{width:100%;max-height:92vh;border-radius:16px 16px 0 0}
+  /* dvh: 모바일 브라우저 주소창이 보이는 실제 높이에 맞춘다(vh는 주소창이 숨은 최대 높이라 카드 윗부분이 화면 밖으로 밀린다) */
+  .modal-card{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0}
 }
 @media (max-width:420px){
   .search{flex:1 1 100%}
