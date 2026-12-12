@@ -727,6 +727,17 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:7px}
 .foot b{color:var(--ink-2)}
 .foot-links a{color:var(--accent);font-weight:700;text-decoration:none}
+.foot-note{margin:0}
+.foot-more{margin:-1px 0 0}
+.foot-more summary{cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:var(--muted);width:max-content;transition:color .15s}
+.foot-more summary:hover{color:var(--accent)}
+.foot-more summary::-webkit-details-marker{display:none}
+.foot-more summary::after{content:"＋";margin-left:5px;font-weight:600}
+.foot-more[open] summary::after{content:"－"}
+.foot-more-body{margin-top:7px;padding-left:10px;border-left:2px solid var(--line);font-size:11.5px;line-height:1.65;color:var(--muted)}
+.foot-more-body p{margin:0 0 6px}
+.foot-more-body p:last-child{margin-bottom:0}
+.foot-more-body b{color:var(--ink-2)}
 .foot-faq{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0;margin-top:4px;overflow:hidden}
 .foot-faq summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:12.5px;font-weight:750;color:var(--ink)}
 .foot-faq summary::-webkit-details-marker{display:none}
