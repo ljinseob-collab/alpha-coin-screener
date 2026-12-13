@@ -21,6 +21,10 @@
     없어 첫 회차에는 변화율이 null 이고, 다음 회차(6시간 뒤)부터 값이 붙는다.
   - 네트워크·API 실패는 코인별로 조용히 건너뛰고 사이트 생성은 계속한다.
 
+동명 티커(같은 심볼 코인이 여럿 — UP·BOB·BROCCOLI):
+  한 거래소에는 같은 심볼의 무기한 계약이 하나뿐이므로, 코인의 상장 거래소(`exchanges`)에 그 거래소
+  perp 가 있는지 → 선물가와 알파 현물가가 ±20% 안인지 → 둘로 못 가르면 붙이지 않는다. (DUP_TICKER_DEV)
+
 사용(단독 확인):
   python scripts/futures_data.py            # 매칭·판정 결과만 출력(파일 쓰지 않음)
   python scripts/futures_data.py --seed     # OI 히스토리 캐시를 실제로 채운다
@@ -66,6 +70,16 @@ OI_MAX_AGE_H = 40          # 이보다 오래된 값과도 비교하지 않는�
 
 PRICE_MIN_RATIO, PRICE_MAX_RATIO = 0.55, 1.8   # 선물가/알파 현물가 허용 배수(다른 코인 오매칭 방지)
 PREFIXES = ("1000000", "100000", "10000", "1000")  # 1000PEPE 처럼 1000개 단위로 상장된 계약
+
+# 동명(같은 티커) 코인 — `UP`(up·Unitas), `BOB`, `BROCCOLI` 처럼 심볼이 같은 코인이 여럿 있다.
+# 한 거래소에는 같은 심볼의 무기한 계약이 하나뿐이므로, 아래 순서로 그 계약의 주인을 가른다.
+#   1) 코인의 상장 거래소(exchanges)에 그 거래소 perp 가 있는가 — CMC 마켓 페어에서 만든 값이고,
+#      Gate 는 통화 정보(spot/currencies)에 컨트랙트까지 밝히므로 가장 믿을 만한 신호다.
+#      (예: Gate `UP` 통화 = Unitas, BSC 0x000008d2… → `up`(Robinhood)이 아니라 Unitas 의 계약)
+#   2) 선물 가격이 알파 현물가와 ±20% 안에서 가까운가 — 동명 코인 가격은 대개 이보다 더 벌어진다.
+#   3) 그래도 못 가르면(가격 조건을 두 코인이 함께 만족하거나 상장 표시가 엇갈림) 붙이지 않는다
+#      — 엉뚱한 코인에 선물 수치를 붙이느니 비운다(예: `BROCCOLI` 두 종 모두 가격이 2배 이상 벌어져 미매칭).
+DUP_TICKER_DEV = 0.20       # 동명 티커일 때 선물가/현물가 허용 괴리(±20%)
 
 
 def _get_json(url: str, timeout: int = 20, retries: int = 2):
@@ -361,6 +375,90 @@ def seed_okx(cache: dict[str, list], ccys: list[str], now_ts: float, workers: in
 
 
 # ---------------------------------------------------------------- 매칭·판정
+def _venue_perp(token: dict, ex: str) -> bool:
+    """코인의 상장 거래소(exchanges)에 이 거래소 무기한(perp)이 있는가."""
+    exd = token.get("exchanges")
+    if not isinstance(exd, dict):
+        return False
+    modes = exd.get(ex)
+    return isinstance(modes, list) and "perp" in modes
+
+
+def _best_mult(fut_price: float, ref: float) -> int | None:
+    """현물가 기준 배수(1·1000·10000…) 중 선물가와 가장 가까운 것."""
+    if fut_price <= 0 or ref <= 0:
+        return None
+    best = None
+    for mult in (1, 1000, 10000, 100000, 1000000):
+        dev = abs(fut_price / (ref * mult) - 1.0)
+        if best is None or dev < best[0]:
+            best = (dev, mult)
+    return best[1] if best else None
+
+
+def _candidates(by_sym: dict[str, list], sym: str) -> tuple[list | None, int | None]:
+    """계약 심볼 → (후보 [(토큰, 기준가)], 단위 계약 배수).
+
+    1000PEPE·1MBABYDOGE 처럼 1000·100만 개 단위로 상장된 계약도 같은 코인 후보로 찾는다.
+    """
+    cands = by_sym.get(sym)
+    if cands:
+        return cands, None
+    for pre in PREFIXES:
+        if sym.startswith(pre) and len(sym) > len(pre):
+            cands = by_sym.get(sym[len(pre):])
+            if cands:
+                return cands, int(pre)
+        elif pre == "1000000" and sym.startswith("1M") and len(sym) > 2:
+            cands = by_sym.get(sym[2:])
+            if cands:
+                return cands, 1000000
+    return None, None
+
+
+def _pick_token(cands: list[tuple[dict, float]], fut_price: float, ex: str,
+                forced_mult: int | None = None) -> tuple[dict, int] | None:
+    """이 선물 계약이 어느 알파코인 것인지 고른다. 확정하지 못하면 None(오매칭 방지).
+
+    동명 티커가 아니면 예전과 같이 가격 배수만 확인한다. 동명 티커면 거래소 상장(perp) 표시가
+    한 코인만 가리킬 때 그 코인으로, 아니면 가격 조건(±20%)을 혼자 만족하는 코인으로 정하고,
+    둘 다로도 못 가르면 None.
+    """
+    if fut_price <= 0:
+        return None
+    if len(cands) == 1:
+        tok, ref = cands[0]
+        if forced_mult is not None:
+            mult = forced_mult
+            if not (PRICE_MIN_RATIO <= fut_price / (ref * mult) <= PRICE_MAX_RATIO):
+                return None
+        else:
+            mult = _match_price(fut_price, [ref])
+            if mult is None:
+                return None
+        return tok, mult
+
+    opts = []
+    for tok, ref in cands:
+        if ref <= 0:
+            continue
+        if forced_mult is not None:
+            mult = forced_mult
+        else:
+            mult = _best_mult(fut_price, ref)
+            if mult is None:
+                continue
+        dev = abs(fut_price / (ref * mult) - 1.0)
+        if dev <= DUP_TICKER_DEV:
+            opts.append((_venue_perp(tok, ex), dev, tok, mult))
+    flagged = [o for o in opts if o[0]]
+    if len(flagged) == 1:
+        return flagged[0][2], flagged[0][3]      # 상장(perp)이 밝혀진 코인 하나로 확정
+    if len(flagged) > 1 or len(opts) > 1:
+        return None                              # 같은 계약이 둘일 수 없다 · 가격만으로는 못 가른다
+    return (opts[0][2], opts[0][3]) if opts else None
+
+
 def _match_price(fut_price: float, ref_prices: list[float]) -> float | None:
     """선물 가격이 알파 현물가와 같은 코인인지 배수로 확인. 맞으면 배수(1·1000 등)를 돌려준다."""
     for mult in (1, 1000, 10000, 100000, 1000000):
@@ -414,7 +512,7 @@ def attach(tokens: list[dict], now: datetime | None = None, seed: bool = True,
         if sym and price > 0:
             by_sym.setdefault(sym, []).append((t, price))
 
-    stats = {"venues": {}, "matched": {}, "squeeze": 0, "futures_tokens": 0, "seeded": {}}
+    stats = {"venues": {}, "matched": {}, "squeeze": 0, "futures_tokens": 0, "seeded": {}, "dups": {}}
     rows: list[dict] = []
 
     for fn, name in ((fetch_gate, "gate"), (fetch_bitget, "bitget")):
@@ -432,95 +530,43 @@ def attach(tokens: list[dict], now: datetime | None = None, seed: bool = True,
         print(f"  OKX 선물 조회 실패(건너뜀): {exc}", file=sys.stderr)
         okx_rows = []
     stats["venues"]["okx"] = len(okx_rows)
+
+    # OKX 는 계약 목록만 주므로 시세(전 종목 한 번)를 먼저 채워 두고 매칭에 쓴다.
+    if okx_rows:
+        prices = fetch_okx_mark_prices([r["contract"] for r in okx_rows])
+        for r in okx_rows:
+            r["price"] = prices.get(r["contract"]) or 0.0
     rows.extend(okx_rows)
 
-    # 심볼 매칭 + 가격 검증
+    # 심볼 매칭 + 가격·상장 검증 (동명 티커는 _pick_token 규칙으로 가른다)
     matched: dict[str, dict] = {}   # "ex:contract" → row(토큰·배수 추가)
-    okx_ids: list[str] = []
+    dup_info: dict[str, dict] = {}
     for r in rows:
-        sym = r["sym"]
-        cands = by_sym.get(sym)
-        mult = None
-        if cands is None:
-            for pre in PREFIXES:            # 1000PEPE · 1MBABYDOGE 같은 단위 계약
-                if sym.startswith(pre) and len(sym) > len(pre):
-                    cands = by_sym.get(sym[len(pre):])
-                    if cands:
-                        mult = int(pre)
-                        break
-                elif pre == "1000000" and sym.startswith("1M") and len(sym) > 2:
-                    cands = by_sym.get(sym[2:])
-                    if cands:
-                        mult = 1000000
-                        break
+        cands, forced_mult = _candidates(by_sym, r["sym"])
         if not cands:
             continue
-        if mult is None:
-            if r["ex"] == "okx":
-                okx_ids.append(r["contract"])
-                continue                      # OKX 가격은 따로 받아 검증
-            mult = _match_price(r["price"], [p for _, p in cands])
-            if mult is None:
-                continue
-        r["mult"] = mult
-        best = None
-        for tok, ref in cands:
-            ratio = r["price"] / (ref * mult) if r["price"] > 0 else 1.0
-            if PRICE_MIN_RATIO <= ratio <= PRICE_MAX_RATIO:
-                best = tok
-                break
-        if best is None:
+        info = None
+        if len(cands) > 1:                      # 동명 티커 — 결과를 로그로 남겨 둔다
+            info = dup_info.setdefault(r["sym"], {"picked": {}, "skipped": []})
+        pick = _pick_token(cands, r["price"], r["ex"], forced_mult)
+        if not pick:
+            if info is not None:
+                info["skipped"].append(f"{r['ex']}:{r['contract']}")
             continue
-        r["token"] = best
+        r["token"], r["mult"] = pick
         matched[f"{r['ex']}:{r['contract']}"] = r
+        if info is not None:
+            name = f"{pick[0].get('name')}|{pick[0].get('contract')}"
+            info["picked"][name] = info["picked"].get(name, 0) + 1
 
-    # OKX: 시세로 매칭 검증 + 매칭된 종목만 펀딩비 조회
-    if okx_ids:
-        prices = fetch_okx_mark_prices(okx_ids)
-        for inst_id in okx_ids:
-            r = next((x for x in rows if x["ex"] == "okx" and x["contract"] == inst_id), None)
-            if not r:
-                continue
-            px = prices.get(inst_id) or 0.0
-            if px <= 0:
-                continue
-            r["price"] = px
-            sym = r["sym"]
-            cands = by_sym.get(sym)
-            mult = None
-            if cands is None:
-                for pre in PREFIXES:
-                    if sym.startswith(pre) and len(sym) > len(pre):
-                        cands = by_sym.get(sym[len(pre):])
-                        if cands:
-                            mult = int(pre)
-                            break
-                    elif pre == "1000000" and sym.startswith("1M") and len(sym) > 2:
-                        cands = by_sym.get(sym[2:])
-                        if cands:
-                            mult = 1000000
-                            break
-            if not cands:
-                continue
-            if mult is None:
-                mult = _match_price(px, [p for _, p in cands])
-                if mult is None:
-                    continue
-            best = None
-            for tok, ref in cands:
-                ratio = px / (ref * mult) if ref * mult > 0 else 0
-                if PRICE_MIN_RATIO <= ratio <= PRICE_MAX_RATIO:
-                    best = tok
-                    break
-            if best is None:
-                continue
-            r["mult"] = mult
-            r["token"] = best
-            matched[f"okx:{inst_id}"] = r
-        funds = fetch_okx_funding(list({r["contract"] for r in matched.values() if r["ex"] == "okx"}))
+    # OKX: 매칭된 종목만 펀딩비 조회
+    okx_matched = [r["contract"] for r in matched.values() if r["ex"] == "okx"]
+    if okx_matched:
+        funds = fetch_okx_funding(okx_matched)
         for key, r in matched.items():
             if r["ex"] == "okx" and r["contract"] in funds:
                 r["rate"], r["interval_h"] = funds[r["contract"]]
+    stats["dups"] = dup_info
 
     # 거래소별 매칭 수
     for key in matched:
@@ -635,3 +681,8 @@ if __name__ == "__main__":
     for c in st["caught"]:
         print(f"  ⚡ {c['symbol']:<10} {c['src']:<6} 펀딩 {c['funding8h']:+.4f}% · OI 24h {c['oiChg24h']:+.2f}% · OI ${c['oiUsd']/1e6:.1f}M [규칙 {c['rule']}]")
     print("마이너스 펀딩 상위:", [(x["symbol"], x["src"], x["funding8h"], x["oiChg24h"]) for x in st["neg_funding"]])
+    for sym, info in sorted((st.get("dups") or {}).items()):
+        picked = " · ".join(f"{k.split('|')[0]}{(k.split('|')[1] or '')[:10]}({n})"
+                           for k, n in info["picked"].items()) or "매칭 없음"
+        skip = f" · 가르지 못해 건넌 계약 {len(info['skipped'])}개" if info["skipped"] else ""
+        print(f"  동명 티커 {sym}: {picked}{skip}")

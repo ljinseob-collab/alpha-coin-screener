@@ -1779,6 +1779,11 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             for c in fut_stats.get("caught") or []:
                 print(f"  ⚡ {c['symbol']:<9} {c['src']:<6} 펀딩 {c['funding8h']:+.4f}% · "
                       f"OI 24h {c['oiChg24h']:+.2f}% · OI ${c['oiUsd']/1e6:.1f}M")
+            for sym, info in sorted((fut_stats.get("dups") or {}).items()):
+                picked = " · ".join(f"{k.split('|')[0]}({n})"
+                                   for k, n in info["picked"].items()) or "매칭 없음"
+                skip = f" · 가르지 못해 건넌 계약 {len(info['skipped'])}개" if info["skipped"] else ""
+                print(f"  동명 티커 {sym}: {picked}{skip}")
         except Exception as exc:  # noqa: BLE001
             print(f"  선물 펀딩·OI 수집 실패(화면은 스퀴즈 없이 정상): {exc}", file=sys.stderr)
 
