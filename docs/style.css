@@ -590,6 +590,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .metric-v{font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:1px;word-break:break-all}
 .metric-v small{font-size:11px;color:var(--muted);font-weight:600}
 .metric-v small.cut{color:var(--bad);font-weight:800}
+/* 바이낸스가 더 크게 집계해 감점 없는 칸 — 차이 옆에 '감점 없음' */
+.metric-v small.ok{color:var(--ok);font-weight:800}
 /* 괴리율이 큰 칸만 붉게 — 상세 모달 유통량 출처 비교 */
 .metric.gaphi{background:#fde3dc;border-color:#f7cfc0}
 .metric.gaphi .metric-v{color:#b91c1c}

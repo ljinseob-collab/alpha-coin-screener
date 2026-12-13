@@ -193,10 +193,24 @@
   const CHAIN_GROUPS = ["BSC", "Ethereum", "Solana", "Base"];
   /* ---------- 유통량 괴리 (바이낸스·CMC vs CoinGecko) ----------
      scripts/update_data.py 와 같은 기준입니다. 스냅샷(alpha.json)이 들고 있는
-     cgSupply(CoinGecko 유통량)로 괴리율을 다시 계산하고, 5% 넘게 벌어지면
-     유통량 점수를 괴리율만큼 깎습니다. */
+     cgSupply(CoinGecko 유통량)로 괴리율을 다시 계산합니다.
+     감점은 CoinGecko가 바이낸스(CMC)보다 크게 볼 때만 — 바이낸스가 같거나 크면
+     보수적 집계라 감점 0(2026-12-13 수정). */
   const GAP_TOLERANCE = 0.05; // 이 안의 차이는 같은 값(감점 없음)
   const GAP_BADGE = 0.25;     // 이 이상 벌어지면 목록·카드에 ⚠️ 유통량 괴리 배지
+
+  // 감점에 쓰는 괴리율 — CoinGecko > 바이낸스(CMC)일 때만 (cg - cmc) / cg
+  function gapApplied(cgSupply, circ) {
+    if (!(cgSupply > 0) || !(circ > 0)) return null;
+    if (cgSupply <= circ) return 0;
+    return (cgSupply - circ) / cgSupply;
+  }
+
+  // 표기용 차이 — 방향과 무관하게 둘 중 큰 값 대비(|cg - cmc| / max). 25% 기준은 이 값으로 본다.
+  function gapDiffOf(cgSupply, circ) {
+    if (!(cgSupply > 0) || !(circ > 0)) return null;
+    return Math.abs(cgSupply - circ) / Math.max(cgSupply, circ);
+  }
   // 재상장(체인 마이그레이션) 보정 — 최초 상장일 기준 (2026-12-12)
   const RELIST_MIN_DAYS = 7;    // 이보다 짧은 차이는 시점 차이로 보고 보정하지 않는다
   const RELIST_LABEL_DAYS = 30; // 이만큼 벌어지면 '최초 상장 …' 을 함께 보여 준다
@@ -367,9 +381,10 @@
 
     const sNew = scoreNew(effDays);
     const sFloatRaw = scoreFloat(ratio);
-    // 유통량 착시 보정 — 바이낸스(CMC) 유통량과 CoinGecko 유통량이 5% 넘게 다르면 그만큼 감점
+    // 유통량 착시 보정 — CoinGecko가 바이낸스(CMC)보다 크게 볼 때만 그 차이만큼 감점(2026-12-13)
     const cgSupply = prev && prev.cgSupply ? num(prev.cgSupply) : null;
-    const gapRatio = cgSupply && circ > 0 ? Math.abs(cgSupply - circ) / Math.max(cgSupply, circ) : null;
+    const gapRatio = gapApplied(cgSupply, circ);
+    const gapDiff = gapDiffOf(cgSupply, circ);
     const gapMult = gapRatio !== null && gapRatio > GAP_TOLERANCE ? 1 - gapRatio : 1;
     const sFloat = sFloatRaw * gapMult;
     const parts = scorePrice(eq1b, mcapRatio);
@@ -439,6 +454,7 @@
       cgRatio: cgSupply && total > 0 ? pyRound(cgSupply / total, 6) : null,
       cgId: (prev && prev.cgId) || "",
       gapRatio: gapRatio === null ? null : pyRound(gapRatio, 4),
+      gapDiff: gapDiff === null ? null : pyRound(gapDiff, 4),
       holders: Math.trunc(num(raw.holders)),
       count24h: Math.trunc(num(raw.count24h)),
       listedAt: listed ? listed.toISOString() : null,
@@ -1059,10 +1075,26 @@
     return Math.max(0, raw - num(t.score && t.score.float));
   }
 
-  // 목록·모바일 카드용 배지 — 25% 이상 벌어진 종목만
+  // 표기용 차이 — 스냅샷 gapDiff 가 있으면 그걸, 없으면 두 유통량으로 다시 계산
+  function gapDiffPctOf(t) {
+    const d = t.gapDiff;
+    if (d !== undefined && d !== null) {
+      const n = Number(d);
+      if (Number.isFinite(n)) return n;
+    }
+    return gapDiffOf(num(t.cgSupply), num(t.circulatingSupply));
+  }
+
+  // 바이낸스(CMC)가 CoinGecko보다 크게 집계한 경우 — 보수적이라 감점 없음(2026-12-13)
+  function gapConservative(t) {
+    const cg = num(t.cgSupply);
+    return cg > 0 && num(t.circulatingSupply) > cg;
+  }
+
+  // 목록·모바일 카드용 배지 — CoinGecko가 25% 이상 더 크게 볼 때만(바이낸스가 더 크면 붙이지 않음)
   function gapBadgeHtml(t) {
     const g = gapPctOf(t);
-    if (g === null || g < GAP_BADGE) return "";
+    if (g === null || g < GAP_BADGE || gapConservative(t)) return "";
     const cut = gapCutOf(t);
     const tip = `유통량 괴리 ${(g * 100).toFixed(1)}% · 바이낸스(CMC) ${fmtNum(t.circulatingSupply)} vs CoinGecko ${fmtNum(t.cgSupply)}`
       + (cut > 0.05 ? ` · 유통량 점수 ${num(t.score.float).toFixed(1)}점 (원래 ${num(t.score.floatRaw).toFixed(0)}점, -${cut.toFixed(1)})` : "");
@@ -1084,18 +1116,31 @@
     const cut = gapCutOf(t);
     const raw = num(t.score.floatRaw);
     const got = num(t.score.float);
-    const bad = g >= GAP_BADGE;
+    const diff = gapDiffPctOf(t) || 0;
+    const conservative = gapConservative(t);
+    const bad = !conservative && g >= GAP_BADGE;
+    const diffLabel = conservative ? "차이 · 바이낸스가 더 큼" : "괴리율";
+    const diffTxt = (diff * 100).toFixed(1);
+    // 보수적(바이낸스가 더 큼)은 안내를 한 줄로 모으고, 감점이 있을 때만 내역 문장을 따로 쓴다
+    let note;
+    if (conservative && diff >= GAP_BADGE) {
+      note = `<p class="m-note"><b>바이낸스가 더 크게 집계해 감점 없음(보수적)</b> — 두 값이 ${diffTxt}% 벌어졌지만 작은 쪽이 CoinGecko라 매물 압력이 과소평가되지 않습니다. 그래서 목록·카드에 ⚠️ 유통량 괴리 배지를 붙이지 않고, 원점수 ${got.toFixed(1)}점을 그대로 반영했습니다.</p>`;
+    } else if (conservative) {
+      note = `<p class="m-note">바이낸스(CMC)가 CoinGecko보다 ${diffTxt}% 더 크게 집계했습니다. 유통량을 더 많이 보는 쪽이 바이낸스라 매물 압력이 과소평가되지 않으므로(보수적), 감점 없이 원점수 ${got.toFixed(1)}점을 그대로 반영했습니다.</p>`;
+    } else if (cut > 0.05) {
+      note = `<p class="m-note">CoinGecko가 더 크게 본 괴리율 ${(g * 100).toFixed(1)}% 만큼 유통량 점수를 깎았습니다 — ${raw.toFixed(0)}점 → ${got.toFixed(1)}점 (${cut.toFixed(1)}점 감점).</p>`;
+    } else {
+      note = `<p class="m-note">두 출처 차이 ${diffTxt}% 는 5% 이내라 같은 값으로 보고 유통량 점수를 100% 반영했습니다.</p>`;
+    }
     return `${head}
           <div class="metrics">
             <div class="metric"><div class="metric-k">유통량 · 바이낸스(CMC)</div><div class="metric-v">${fmtNum(t.circulatingSupply)}<small> (${(num(t.ratio) * 100).toFixed(1)}%)</small></div></div>
-            <div class="metric hi"><div class="metric-k">유통량 · CoinGecko</div><div class="metric-v">${fmtNum(t.cgSupply)}<small> (${(num(t.cgRatio) * 100).toFixed(1)}%)</small></div></div>
-            <div class="metric${bad ? " gaphi" : ""}"><div class="metric-k">괴리율</div><div class="metric-v">${(g * 100).toFixed(1)}%</div></div>
+            <div class="metric${conservative ? "" : " hi"}"><div class="metric-k">유통량 · CoinGecko</div><div class="metric-v">${fmtNum(t.cgSupply)}<small> (${(num(t.cgRatio) * 100).toFixed(1)}%)</small></div></div>
+            <div class="metric${bad ? " gaphi" : ""}"><div class="metric-k">${diffLabel}</div><div class="metric-v">${diffTxt}%${conservative ? ` <small class="ok">감점 없음</small>` : ""}</div></div>
             <div class="metric"><div class="metric-k">유통량 점수 (35점 만점)</div><div class="metric-v">${got.toFixed(1)}${cut > 0.05 ? ` <small class="cut">-${cut.toFixed(1)}점</small>` : ` <small>(100% 반영)</small>`}</div></div>
           </div>
-          <p class="m-note">${cut > 0.05
-            ? `괴리율 ${(g * 100).toFixed(1)}% 만큼 유통량 점수를 깎았습니다 — ${raw.toFixed(0)}점 → ${got.toFixed(1)}점 (${cut.toFixed(1)}점 감점).`
-            : `괴리율 ${(g * 100).toFixed(1)}% 는 5% 이내라 유통량 점수를 100% 반영했습니다.`}</p>
-          <p class="m-note">바이낸스 알파·CMC가 신고한 유통량과 CoinGecko가 보는 유통량이 다르면 실제 매물 압력이 더 클 수 있어, 그 차이만큼 유통량 점수를 깎습니다. 기본 유통비율·필터는 바이낸스(CMC) 기준 그대로입니다.</p>
+          ${note}
+          <p class="m-note">CoinGecko가 바이낸스 알파·CMC보다 유통량을 크게 보면 실제 매물 압력이 더 클 수 있어 그 차이만큼 유통량 점수를 깎습니다. 반대로 바이낸스가 더 크거나 같으면 보수적 집계라 깎지 않습니다. 기본 유통비율·필터는 바이낸스(CMC) 기준 그대로입니다.</p>
         </div>`;
   }
 

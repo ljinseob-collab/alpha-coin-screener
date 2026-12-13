@@ -381,6 +381,16 @@ def zombie_tag(token: dict) -> str:
     return f" 좀비-{z:.0f}" if z else ""
 
 
+def gap_tag(token: dict) -> str:
+    """로그 표시용 — '괴리 42.1%' 또는 감점 없는 '보수적'(바이낸스가 더 큼)."""
+    gap = token.get("gapRatio")
+    if gap is None:
+        return "괴리 –"
+    if num(token.get("circulatingSupply")) >= num(token.get("cgSupply")):
+        return "보수적"
+    return f"괴리 {gap * 100:.1f}%"
+
+
 def whale_bonus(vr: float) -> int:
     if vr >= 1.0:
         return 10
@@ -435,12 +445,15 @@ CG_PLATFORM = {
     "robinhood": "robinhood",
 }
 
-# ---------- 다른 출처(CoinGecko) 유통량 — 유통량 착시 보정 (2026-12-11) ----------
-# 바이낸스/CMC가 신고한 유통량(circulatingSupply)과 CoinGecko가 보는 유통량이 크게
-# 다르면(예: QAIT 5% vs 44.5%) 그만큼 유통량 점수를 깎고 화면에 괴리를 표시한다.
-#   gapRatio = |cgSupply - cmcSupply| / max(cgSupply, cmcSupply)      (0~1)
-#   5% 이내는 같은 값으로 보고 유통량 점수 100% 반영(감점 없음)
+# ---------- 다른 출처(CoinGecko) 유통량 — 유통량 착시 보정 (2026-12-11, 2026-12-13 수정) ----------
+# 바이낸스/CMC가 신고한 유통량(circulatingSupply)과 CoinGecko가 보는 유통량이 다를 때
+# 쓰는 보정. 감점은 'CoinGecko가 더 크게 볼 때'만 한다(2026-12-13).
+#   CoinGecko > 바이낸스(CMC):  gapRatio = (cgSupply - cmcSupply) / cgSupply   (0~1)
+#   바이낸스(CMC) >= CoinGecko:  gapRatio = 0 — 보수적 집계라 감점 없음
+#   5% 이내 차이는 같은 값으로 보고 유통량 점수 100% 반영(감점 없음)
 #   그보다 벌어지면 유통량 점수 = 원점수 × (1 - gapRatio)
+# 화면 표기용 차이(gapDiff)는 |cgSupply - cmcSupply| / max(cgSupply, cmcSupply) 로,
+# CoinGecko 쪽이 작을 때도 25% 이상이면 상세 창에 참고로 보여 주기만 한다.
 # 매칭은 컨트랙트 주소가 정확히 같고 심볼도 같은(영숫자만 남겨 비교) 코인만 채택한다.
 # 호출은 코인 목록 1회 + 유통량 1~2회(250개씩)뿐 — 무료 API 호출 한도를 지킨다.
 CG_LIST_URL = "https://api.coingecko.com/api/v3/coins/list?include_platform=true"
@@ -734,7 +747,21 @@ def attach_cg_supply(tokens: list[dict], lookup: bool = True) -> tuple[dict, dic
 
 
 def float_gap(cg_supply, cmc_supply):
-    """유통량 괴리율(0~1) — 한쪽이라도 없으면 None(비교하지 않음)."""
+    """유통량 괴리율(0~1) — 한쪽이라도 없으면 None(비교하지 않음).
+
+    CoinGecko 가 바이낸스(CMC)보다 크게 볼 때만 (cg - cmc) / cg 로 계산한다.
+    바이낸스가 같거나 더 크게 집계하면 실제 매물 압력이 과소평가되지 않으므로(보수적)
+    0 을 돌려주고 감점하지 않는다. 배지·상세 창에서도 '괴리'로 보지 않는다.
+    """
+    if not cg_supply or not cmc_supply or cg_supply <= 0 or cmc_supply <= 0:
+        return None
+    if cg_supply <= cmc_supply:
+        return 0.0
+    return (cg_supply - cmc_supply) / cg_supply
+
+
+def float_gap_diff(cg_supply, cmc_supply):
+    """두 출처 차이의 크기(0~1) — 화면 표기용. 둘 중 큰 값 대비라 방향과 무관하다."""
     if not cg_supply or not cmc_supply or cg_supply <= 0 or cmc_supply <= 0:
         return None
     return abs(cg_supply - cmc_supply) / max(cg_supply, cmc_supply)
@@ -1554,6 +1581,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
         s_float_raw = score_float(ratio)
         cg_supply = (cg or {}).get("cgSupply")
         gap = float_gap(cg_supply, circ)
+        gap_diff = float_gap_diff(cg_supply, circ)
         s_float, gap_cut = adjust_float_score(s_float_raw, gap)
         p_pts, b_pts, s_price = score_price(eq1b, mcap_ratio)
         # 🧟 1년 경과 + 저거래량 감점 — 기본점에서 빼고 0점 아래로는 내리지 않는다
@@ -1613,6 +1641,8 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                         if cg_supply and total > 0 else None),
             "cgId": (cg or {}).get("cgId") or "",
             "gapRatio": round(gap, 4) if gap is not None else None,
+            # 화면 표기용 차이(방향 무관) — CoinGecko가 작을 때는 참고용으로만 쓴다(2026-12-13)
+            "gapDiff": round(gap_diff, 4) if gap_diff is not None else None,
             "holders": int(num(t.get("holders"))),
             "count24h": int(num(t.get("count24h"))),
             "listedAt": listed.isoformat().replace("+00:00", "Z") if listed else None,
@@ -1768,6 +1798,10 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
                     if (t["ratio"] or 1) <= 0.25 and t["price"] <= 0.20)
     ratios = [t["ratio"] for t in tokens if t["ratio"] is not None]
     gaps = [t["gapRatio"] for t in tokens if t.get("gapRatio") is not None]
+    # 바이낸스(CMC)가 CoinGecko보다 크게 집계해 감점하지 않은 종목(보수적)
+    gap_conservative = sum(1 for t in tokens
+                           if t.get("gapRatio") == 0
+                           and num(t.get("circulatingSupply")) > num(t.get("cgSupply")))
 
     return {
         "meta": {
@@ -1791,6 +1825,7 @@ def build(raw: list[dict], now: datetime, fetch_icons: bool = True, info_lookup:
             "cg_matched": len(gaps),
             "gap_count": sum(1 for g in gaps if g > GAP_TOLERANCE),
             "gap_badge": sum(1 for g in gaps if g >= GAP_BADGE_RATIO),
+            "gap_conservative": gap_conservative,
             "relist_count": relist_stats["count"],
             "relist_rebrand": relist_stats["rebrand"],
             "relist_binance": relist_stats["binance"],
@@ -2706,15 +2741,15 @@ def main() -> int:
           f"핵심+실제가격 {m['core_both']} (실제가격만 {m['core_real']}) · "
           f"BSC {m['bsc']} · 평균 유통비율 {(m['avg_ratio'] or 0) * 100:.1f}% · "
           f"공지 있는 코인 {m['notice_count']} · "
-          f"유통량 대조 {m.get('cg_matched', 0)} (괴리 {m.get('gap_count', 0)} · 배지 {m.get('gap_badge', 0)})")
+          f"유통량 대조 {m.get('cg_matched', 0)} (괴리 {m.get('gap_count', 0)} · 배지 {m.get('gap_badge', 0)}"
+          f" · 보수적 제외 {m.get('gap_conservative', 0)})")
     for t in out["tokens"][:10]:
         print(f"  {t['rank']:>2}. {t['symbol']:<8} {t['score']['total']:>5.1f}점 "
               f"(신규 {t['score']['new']:.0f}/유통 {t['score']['float']:.0f}"
               f"(원 {t['score'].get('floatRaw', t['score']['float']):.0f})"
               f"/가격 {t['score']['price']:.0f}"
               f"+가점 {t['score']['bonus']}"
-              f"{zombie_tag(t)}) 유통 {(t['ratio'] or 0) * 100:.1f}% "
-              f"괴리 {(t.get('gapRatio') or 0) * 100:.1f}% "
+              f"{zombie_tag(t)}) 유통 {(t['ratio'] or 0) * 100:.1f}% {gap_tag(t)} "
               f"1B환산 ${t['eqPrice1B'] or 0:.4g} (실제 ${t['price']:.4g})")
     # 성과 검증 — 이번 스냅샷을 이력에 누적하고 집계를 다시 계산
     try:

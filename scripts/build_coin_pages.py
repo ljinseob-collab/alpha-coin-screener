@@ -332,6 +332,8 @@ def stat_cells(t: dict) -> list[tuple[str, str, str]]:
     ratio_sub = "바이낸스(CMC) 기준"
     if ratio is not None and cg is not None and abs(num(cg) * 100 - num(ratio) * 100) >= 0.05:
         ratio_sub = f"CMC {pct1(num(ratio) * 100)}% · CoinGecko {pct1(num(cg) * 100)}%"
+        if num(ratio) >= num(cg):
+            ratio_sub += " · 바이낸스가 더 큼(감점 없음)"
     elif gap:
         ratio_sub = f"CMC 기준 · 괴리 {pct1(num(gap) * 100)}%p"
     eq = eq1b(t)
@@ -372,7 +374,11 @@ def faq_items(t: dict) -> list[tuple[str, str]]:
     if ratio is not None:
         parts.append(f"유통비율은 {pct1(num(ratio) * 100)}%")
     if t.get("cgRatio") is not None and ratio is not None and abs(num(t['cgRatio']) * 100 - num(ratio) * 100) >= 0.05:
-        parts.append(f"CoinGecko 기준 유통비율은 {pct1(num(t['cgRatio']) * 100)}%로 출처에 따라 차이가 있습니다")
+        cg_pct = pct1(num(t['cgRatio']) * 100)
+        if num(ratio) >= num(t['cgRatio']):
+            parts.append(f"CoinGecko 기준 유통비율은 {cg_pct}%로 더 작게 잡혀 있습니다(바이낸스가 더 크게 집계한 보수적 값이라 유통량 점수를 깎지 않음)")
+        else:
+            parts.append(f"CoinGecko 기준 유통비율은 {cg_pct}%로 출처에 따라 차이가 있습니다")
     a1 = (", ".join(parts) + ". ") if parts else ""
     if eq is not None and price > 0:
         mult = eq / price
