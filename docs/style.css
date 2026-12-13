@@ -323,7 +323,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .coin-purpose{font-size:11px;color:var(--accent);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;margin-top:1px}
 @media (prefers-color-scheme: dark){ .coin-purpose{color:var(--accent)} }
 .chain{
-  font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--chip);color:var(--ink-2);
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;
+  font-size:11.5px;font-weight:700;border-radius:6px;padding:3.5px 7px 1px;background:var(--chip);color:var(--ink-2);
   justify-self:start;white-space:nowrap;
 }
 .chain.bsc{background:#fff7dd;color:#8a6200}
@@ -382,8 +383,16 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .mk-item.fear{color:var(--warn);font-weight:700}
 .mk-item.greed{color:var(--up);font-weight:700}
 .mk-item .dlt{font-size:10.5px}
-.badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.bdg{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap;border:1px solid transparent}
+/* 배지 줄 — 배지 높이가 서로 달라도 가운데 정렬 (2026-12-13) */
+.badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+/* 배지 알맹이 — 이모지·한글·영문이 한 줄에서 수직 정중앙에 오도록.
+   폰트의 ascent 쪽에 글자 잉크가 붙어 있어(normal/넓은 line-height면 아래가 더 벌어짐)
+   line-height:1 + 위아래 여백을 살짝 비대칭으로 줘서 글자 덩어리를 상자 가운데에 둔다 */
+.bdg{
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+  line-height:1;padding:3.5px 6px 1px;
+  font-size:10.5px;font-weight:700;border-radius:6px;white-space:nowrap;border:1px solid transparent;
+}
 .bdg.whale{background:#eaf2ff;color:#1d4ed8;border-color:#d3e2ff}
 .bdg.airdrop{background:#fdeef6;color:#a21caf;border-color:#f8d8eb}
 .bdg.tge{background:#eafaf3;color:#0a7b57;border-color:#cdeee0}
@@ -541,7 +550,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 .mp-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .mp-v{font-size:28px;font-weight:850;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
-.mp-chg{font-size:12.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:var(--chip);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mp-chg{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;vertical-align:middle;font-size:12.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:var(--chip);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .mp-chg.up{background:#fdecec;color:var(--up);border:1px solid #f7d4d4}
 .mp-chg.down{background:#e9f0ff;color:var(--down);border:1px solid #d3e0fb}
 @media (prefers-color-scheme:dark){
@@ -612,8 +621,9 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 /* ---------- 상세: 어떤 코인인가요? ---------- */
 .m-purp{background:var(--card-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
 .cat-badge{
-  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;
-  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);vertical-align:1px;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;
+  font-size:11px;font-weight:800;letter-spacing:.02em;padding:3.5px 8px 1px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
 }
 /* 주식 코인 — 분류 배지를 '📈 주식'으로 보여 주고, 원래 분류(RWA)는 옆에 작게 남긴다 */
 .cat-badge.stock{background:#eef1ff;border-color:#dbe2ff;color:#3b3f9e}
@@ -1174,7 +1184,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .sq-box.sq-neg{border-color:#ecdffb}
 .sq-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;line-height:1.45}
 .sq-tag{
-  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;vertical-align:middle;
+  padding:3.5px 8px 1px;border-radius:8px;
   background:linear-gradient(90deg,#7c3aed,#f97316);color:#fff;font-size:11.5px;font-weight:800;
 }
 .sq-tag-plain{background:#eee7f8;color:#6d28d9}

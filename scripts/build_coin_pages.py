@@ -616,7 +616,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
 {f'<meta property="og:image" content="{esc(icon_abs)}">' if icon_abs else ''}
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b1220">
-<link rel="stylesheet" href="../page.css">
+<link rel="stylesheet" href="../page.css?v=20261213b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
 <script>
@@ -765,7 +765,7 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(SITE)}/coin/">
-<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="page.css?v=20261213b">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -842,19 +842,19 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .chg{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .chg i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
 .up{color:var(--up)}.down{color:var(--down)}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pill{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--ink2)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.25;vertical-align:middle;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--ink2)}
 .pill b{font-weight:750}
 .pill.combo{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
 .pill.combo.minus{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
-.sig{font-size:13px;font-weight:750;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.sig{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;vertical-align:middle;font-size:13px;font-weight:750;padding:5px 12px;border-radius:999px;white-space:nowrap}
 .sig.sm{font-size:11.5px;padding:3px 8px}
 .sig-buy{background:var(--ok-soft);color:var(--ok)}
 .sig-watch{background:var(--chip);color:var(--ink2)}
 .sig-chase{background:var(--warn-soft);color:var(--warn)}
 .sig-careful{background:#fde8e8;color:var(--bad)}
 @media (prefers-color-scheme:dark){.sig-careful{background:#2a1414}}
-.sig-inline{display:inline-block;padding:2px 9px;border-radius:999px}
+.sig-inline{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;vertical-align:middle;padding:2px 9px;border-radius:999px}
 .asof{font-size:12.5px;color:var(--muted);margin-top:10px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .cell{background:var(--chip);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -863,7 +863,7 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .cell .s{font-size:10.5px;color:var(--muted);line-height:1.35}
 .ex-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .ex-row .k{font-size:11.5px;color:var(--muted);margin-right:2px}
-.chip{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1.25;vertical-align:middle;font-size:12px;padding:3px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
 .chip i{font-style:normal;font-size:10.5px;opacity:.8}
 .grid+.dim,#combo-note{margin-top:10px}
 .lead{font-weight:700;font-size:16px;margin-bottom:6px}
@@ -871,7 +871,7 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .spec{list-style:none;padding:0;display:grid;gap:6px;margin-top:12px;font-size:13.5px}
 .spec .k{display:inline-block;min-width:78px;color:var(--muted)}
 .notices{list-style:none;padding:0;display:grid;gap:8px;font-size:13.5px}
-.notices .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.notices .tag{display:inline-flex;align-items:center;line-height:1.25;vertical-align:middle;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
 .reasons{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px}
 .reasons li{position:relative;padding-left:16px;font-size:14px;color:var(--ink2)}
 .reasons li:before{content:"·";position:absolute;left:4px;color:var(--accent);font-weight:900}
