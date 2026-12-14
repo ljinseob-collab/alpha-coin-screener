@@ -1505,6 +1505,8 @@
   function hookTimerStart() {
     hookTimerStop();
     if (hookCar.paused || hookCar.halted) return;
+    const sec = $("#hook");
+    if (!sec || sec.hidden) return;   // 데이터가 오기 전·성과 검증 탭에서는 돌리지 않는다
     hookCar.raf = requestAnimationFrame(hookTick);
   }
 
@@ -2657,6 +2659,9 @@ ${refCardHtml()}
     });
     $("#view-screen").hidden = v !== "screen";
     $("#view-perf").hidden = v !== "perf";
+    // 성과 검증 탭에 있는 동안은 상단 TOP 3 자동 전환도 멈춘다(다시 돌아오면 이어서)
+    if (v === "perf") hookPause("view");
+    else hookResume("view");
     if (v === "perf") {
       ensurePerf();
       window.scrollTo({ top: 0, behavior: "auto" });
