@@ -1400,61 +1400,256 @@
     return a;
   }
 
-  /* ---------- 🔥 오늘의 매수검토 TOP 3 (상단 하이라이트) ----------
-     안내 배너와 요약 카드 사이 얇은 카드. 화면의 필터(프리셋·체인·검색)와 상관없이
-     전체 활성 코인에서 매수신호가 🟢 매수검토(getTradePlan().key === 'buy')인 코인을
-     ✨ 통합점수(comboScore) 내림차순으로 3개 골라 보여 주고, 누르면 그 코인 상세 창을 연다.
-     30초 자동 갱신·실시간 새로고침 때도 render() 를 타므로 함께 최신값으로 바뀐다. */
-  function hookPicks() {
-    const out = [];
-    state.tokens.forEach((t) => {
-      if (getTradePlan(t).key === "buy") out.push({ t, score: comboScore(t) });
-    });
-    out.sort((a, b) => b.score - a.score);
-    return out;
+  /* ---------- 🔥 오늘의 TOP 3 캐러셀 (추천 3 · 급등 3 · 급락 3) ----------
+     안내 배너와 요약 카드 사이의 얇은 카드 한 장. 8초마다 3장이 저절로 넘어가고
+     (추천 3 → 급등 3 → 급락 3), 탭·도트·화살표·좌우 스와이프로 직접 넘길 수 있다.
+     가리키면(PC) / 누르면(모바일) 자동 전환을 멈추고, 손을 떼면 다시 돈다.
+
+     세 목록 모두 아래 기본 안전 필터를 거친 코인만 쓴다(급등·급락도 예외 없음).
+       · 토큰화 주식(Ondo) 제외 — 유동성이 $0으로 내려와 순위가 왜곡된다
+       · 유동성 $100K 미만 제외 — 얇은 호가의 급등락은 실제로 팔 수 없는 값이다
+     화면의 필터(프리셋·체인·검색)와는 무관하게 전체 활성 코인에서 고른다.
+     카드를 누르면 그 코인 상세 창이 열리고, 30초 자동 갱신 때도 최신값으로 함께 바뀐다. */
+  const HOOK_SLIDES = [
+    { key: "top", label: "추천 3", tip: "🟢 매수검토 신호 중 ✨ 통합점수 상위 3" },
+    { key: "up", label: "급등 3", tip: "24시간 상승률 상위 3" },
+    { key: "dn", label: "급락 3", tip: "24시간 하락률 상위 3" },
+  ];
+  const HOOK_AUTO_MS = 8000;   // 자동 전환 주기
+  const HOOK_SIG_LBL = { buy: "매수검토", chase: "추격금지", watch: "관망", careful: "주의" };
+  // 캐러셀 상태 — idx: 지금 슬라이드, hold: 멈춰 있는 이유들(hover·touch·focus·card), prog: 8초 중 지난 시간(ms)
+  const hookCar = { idx: 0, paused: false, halted: false, hold: {}, prog: 0, last: 0, raf: 0, resumeT: 0 };
+
+  // 기본 안전 필터 — 추천 3 · 급등 3 · 급락 3 에 공통으로 건다
+  function hookBase(t) {
+    if (isStockCoin(t)) return false;                // 토큰화 주식 제외
+    if (num(t.liquidity) < 100000) return false;     // 유동성 $10만 미만 제외
+    return true;
   }
 
-  // 핵심 한 줄 — 유통 X% · 1B $Y · 👥 홀더 ±Z% (값이 없는 항목은 빼고 적는다)
-  function hookWhy(t) {
-    const bits = [];
-    if (t.ratio !== null && t.ratio !== undefined) bits.push("유통 " + fmtPct(t.ratio));
-    const eq = eq1b(t);
-    if (eq !== null) bits.push("1B " + fmtPrice(eq));
-    const hd = Math.abs(Number(t.holderChangePct));
-    if (Number.isFinite(hd) && hd >= 0.05) bits.push("👥 홀더 " + fmtDelta(t.holderChangePct));
-    return bits.join(" · ");
+  function hookSlides() {
+    const pool = state.tokens.filter(hookBase);
+    const top = pool
+      .filter((t) => getTradePlan(t).key === "buy")
+      .map((t) => ({ t, score: comboScore(t) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+    const up = pool
+      .filter((t) => num(t.change24h) > 0)
+      .sort((a, b) => num(b.change24h) - num(a.change24h))
+      .slice(0, 3);
+    const dn = pool
+      .filter((t) => num(t.change24h) < 0)
+      .sort((a, b) => num(a.change24h) - num(b.change24h))
+      .slice(0, 3);
+    return { top, up, dn };
+  }
+
+  // 카드 1장 — 1줄: 순번 · 심볼 · 24h 등락 / 2줄: 가격 · 점수(또는 유동성) · 신호 배지
+  function hookCardHtml(t, i, mode, score) {
+    const chg = num(t.change24h);
+    const cls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
+    const chgTxt = chg ? (chg > 0 ? "+" : "-") + Math.abs(chg).toFixed(1) + "%" : "–";
+    const meta = [fmtPrice(t.price), mode === "top" ? "✨ " + score.toFixed(0) + "점" : "유동 " + fmtUsd(num(t.liquidity))];
+    const plan = getTradePlan(t).key;
+    const sq = sqOf(t);
+    const squeeze = !!(sq && sq.hit);
+    const btxt = squeeze ? "⚡ 스퀴즈 + " + (HOOK_SIG_LBL[plan] || "관망") : (HOOK_SIG_LBL[plan] || "관망");
+    const bcls = squeeze ? "sq" : plan;
+    const tip = t.symbol + (t.name ? " " + t.name : "") + " · " + (btxt || "관망") + " · 눌러서 상세 보기";
+    return `<button type="button" class="hook-item" data-sym="${esc(t.symbol)}" data-contract="${esc(t.contract || "")}" data-mode="${mode}" title="${esc(tip)}">
+        <span class="hk-row1">
+          <span class="hook-rk">${i + 1}</span>
+          <b class="hk-sym">${esc(t.symbol)}</b>
+          <span class="hook-chg ${cls}">${chgTxt}</span>
+        </span>
+        <span class="hk-row2">
+          <span class="hk-meta">${esc(meta.join(" · "))}</span>
+          <span class="hk-bdg ${bcls}">${esc(btxt)}</span>
+        </span>
+      </button>`;
+  }
+
+  function hookSlideHtml(list, mode) {
+    if (!list.length) {
+      const msg = mode === "top"
+        ? "지금은 🟢 매수검토 신호가 나온 코인이 없습니다."
+        : mode === "up"
+          ? "지금은 24시간 상승한 코인이 없습니다."
+          : "지금은 24시간 하락한 코인이 없습니다.";
+      return `<p class="hook-empty">${msg} 잠시 뒤 🔄 실시간 새로고침하면 다시 계산합니다.</p>`;
+    }
+    return list.map((x, i) => mode === "top" ? hookCardHtml(x.t, i, mode, x.score) : hookCardHtml(x, i, mode, 0)).join("");
+  }
+
+  function hookPaint() {
+    const bar = $("#hook-bar");
+    if (!bar) return;
+    const pct = hookCar.halted ? 100 : Math.min(100, (hookCar.prog / HOOK_AUTO_MS) * 100);
+    bar.style.width = pct.toFixed(2) + "%";
+  }
+
+  function hookLabel() {
+    const txt = $("#hook-auto-txt");
+    const box = $("#hook-auto");
+    if (txt) txt.textContent = hookCar.halted ? "자동 전환 꺼짐" : hookCar.paused ? "일시정지" : "자동 전환 중 · 8초";
+    if (box) box.classList.toggle("paused", hookCar.paused || hookCar.halted);
+  }
+
+  function hookTimerStop() {
+    if (hookCar.raf) cancelAnimationFrame(hookCar.raf);
+    hookCar.raf = 0;
+    hookCar.last = 0;
+  }
+
+  function hookTimerStart() {
+    hookTimerStop();
+    if (hookCar.paused || hookCar.halted) return;
+    hookCar.raf = requestAnimationFrame(hookTick);
+  }
+
+  function hookTick(ts) {
+    hookCar.raf = 0;
+    if (!hookCar.last) hookCar.last = ts;
+    const dt = Math.min(250, ts - hookCar.last);   // 탭을 다시 열었을 때 한꺼번에 넘어가지 않게
+    hookCar.last = ts;
+    hookCar.prog += dt;
+    if (hookCar.prog >= HOOK_AUTO_MS) {
+      hookApply(hookCar.idx + 1);                  // hookApply 가 8초를 다시 시작한다
+      return;
+    }
+    hookPaint();
+    hookCar.raf = requestAnimationFrame(hookTick);
+  }
+
+  // 슬라이드 이동 — 탭·도트·화살표·스와이프·자동 전환이 모두 이 함수를 탄다
+  function hookApply(i) {
+    const n = HOOK_SLIDES.length;
+    hookCar.idx = ((Math.round(i) % n) + n) % n;
+    const sec = $("#hook");
+    if (sec) sec.dataset.slide = HOOK_SLIDES[hookCar.idx].key;
+    const track = $("#hook-track");
+    if (track) track.style.transform = "translate3d(-" + hookCar.idx * 100 + "%,0,0)";
+    document.querySelectorAll(".hook-slide").forEach((el, k) => {
+      const on = k === hookCar.idx;
+      el.classList.toggle("on", on);
+      el.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) el.removeAttribute("inert"); else el.setAttribute("inert", "");
+    });
+    document.querySelectorAll(".hook-tab").forEach((b) => {
+      const on = Number(b.dataset.slide) === hookCar.idx;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll(".hook-dot").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.slide) === hookCar.idx);
+    });
+    hookCar.prog = 0;
+    hookPaint();
+    hookTimerStart();
+  }
+
+  function hookPause(reason) {
+    hookCar.hold[reason || "user"] = true;
+    hookCar.paused = true;
+    hookTimerStop();
+    hookLabel();
+  }
+
+  function hookResume(reason) {
+    delete hookCar.hold[reason || "user"];
+    hookCar.paused = Object.keys(hookCar.hold).length > 0;
+    hookLabel();
+    if (!hookCar.paused) hookTimerStart();
+  }
+
+  // 탭·도트·화살표·스와이프·일시정지 연결 (한 번만)
+  function hookWire() {
+    const sec = $("#hook");
+    const view = $("#hook-viewport");
+    if (!sec || !view || sec.dataset.wired) return;
+    sec.dataset.wired = "1";
+    hookCar.halted = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    hookLabel();
+
+    sec.addEventListener("click", (e) => {
+      const tab = e.target.closest(".hook-tab");
+      if (tab) { hookApply(Number(tab.dataset.slide)); return; }
+      const dot = e.target.closest(".hook-dot");
+      if (dot) { hookApply(Number(dot.dataset.slide)); return; }
+      const arr = e.target.closest(".hook-arr");
+      if (arr) hookApply(hookCar.idx + Number(arr.dataset.dir));
+    });
+
+    // 탭 키보드 이동 (←/→/Home/End)
+    sec.addEventListener("keydown", (e) => {
+      if (!e.target.closest || !e.target.closest(".hook-tab")) return;
+      let next = null;
+      if (e.key === "ArrowRight") next = hookCar.idx + 1;
+      else if (e.key === "ArrowLeft") next = hookCar.idx - 1;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = HOOK_SLIDES.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      hookApply(next);
+      const b = document.querySelector('.hook-tab[data-slide="' + hookCar.idx + '"]');
+      if (b) b.focus();
+    });
+
+    // PC: 가리키는 동안 멈춤 · 벗어나면 재개
+    sec.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hookPause("hover"); });
+    sec.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hookResume("hover"); });
+    // 키보드로 들어와 있는 동안도 멈춤(마우스로 누른 버튼에 포커스가 남는 경우는 멈추지 않는다)
+    sec.addEventListener("focusin", (e) => {
+      const t = e.target;
+      if (t && t.matches && !t.matches(":focus-visible")) return;
+      hookPause("focus");
+    });
+    sec.addEventListener("focusout", () => {
+      setTimeout(() => { if (!sec.contains(document.activeElement)) hookResume("focus"); }, 0);
+    });
+
+    // 모바일: 누르는 동안 멈추고, 손을 뗀 뒤 12초 조용하면 다시 돈다
+    let sx = 0, sy = 0;
+    view.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      sx = t.clientX; sy = t.clientY;
+      clearTimeout(hookCar.resumeT);
+      hookPause("touch");
+    }, { passive: true });
+    view.addEventListener("touchend", (e) => {
+      const t = e.changedTouches[0];
+      if (t) {
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        // 좌우로 40px 이상, 세로보다 가로로 더 그었을 때만 넘긴다(세로 스크롤과 구분)
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.3) hookApply(hookCar.idx + (dx < 0 ? 1 : -1));
+      }
+      clearTimeout(hookCar.resumeT);
+      hookCar.resumeT = setTimeout(() => hookResume("touch"), 12000);
+    }, { passive: true });
+    view.addEventListener("touchcancel", () => {
+      clearTimeout(hookCar.resumeT);
+      hookCar.resumeT = setTimeout(() => hookResume("touch"), 12000);
+    }, { passive: true });
   }
 
   function renderHook() {
     const sec = $("#hook");
-    const box = $("#hook-list");
-    if (!sec || !box) return;
-    const picks = hookPicks();
+    const track = $("#hook-track");
+    if (!sec || !track) return;
+    const slides = hookSlides();
     sec.hidden = false;   // 데이터가 준비되어 채울 때만 카드를 보여 준다(빈 카드 깜빡임 방지)
-    const sub = $("#hook-sub");
-    if (sub) sub.textContent = "🟢 매수검토 " + picks.length + "종목 · ✨ 통합점수 상위";
-    if (!picks.length) {
-      box.innerHTML = `<p class="hook-empty">지금은 🟢 매수검토 신호가 나온 코인이 없습니다. 잠시 뒤 실시간 새로고침하면 다시 계산합니다.</p>`;
-      return;
-    }
-    box.innerHTML = picks.slice(0, 3).map(({ t, score }, i) => {
-      const chg = num(t.change24h);
-      const cls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
-      const chgTxt = chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–";
-      return `<button type="button" class="hook-item" data-sym="${esc(t.symbol)}" data-contract="${esc(t.contract || "")}" title="${esc(t.symbol + (t.name ? " " + t.name : "") + " · 눌러서 상세 보기")}">
-        <span class="hook-rk">${i + 1}</span>
-        ${iconHtml(t, "hook-ic")}
-        <span class="hook-body">
-          <span class="hook-l1">
-            <b class="hook-sym">${esc(t.symbol)}</b>
-            <span class="hook-sc" title="✨ 통합점수">✨ ${score.toFixed(0)}</span>
-            <span class="hook-chg ${cls}" title="24시간 변동">${chgTxt}</span>
-          </span>
-          <span class="hook-why">${esc(hookWhy(t))}</span>
-        </span>
-        <span class="hook-go" aria-hidden="true">›</span>
-      </button>`;
-    }).join("");
+    track.innerHTML = HOOK_SLIDES.map((s, i) =>
+      `<div class="hook-slide" id="hook-slide-${i}" role="tabpanel" aria-labelledby="hook-tab-${i}" aria-label="${esc(s.label)}">${hookSlideHtml(slides[s.key], s.key)}</div>`
+    ).join("");
+    HOOK_SLIDES.forEach((s, i) => {
+      const tab = document.getElementById("hook-tab-" + i);
+      if (tab) tab.title = s.tip + " · " + slides[s.key].length + "종목";
+    });
+    hookApply(hookCar.idx);
   }
 
   /* ---------- 렌더 ---------- */
@@ -2111,6 +2306,7 @@ ${refCardHtml()}
     $("#modal").hidden = true;
     document.body.style.overflow = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    hookResume("card");   // 상세 창을 닫으면 상단 TOP 3 자동 전환을 다시 시작
   }
 
   /* ---------- 이벤트 ---------- */
@@ -2255,14 +2451,17 @@ ${refCardHtml()}
       const el = e.target.closest("[data-sym]");
       if (el) openModal(el.dataset.sym, el.dataset.contract);
     });
-    // 🔥 상단 매수검토 TOP 3 — 누르면 그 코인 상세 창(클릭 기록은 GA4 이벤트로 남긴다)
+    // 🔥 상단 TOP 3 캐러셀 — 탭·도트·좌우 화살표·스와이프·자동 전환 준비
+    hookWire();
+    // 카드를 누르면 그 코인 상세 창(클릭 기록은 GA4 이벤트로 남긴다)
     const hookSec = $("#hook");
     if (hookSec) hookSec.addEventListener("click", (e) => {
       const el = e.target.closest(".hook-item[data-sym]");
       if (!el) return;
       if (typeof window.gtag === "function") {
-        window.gtag("event", "hook_click", { symbol: el.dataset.sym, rank: el.querySelector(".hook-rk") ? el.querySelector(".hook-rk").textContent : "" });
+        window.gtag("event", "hook_click", { symbol: el.dataset.sym, rank: el.querySelector(".hook-rk") ? el.querySelector(".hook-rk").textContent : "", slide: el.dataset.mode || "" });
       }
+      hookPause("card");   // 상세 창을 보는 동안은 자동 전환을 멈춘다(닫으면 재개)
       openModal(el.dataset.sym, el.dataset.contract);
     });
     $("#list").addEventListener("keydown", (e) => {
