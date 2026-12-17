@@ -772,6 +772,13 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(SITE)}/coin/">
 <link rel="stylesheet" href="page.css?v=20261213b">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
