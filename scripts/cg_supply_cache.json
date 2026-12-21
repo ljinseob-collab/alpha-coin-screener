@@ -4,7 +4,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-04-23",
 "cgId": "chip-2",
-"cgMarketCap": 35202101.0,
+"cgMarketCap": 34135909.0,
 "cgSupply": 2000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -14,7 +14,7 @@
 "cgAtl": "2024-07-30",
 "cgFirst": "2024-07-30",
 "cgId": "lava-network",
-"cgMarketCap": 5668247.0,
+"cgMarketCap": 5707587.0,
 "cgSupply": 649596087.521236,
 "cgTotal": 953227191.268553,
 "checked": "2026-12-21"
@@ -24,9 +24,9 @@
 "cgAtl": "2026-02-15",
 "cgFirst": "2026-02-15",
 "cgId": "espresso",
-"cgMarketCap": 58188953.0,
-"cgSupply": 759988548.7900997,
-"cgTotal": 3621743386.7900996,
+"cgMarketCap": 58128341.0,
+"cgSupply": 760010047.808107,
+"cgTotal": 3621764885.808107,
 "checked": "2026-12-21"
 },
 "arbitrum-one:0x6fbbbd8bfb1cd3986b1d05e7861a0f62f87db74b": {
@@ -34,7 +34,7 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2025-08-11",
 "cgId": "vision-3",
-"cgMarketCap": 144871445.0,
+"cgMarketCap": 145176940.0,
 "cgSupply": 3846491666.152364,
 "cgTotal": 4200000000.0,
 "checked": "2026-12-21"
@@ -44,7 +44,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-09-02",
 "cgId": "cluster-protocol",
-"cgMarketCap": 6573208.0,
+"cgMarketCap": 6495046.0,
 "cgSupply": 1446987251.5548859,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -54,7 +54,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2026-10-11",
 "cgId": "doppler-finance",
-"cgMarketCap": 11488922.0,
+"cgMarketCap": 12211667.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -64,7 +64,7 @@
 "cgAtl": "2026-12-19",
 "cgFirst": "2025-12-16",
 "cgId": "theoriq",
-"cgMarketCap": 1662687.0,
+"cgMarketCap": 1644141.0,
 "cgSupply": 680768808.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -74,7 +74,7 @@
 "cgAtl": "2024-01-23",
 "cgFirst": "2024-01-23",
 "cgId": "virtual-protocol",
-"cgMarketCap": 200836687.0,
+"cgMarketCap": 200288726.0,
 "cgSupply": 658385841.8252224,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -84,7 +84,7 @@
 "cgAtl": "2025-12-18",
 "cgFirst": "2025-01-30",
 "cgId": "goplus-security",
-"cgMarketCap": 41812019.0,
+"cgMarketCap": 41825098.0,
 "cgSupply": 6236422222.511818,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -94,7 +94,7 @@
 "cgAtl": "2026-07-27",
 "cgFirst": "2026-05-26",
 "cgId": "citrea",
-"cgMarketCap": 23643383.0,
+"cgMarketCap": 23711225.0,
 "cgSupply": 1500000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -104,7 +104,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-08-11",
 "cgId": "zora",
-"cgMarketCap": 15653281.0,
+"cgMarketCap": 15584384.0,
 "cgSupply": 4469999998.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -124,7 +124,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2026-01-16",
 "cgId": "football-fun",
-"cgMarketCap": 1443775.0,
+"cgMarketCap": 1426090.0,
 "cgSupply": 178000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -134,7 +134,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-08-04",
 "cgId": "squid-3",
-"cgMarketCap": 5036931.0,
+"cgMarketCap": 5085715.0,
 "cgSupply": 143157197.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -144,7 +144,7 @@
 "cgAtl": "2024-11-10",
 "cgFirst": "2024-11-10",
 "cgId": "tokenbot-2",
-"cgMarketCap": 8411543.0,
+"cgMarketCap": 8345486.0,
 "cgSupply": 986276.9317992905,
 "cgTotal": 986276.9317992905,
 "checked": "2026-12-21"
@@ -154,7 +154,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-01-01",
 "cgId": "game-by-virtuals",
-"cgMarketCap": 1872822.0,
+"cgMarketCap": 1865485.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -164,7 +164,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-10-15",
 "cgId": "recall",
-"cgMarketCap": 3932027.0,
+"cgMarketCap": 3895008.0,
 "cgSupply": 285646195.14714,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -174,7 +174,7 @@
 "cgAtl": "2026-06-24",
 "cgFirst": "2026-01-21",
 "cgId": "elsa",
-"cgMarketCap": 34270108.0,
+"cgMarketCap": 34421646.0,
 "cgSupply": 324386923.64,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -184,7 +184,7 @@
 "cgAtl": "2024-01-14",
 "cgFirst": "2024-01-14",
 "cgId": "degen-base",
-"cgMarketCap": 17544886.0,
+"cgMarketCap": 17418192.0,
 "cgSupply": 35668388921.44131,
 "cgTotal": 35668388921.44131,
 "checked": "2026-12-21"
@@ -194,7 +194,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-16",
 "cgId": "aixbt",
-"cgMarketCap": 10619525.0,
+"cgMarketCap": 10582023.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -204,7 +204,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-08",
 "cgId": "flock-2",
-"cgMarketCap": 13790495.0,
+"cgMarketCap": 13740897.0,
 "cgSupply": 534648718.6804918,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -214,7 +214,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-10-24",
 "cgId": "axis-robotics",
-"cgMarketCap": 10911938.0,
+"cgMarketCap": 10618398.0,
 "cgSupply": 165000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -224,7 +224,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-21",
 "cgId": "avantis",
-"cgMarketCap": 20954509.0,
+"cgMarketCap": 20805207.0,
 "cgSupply": 399820910.55417633,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -234,7 +234,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-11-05",
 "cgId": "intuition",
-"cgMarketCap": 14442546.0,
+"cgMarketCap": 14291064.0,
 "cgSupply": 179647832.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -244,7 +244,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-01-02",
 "cgId": "vaderai-by-virtuals",
-"cgMarketCap": 590504.0,
+"cgMarketCap": 589384.0,
 "cgSupply": 996739513.1977307,
 "cgTotal": 996739513.1977307,
 "checked": "2026-12-21"
@@ -254,9 +254,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2022-01-15",
 "cgId": "pocket-network",
-"cgMarketCap": 10215662.0,
-"cgSupply": 2374888944.943065,
-"cgTotal": 2374888944.943065,
+"cgMarketCap": 10263733.0,
+"cgSupply": 2374888518.054898,
+"cgTotal": 2374888658.524024,
 "checked": "2026-12-21"
 },
 "base:0x768be13e1680b5ebe0024c42c896e3db59ec0149": {
@@ -264,7 +264,7 @@
 "cgAtl": "2024-09-16",
 "cgFirst": "2024-09-16",
 "cgId": "ski-mask-dog",
-"cgMarketCap": 1562020.0,
+"cgMarketCap": 1567442.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -274,7 +274,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-01",
 "cgId": "aixcb-by-virtuals",
-"cgMarketCap": 16695.66,
+"cgMarketCap": 16663.9,
 "cgSupply": 993506898.7058917,
 "cgTotal": 993506898.7058917,
 "checked": "2026-12-21"
@@ -294,7 +294,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-04-15",
 "cgId": "playsout",
-"cgMarketCap": 2112882.0,
+"cgMarketCap": 2102741.0,
 "cgSupply": 373500000.0,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -304,7 +304,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-02-17",
 "cgId": "checkmate-2",
-"cgMarketCap": 1472445.0,
+"cgMarketCap": 1470072.0,
 "cgSupply": 359216673.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -314,7 +314,7 @@
 "cgAtl": "2023-10-16",
 "cgFirst": "2023-10-16",
 "cgId": "aerodrome-finance",
-"cgMarketCap": 70050892.0,
+"cgMarketCap": 70341002.0,
 "cgSupply": 171310579.70766306,
 "cgTotal": 2688383853.984394,
 "checked": "2026-12-21"
@@ -324,7 +324,7 @@
 "cgAtl": "2025-04-07",
 "cgFirst": "2025-04-07",
 "cgId": "derive",
-"cgMarketCap": 355212301.0,
+"cgMarketCap": 356469661.0,
 "cgSupply": 1063275552.6008539,
 "cgTotal": 1500000000.0,
 "checked": "2026-12-21"
@@ -334,7 +334,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-05-08",
 "cgId": "space-and-time",
-"cgMarketCap": 28593768.0,
+"cgMarketCap": 28525904.0,
 "cgSupply": 4646994975.0265,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -344,7 +344,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2026-02-05",
 "cgId": "rainbow-3-2",
-"cgMarketCap": 1663267.0,
+"cgMarketCap": 1659200.0,
 "cgSupply": 180000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -354,7 +354,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-09-30",
 "cgId": "zkverify",
-"cgMarketCap": 877942.0,
+"cgMarketCap": 874940.0,
 "cgSupply": 306194144.9,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -364,7 +364,7 @@
 "cgAtl": "2026-05-16",
 "cgFirst": "2026-01-19",
 "cgId": "roll-2",
-"cgMarketCap": 7949987.0,
+"cgMarketCap": 7892783.0,
 "cgSupply": 154999998.99999988,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -374,9 +374,9 @@
 "cgAtl": "2025-12-01",
 "cgFirst": "2025-12-01",
 "cgId": "venice-token",
-"cgMarketCap": 1568886915.0,
-"cgSupply": 49657722.527457505,
-"cgTotal": 81374754.68080384,
+"cgMarketCap": 1553689452.0,
+"cgSupply": 49658042.724969745,
+"cgTotal": 81375099.225766,
 "checked": "2026-12-21"
 },
 "base:0xb33ff54b9f7242ef1593d2c9bcd8f9df46c77935": {
@@ -384,7 +384,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-06",
 "cgId": "freysa-ai",
-"cgMarketCap": 9819761.0,
+"cgMarketCap": 9724261.0,
 "cgSupply": 8189700000.0,
 "cgTotal": 8189700000.0,
 "checked": "2026-12-21"
@@ -394,7 +394,7 @@
 "cgAtl": "2026-04-29",
 "cgFirst": "2025-02-11",
 "cgId": "b3",
-"cgMarketCap": 16032955.0,
+"cgMarketCap": 16111580.0,
 "cgSupply": 46431583333.0,
 "cgTotal": 100000000000.0,
 "checked": "2026-12-21"
@@ -404,7 +404,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-11-06",
 "cgId": "sapien-2",
-"cgMarketCap": 10809561.0,
+"cgMarketCap": 10589496.0,
 "cgSupply": 293116767.08853626,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -434,7 +434,7 @@
 "cgAtl": "2026-09-16",
 "cgFirst": "2025-12-19",
 "cgId": "impossible-cloud-network-token",
-"cgMarketCap": 125067525.0,
+"cgMarketCap": 122134977.0,
 "cgSupply": 253006129.0,
 "cgTotal": 700000000.0,
 "checked": "2026-12-21"
@@ -444,7 +444,7 @@
 "cgAtl": "2026-09-13",
 "cgFirst": "2026-01-19",
 "cgId": "thor-wallet",
-"cgMarketCap": 537069.0,
+"cgMarketCap": 537029.0,
 "cgSupply": 42500000.0,
 "cgTotal": 934876997.273306,
 "checked": "2026-12-21"
@@ -454,7 +454,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-08-05",
 "cgId": "towns",
-"cgMarketCap": 1232338.0,
+"cgMarketCap": 1220605.0,
 "cgSupply": 2109362819.0,
 "cgTotal": 10128333333.0,
 "checked": "2026-12-21"
@@ -464,7 +464,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2026-08-31",
 "cgId": "unitas",
-"cgMarketCap": 10680258.0,
+"cgMarketCap": 10451795.0,
 "cgSupply": 288333101.01502717,
 "cgTotal": 999999770.0150272,
 "checked": "2026-12-21"
@@ -474,7 +474,7 @@
 "cgAtl": "2025-09-17",
 "cgFirst": "2025-09-17",
 "cgId": "aster-2",
-"cgMarketCap": 995602410.0,
+"cgMarketCap": 993181477.0,
 "cgSupply": 2530177866.796113,
 "cgTotal": 7727831397.986255,
 "checked": "2026-12-21"
@@ -484,7 +484,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-17",
 "cgId": "caldera",
-"cgMarketCap": 8222561.0,
+"cgMarketCap": 8175900.0,
 "cgSupply": 174750000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -504,7 +504,7 @@
 "cgAtl": "2025-12-23",
 "cgFirst": "2025-12-23",
 "cgId": "stable-2",
-"cgMarketCap": 207713521.0,
+"cgMarketCap": 206880318.0,
 "cgSupply": 17998900009.699005,
 "cgTotal": 100000000000.0,
 "checked": "2026-12-21"
@@ -514,7 +514,7 @@
 "cgAtl": "2026-01-12",
 "cgFirst": "2026-01-12",
 "cgId": "moderna-ondo-tokenized",
-"cgMarketCap": 179523.0,
+"cgMarketCap": 180209.0,
 "cgSupply": 746.9662010628952,
 "cgTotal": 746.9662010628952,
 "checked": "2026-12-21"
@@ -534,7 +534,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-27",
 "cgId": "solstice",
-"cgMarketCap": 11789016.0,
+"cgMarketCap": 11854765.0,
 "cgSupply": 550783954.477478,
 "cgTotal": 999998934.001208,
 "checked": "2026-12-21"
@@ -544,7 +544,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-07",
 "cgId": "palu",
-"cgMarketCap": 645843.0,
+"cgMarketCap": 641327.0,
 "cgSupply": 999999936.0188327,
 "cgTotal": 999999936.0188327,
 "checked": "2026-12-21"
@@ -554,7 +554,7 @@
 "cgAtl": "2026-12-07",
 "cgFirst": "2025-09-10",
 "cgId": "oracle-ondo-tokenized-stock",
-"cgMarketCap": 3481917.0,
+"cgMarketCap": 3499381.0,
 "cgSupply": 28704.688942005578,
 "cgTotal": 28704.688942005578,
 "checked": "2026-12-21"
@@ -564,7 +564,7 @@
 "cgAtl": "2026-10-29",
 "cgFirst": "2025-09-16",
 "cgId": "talex",
-"cgMarketCap": 2281536.0,
+"cgMarketCap": 2280219.0,
 "cgSupply": 150000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -584,7 +584,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-01-07",
 "cgId": "brevis",
-"cgMarketCap": 13571483.0,
+"cgMarketCap": 13590371.0,
 "cgSupply": 250000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -594,7 +594,7 @@
 "cgAtl": "2026-03-30",
 "cgFirst": "2026-01-26",
 "cgId": "novo-nordisk-ondo-tokenized-stock",
-"cgMarketCap": 1878717.0,
+"cgMarketCap": 1891312.0,
 "cgSupply": 47567.53282028701,
 "cgTotal": 47567.53282028701,
 "checked": "2026-12-21"
@@ -604,9 +604,9 @@
 "cgAtl": "2025-09-02",
 "cgFirst": "2025-09-02",
 "cgId": "alphabet-class-a-ondo-tokenized-stock",
-"cgMarketCap": 24264450.0,
-"cgSupply": 84797.80453961155,
-"cgTotal": 84797.80453961155,
+"cgMarketCap": 24198266.0,
+"cgSupply": 84659.97211634464,
+"cgTotal": 84659.97211634464,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x097acf27503753e77bca940277806156c5925b81": {
@@ -614,9 +614,9 @@
 "cgAtl": "2026-08-24",
 "cgFirst": "2026-08-24",
 "cgId": "nesa",
-"cgMarketCap": 18500131.0,
-"cgSupply": 305911839.10181063,
-"cgTotal": 1046902218.5021317,
+"cgMarketCap": 18424692.0,
+"cgSupply": 305933137.4335337,
+"cgTotal": 1046920942.2609793,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x0a092e544da31150b439a1aaa1a3a2214a867f46": {
@@ -624,7 +624,7 @@
 "cgAtl": "2026-11-12",
 "cgFirst": "2026-10-02",
 "cgId": "concrete",
-"cgMarketCap": 29559825.0,
+"cgMarketCap": 29460099.0,
 "cgSupply": 190000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -634,7 +634,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-10-08",
 "cgId": "4-2",
-"cgMarketCap": 7179401.0,
+"cgMarketCap": 7094581.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -644,7 +644,7 @@
 "cgAtl": "2026-05-29",
 "cgFirst": "2025-08-07",
 "cgId": "sidekick",
-"cgMarketCap": 13029.5,
+"cgMarketCap": 13029.53,
 "cgSupply": 111333333.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -654,7 +654,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-10-12",
 "cgId": "chainopera-ai",
-"cgMarketCap": 31973687.0,
+"cgMarketCap": 32788996.0,
 "cgSupply": 188000098.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -664,7 +664,7 @@
 "cgAtl": "2026-08-20",
 "cgFirst": "2025-12-21",
 "cgId": "agentlisa",
-"cgMarketCap": 677130.0,
+"cgMarketCap": 682110.0,
 "cgSupply": 216225000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -674,7 +674,7 @@
 "cgAtl": "2026-12-19",
 "cgFirst": "2025-10-29",
 "cgId": "lit-protocol",
-"cgMarketCap": 282020.0,
+"cgMarketCap": 282128.0,
 "cgSupply": 220000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -684,7 +684,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-08-15",
 "cgId": "cysic",
-"cgMarketCap": 7058281.0,
+"cgMarketCap": 7171489.0,
 "cgSupply": 160800000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -694,7 +694,7 @@
 "cgAtl": "2026-11-21",
 "cgFirst": "2025-06-26",
 "cgId": "cumulus-encrypted-storage-system",
-"cgMarketCap": 2903020.0,
+"cgMarketCap": 2900749.0,
 "cgSupply": 2650000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -704,9 +704,9 @@
 "cgAtl": "2026-03-31",
 "cgFirst": "2026-03-31",
 "cgId": "invesco-qqq-etf-ondo-tokenized-etf",
-"cgMarketCap": 46026783.0,
-"cgSupply": 67815.54265121181,
-"cgTotal": 67815.54265121181,
+"cgMarketCap": 46027101.0,
+"cgSupply": 67810.47622058686,
+"cgTotal": 67810.47622058686,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x0d586b51a90dc999f9bb6a0506da7f034a1d3a2e": {
@@ -714,7 +714,7 @@
 "cgAtl": "2026-01-08",
 "cgFirst": "2026-01-08",
 "cgId": "conocophillips-ondo-tokenized-stocks",
-"cgMarketCap": 17754.1,
+"cgMarketCap": 17765.47,
 "cgSupply": 134.08425716018107,
 "cgTotal": 134.08425716018107,
 "checked": "2026-12-21"
@@ -724,7 +724,7 @@
 "cgAtl": "2023-09-04",
 "cgFirst": "2023-09-04",
 "cgId": "cheems-token",
-"cgMarketCap": 50457266.0,
+"cgMarketCap": 49830521.0,
 "cgSupply": 203672952069060.34,
 "cgTotal": 203672952069060.34,
 "checked": "2026-12-21"
@@ -734,7 +734,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-08-07",
 "cgId": "orochi-network",
-"cgMarketCap": 9831613.0,
+"cgMarketCap": 9713126.0,
 "cgSupply": 144275000.0,
 "cgTotal": 700000000.0,
 "checked": "2026-12-21"
@@ -744,7 +744,7 @@
 "cgAtl": "2025-11-14",
 "cgFirst": "2025-11-14",
 "cgId": "pieverse",
-"cgMarketCap": 1065044312.0,
+"cgMarketCap": 1035276714.0,
 "cgSupply": 274750000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -754,9 +754,9 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2026-06-03",
 "cgId": "broadcom-ondo-tokenized-stock",
-"cgMarketCap": 5278006.0,
-"cgSupply": 13509.474296186094,
-"cgTotal": 13509.474296186094,
+"cgMarketCap": 5295158.0,
+"cgSupply": 13509.50000565535,
+"cgTotal": 13509.50000565535,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x0f0df6cb17ee5e883eddfef9153fc6036bdb4e37": {
@@ -764,7 +764,7 @@
 "cgAtl": "2026-02-05",
 "cgFirst": "2025-10-17",
 "cgId": "bas",
-"cgMarketCap": 25206314.0,
+"cgMarketCap": 25233479.0,
 "cgSupply": 2500000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -774,7 +774,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-08",
 "cgId": "xterio",
-"cgMarketCap": 1103429.0,
+"cgMarketCap": 1097224.0,
 "cgSupply": 235367791.50300002,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -784,7 +784,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2025-06-03",
 "cgId": "bondex",
-"cgMarketCap": 17432.53,
+"cgMarketCap": 17484.78,
 "cgSupply": 160000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -794,7 +794,7 @@
 "cgAtl": "2026-08-24",
 "cgFirst": "2026-08-24",
 "cgId": "dgrid-ai",
-"cgMarketCap": 120822211.0,
+"cgMarketCap": 120049429.0,
 "cgSupply": 166129032.25399995,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -814,7 +814,7 @@
 "cgAtl": "2026-08-19",
 "cgFirst": "2026-05-10",
 "cgId": "forest-protocol",
-"cgMarketCap": 2001865.0,
+"cgMarketCap": 1975563.0,
 "cgSupply": 81000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -824,7 +824,7 @@
 "cgAtl": "2026-04-02",
 "cgFirst": "2025-04-20",
 "cgId": "broccoli-3",
-"cgMarketCap": 3894258.0,
+"cgMarketCap": 3866616.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -834,7 +834,7 @@
 "cgAtl": "2026-04-10",
 "cgFirst": "2026-04-10",
 "cgId": "snowflake-ondo-tokenized-stock",
-"cgMarketCap": 409052.0,
+"cgMarketCap": 409383.0,
 "cgSupply": 1387.627574798322,
 "cgTotal": 1387.627574798322,
 "checked": "2026-12-21"
@@ -844,7 +844,7 @@
 "cgAtl": "2025-09-02",
 "cgFirst": "2025-09-02",
 "cgId": "marvell-technology-ondo-tokenized-stock",
-"cgMarketCap": 7230929.0,
+"cgMarketCap": 7250813.0,
 "cgSupply": 41621.07943576664,
 "cgTotal": 41621.07943576664,
 "checked": "2026-12-21"
@@ -854,9 +854,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-15",
 "cgId": "boundless",
-"cgMarketCap": 4977147.0,
+"cgMarketCap": 4953075.0,
 "cgSupply": 290641046.0,
-"cgTotal": 1082480972.301734,
+"cgTotal": 1082575162.9869835,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x169ec30125728bc7912da2df76ab5f97f3bab9cb": {
@@ -874,7 +874,7 @@
 "cgAtl": "2026-10-06",
 "cgFirst": "2026-08-01",
 "cgId": "proshares-ultrapro-short-qqq-ondo-tokenized",
-"cgMarketCap": 103505.0,
+"cgMarketCap": 102603.0,
 "cgSupply": 2559.6345298206484,
 "cgTotal": 2559.6345298206484,
 "checked": "2026-12-21"
@@ -884,7 +884,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-12-02",
 "cgId": "rayls",
-"cgMarketCap": 2529432.0,
+"cgMarketCap": 2638170.0,
 "cgSupply": 2782149871.391173,
 "cgTotal": 9919119410.11472,
 "checked": "2026-12-21"
@@ -894,7 +894,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2025-10-05",
 "cgId": "robinhood-markets-ondo-tokenized-stock",
-"cgMarketCap": 2999530.0,
+"cgMarketCap": 3016859.0,
 "cgSupply": 40572.72518179791,
 "cgTotal": 40572.72518179791,
 "checked": "2026-12-21"
@@ -904,7 +904,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-10-04",
 "cgId": "superp",
-"cgMarketCap": 34296.0,
+"cgMarketCap": 33696.0,
 "cgSupply": 175000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -914,7 +914,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-09-12",
 "cgId": "ren-sheng-k-xian",
-"cgMarketCap": 392215.0,
+"cgMarketCap": 408828.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -924,7 +924,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-11",
 "cgId": "holoworld",
-"cgMarketCap": 28380682.0,
+"cgMarketCap": 28227706.0,
 "cgSupply": 862303309.999999,
 "cgTotal": 2048000000.0,
 "checked": "2026-12-21"
@@ -934,7 +934,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2022-03-23",
 "cgId": "sperax",
-"cgMarketCap": 3121193.0,
+"cgMarketCap": 3082921.0,
 "cgSupply": 1912749169.2935894,
 "cgTotal": 4954349593.181724,
 "checked": "2026-12-21"
@@ -954,7 +954,7 @@
 "cgAtl": "2025-10-10",
 "cgFirst": "2025-10-10",
 "cgId": "naoris",
-"cgMarketCap": 10160555.0,
+"cgMarketCap": 10160650.0,
 "cgSupply": 599260000.0,
 "cgTotal": 4000000000.0,
 "checked": "2026-12-21"
@@ -964,7 +964,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-04-16",
 "cgId": "based-one",
-"cgMarketCap": 13513075.0,
+"cgMarketCap": 13536265.0,
 "cgSupply": 235000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -974,9 +974,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2021-10-31",
 "cgId": "verasity",
-"cgMarketCap": 740700.0,
-"cgSupply": 284331426791.47516,
-"cgTotal": 284331426791.47516,
+"cgMarketCap": 738213.0,
+"cgSupply": 284203833309.9306,
+"cgTotal": 284203833309.9306,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x1e3dbc0aad9671fdd31e58b2fcc6cf1ca9947994": {
@@ -984,7 +984,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-10-21",
 "cgId": "world3",
-"cgMarketCap": 1719731.0,
+"cgMarketCap": 1720932.0,
 "cgSupply": 350489112.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -994,7 +994,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2026-04-18",
 "cgId": "genius-3",
-"cgMarketCap": 71616358.0,
+"cgMarketCap": 70663970.0,
 "cgSupply": 335377059.0,
 "cgTotal": 895053433.888395,
 "checked": "2026-12-21"
@@ -1014,7 +1014,7 @@
 "cgAtl": "2025-03-13",
 "cgFirst": "2025-03-13",
 "cgId": "rekt-4",
-"cgMarketCap": 20723990.0,
+"cgMarketCap": 20802397.0,
 "cgSupply": 420690000000000.0,
 "cgTotal": 420690000000000.0,
 "checked": "2026-12-21"
@@ -1024,7 +1024,7 @@
 "cgAtl": "2025-03-12",
 "cgFirst": "2025-03-12",
 "cgId": "tagger",
-"cgMarketCap": 76847554.0,
+"cgMarketCap": 75996487.0,
 "cgSupply": 108864805114.16998,
 "cgTotal": 405380800000.0,
 "checked": "2026-12-21"
@@ -1034,7 +1034,7 @@
 "cgAtl": "2025-09-25",
 "cgFirst": "2025-09-25",
 "cgId": "giggle-fund",
-"cgMarketCap": 17965352.0,
+"cgMarketCap": 17972497.0,
 "cgSupply": 1000000.0,
 "cgTotal": 1000000.0,
 "checked": "2026-12-21"
@@ -1054,7 +1054,7 @@
 "cgAtl": "2026-07-25",
 "cgFirst": "2026-03-30",
 "cgId": "r2protocol",
-"cgMarketCap": 574679.0,
+"cgMarketCap": 529780.0,
 "cgSupply": 104000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1064,9 +1064,9 @@
 "cgAtl": "2025-07-03",
 "cgFirst": "2025-07-03",
 "cgId": "memecore",
-"cgMarketCap": 1304996883.0,
-"cgSupply": 2311147450.353242,
-"cgTotal": 5450121746.051044,
+"cgMarketCap": 1304109377.0,
+"cgSupply": 2311178289.713299,
+"cgTotal": 5450152615.582865,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x235b6fe22b4642ada16d311855c49ce7de260841": {
@@ -1074,7 +1074,7 @@
 "cgAtl": "2026-03-30",
 "cgFirst": "2025-09-30",
 "cgId": "openeden",
-"cgMarketCap": 25777917.0,
+"cgMarketCap": 26031625.0,
 "cgSupply": 401692613.56165504,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1084,7 +1084,7 @@
 "cgAtl": "2026-12-11",
 "cgFirst": "2025-08-15",
 "cgId": "fireverse",
-"cgMarketCap": 125300.0,
+"cgMarketCap": 124812.0,
 "cgSupply": 355326658.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1104,7 +1104,7 @@
 "cgAtl": "2026-08-10",
 "cgFirst": "2025-02-19",
 "cgId": "broccoli-4",
-"cgMarketCap": 382183.0,
+"cgMarketCap": 380783.0,
 "cgSupply": 184260892.57497656,
 "cgTotal": 184260892.57497656,
 "checked": "2026-12-21"
@@ -1124,9 +1124,9 @@
 "cgAtl": "2026-07-29",
 "cgFirst": "2025-12-22",
 "cgId": "tesla-ondo-tokenized-stock",
-"cgMarketCap": 26517066.0,
-"cgSupply": 67749.26811699584,
-"cgTotal": 67749.26811699584,
+"cgMarketCap": 26584898.0,
+"cgSupply": 67744.63268301431,
+"cgTotal": 67744.63268301431,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x277add739c6e0477616948357af9e79fe1ec9b80": {
@@ -1134,7 +1134,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-07-27",
 "cgId": "aeon-3",
-"cgMarketCap": 3728819.0,
+"cgMarketCap": 3713665.0,
 "cgSupply": 250946959.30134678,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1144,7 +1144,7 @@
 "cgAtl": "2026-11-20",
 "cgFirst": "2026-01-08",
 "cgId": "rivian-automotive-ondo-tokenized",
-"cgMarketCap": 133078.0,
+"cgMarketCap": 133213.0,
 "cgSupply": 10556.830848519403,
 "cgTotal": 10556.830848519403,
 "checked": "2026-12-21"
@@ -1154,7 +1154,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-10-23",
 "cgId": "apriori",
-"cgMarketCap": 9168887.0,
+"cgMarketCap": 9289320.0,
 "cgSupply": 402083333.33,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1174,7 +1174,7 @@
 "cgAtl": "2025-12-26",
 "cgFirst": "2025-12-26",
 "cgId": "petrobras-ondo-tokenized-stock",
-"cgMarketCap": 1952928.0,
+"cgMarketCap": 1952130.0,
 "cgSupply": 116118.71640024718,
 "cgTotal": 116118.71640024718,
 "checked": "2026-12-21"
@@ -1184,7 +1184,7 @@
 "cgAtl": "2025-07-12",
 "cgFirst": "2024-01-29",
 "cgId": "cakepie-xyz",
-"cgMarketCap": 1719420.0,
+"cgMarketCap": 1720948.0,
 "cgSupply": 3226780.473822184,
 "cgTotal": 10000000.0,
 "checked": "2026-12-21"
@@ -1194,7 +1194,7 @@
 "cgAtl": "2026-07-10",
 "cgFirst": "2026-07-10",
 "cgId": "akedo",
-"cgMarketCap": 9044608.0,
+"cgMarketCap": 9025981.0,
 "cgSupply": 22796250000.0,
 "cgTotal": 100000000000.0,
 "checked": "2026-12-21"
@@ -1204,7 +1204,7 @@
 "cgAtl": "2026-11-23",
 "cgFirst": "2026-01-23",
 "cgId": "kyuzo-s-friends",
-"cgMarketCap": 133609.0,
+"cgMarketCap": 133571.0,
 "cgSupply": 217500000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1214,7 +1214,7 @@
 "cgAtl": "2026-12-02",
 "cgFirst": "2025-08-27",
 "cgId": "node-2",
-"cgMarketCap": 199121.0,
+"cgMarketCap": 202268.0,
 "cgSupply": 107879051.57,
 "cgTotal": 658387551.022,
 "checked": "2026-12-21"
@@ -1224,7 +1224,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-06-29",
 "cgId": "ethgas-2",
-"cgMarketCap": 21623194.0,
+"cgMarketCap": 21550509.0,
 "cgSupply": 2060173732.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1234,7 +1234,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-10-05",
 "cgId": "everlyn",
-"cgMarketCap": 40240.0,
+"cgMarketCap": 44786.0,
 "cgSupply": 209000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1244,7 +1244,7 @@
 "cgAtl": "2026-12-11",
 "cgFirst": "2024-06-05",
 "cgId": "taiko",
-"cgMarketCap": 12320912.0,
+"cgMarketCap": 12356332.0,
 "cgSupply": 278976099.2676209,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1254,7 +1254,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-03-21",
 "cgId": "mubarakah",
-"cgMarketCap": 228650.0,
+"cgMarketCap": 230543.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1264,7 +1264,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-05-28",
 "cgId": "sophon",
-"cgMarketCap": 3087283.0,
+"cgMarketCap": 3077929.0,
 "cgSupply": 5407608527.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1274,7 +1274,7 @@
 "cgAtl": "2026-03-30",
 "cgFirst": "2026-03-30",
 "cgId": "unitedhealth-ondo-tokenized-stock",
-"cgMarketCap": 1116572.0,
+"cgMarketCap": 1118932.0,
 "cgSupply": 3123.918697867987,
 "cgTotal": 3123.918697867987,
 "checked": "2026-12-21"
@@ -1284,7 +1284,7 @@
 "cgAtl": "2025-09-25",
 "cgFirst": "2025-09-25",
 "cgId": "eli-lilly-ondo-tokenized-stock",
-"cgMarketCap": 619024.0,
+"cgMarketCap": 619591.0,
 "cgSupply": 468.3255252183472,
 "cgTotal": 468.3255252183472,
 "checked": "2026-12-21"
@@ -1294,7 +1294,7 @@
 "cgAtl": "2025-12-16",
 "cgFirst": "2025-12-16",
 "cgId": "costco-ondo-tokenized-stock",
-"cgMarketCap": 1287237.0,
+"cgMarketCap": 1282758.0,
 "cgSupply": 1205.4673127176695,
 "cgTotal": 1205.4673127176695,
 "checked": "2026-12-21"
@@ -1304,7 +1304,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-06-14",
 "cgId": "lam-research-ondo-tokenized",
-"cgMarketCap": 917847.0,
+"cgMarketCap": 921191.0,
 "cgSupply": 4706.579342981672,
 "cgTotal": 4706.579342981672,
 "checked": "2026-12-21"
@@ -1314,7 +1314,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-05-21",
 "cgId": "nexus-4",
-"cgMarketCap": 29608133.0,
+"cgMarketCap": 29292253.0,
 "cgSupply": 60000000000000.0,
 "cgTotal": 100000000000000.0,
 "checked": "2026-12-21"
@@ -1324,7 +1324,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2021-04-05",
 "cgId": "milk-alliance",
-"cgMarketCap": 15825289.0,
+"cgMarketCap": 15894750.0,
 "cgSupply": 592545159.0,
 "cgTotal": 986245419.0,
 "checked": "2026-12-21"
@@ -1334,7 +1334,7 @@
 "cgAtl": "2026-02-12",
 "cgFirst": "2025-10-28",
 "cgId": "paypal-ondo-tokenized-stock",
-"cgMarketCap": 1127091.0,
+"cgMarketCap": 1129978.0,
 "cgSupply": 19996.936034454466,
 "cgTotal": 19996.936034454466,
 "checked": "2026-12-21"
@@ -1344,7 +1344,7 @@
 "cgAtl": "2026-09-05",
 "cgFirst": "2025-07-11",
 "cgId": "promptale-ai",
-"cgMarketCap": 6005.63,
+"cgMarketCap": 6005.65,
 "cgSupply": 51200000.0,
 "cgTotal": 500000000.0,
 "checked": "2026-12-21"
@@ -1364,7 +1364,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-06-05",
 "cgId": "lagrange",
-"cgMarketCap": 11239928.0,
+"cgMarketCap": 11143704.0,
 "cgSupply": 374086289.2160667,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1374,9 +1374,9 @@
 "cgAtl": "2025-09-10",
 "cgFirst": "2025-09-10",
 "cgId": "apple-ondo-tokenized-stock",
-"cgMarketCap": 8244014.0,
-"cgSupply": 24309.31401731743,
-"cgTotal": 24309.31401731743,
+"cgMarketCap": 8251920.0,
+"cgSupply": 24309.25234963412,
+"cgTotal": 24309.25234963412,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x39702843a6733932ec7ce0dde404e5a6dbd8c989": {
@@ -1384,7 +1384,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-07-24",
 "cgId": "avail",
-"cgMarketCap": 4665663.0,
+"cgMarketCap": 4515729.0,
 "cgSupply": 4157430413.0,
 "cgTotal": 11280711036.0,
 "checked": "2026-12-21"
@@ -1394,7 +1394,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2026-07-27",
 "cgId": "lorenzo-protocol",
-"cgMarketCap": 9212591.0,
+"cgMarketCap": 9223324.0,
 "cgSupply": 783479267.000438,
 "cgTotal": 2100000000.0,
 "checked": "2026-12-21"
@@ -1404,7 +1404,7 @@
 "cgAtl": "2026-10-18",
 "cgFirst": "2026-10-18",
 "cgId": "meet48",
-"cgMarketCap": 59326657.0,
+"cgMarketCap": 59179092.0,
 "cgSupply": 2276629422.2308693,
 "cgTotal": 4767829422.230869,
 "checked": "2026-12-21"
@@ -1414,7 +1414,7 @@
 "cgAtl": "2026-12-07",
 "cgFirst": "2026-08-26",
 "cgId": "termmax",
-"cgMarketCap": 290479.0,
+"cgMarketCap": 288632.0,
 "cgSupply": 152800000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1424,7 +1424,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-06-26",
 "cgId": "janitor",
-"cgMarketCap": 11443.78,
+"cgMarketCap": 11443.87,
 "cgSupply": 999999981.4791933,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1434,7 +1434,7 @@
 "cgAtl": "2025-02-02",
 "cgFirst": "2025-02-02",
 "cgId": "banana-for-scale-2",
-"cgMarketCap": 49118066.0,
+"cgMarketCap": 48923439.0,
 "cgSupply": 10000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1444,7 +1444,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-16",
 "cgId": "haedal",
-"cgMarketCap": 2804563.0,
+"cgMarketCap": 2784895.0,
 "cgSupply": 195000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1454,7 +1454,7 @@
 "cgAtl": "2026-11-30",
 "cgFirst": "2025-04-21",
 "cgId": "balance",
-"cgMarketCap": 371950.0,
+"cgMarketCap": 369811.0,
 "cgSupply": 2316583333.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1464,7 +1464,7 @@
 "cgAtl": "2026-12-11",
 "cgFirst": "2026-04-07",
 "cgId": "freedom-of-money",
-"cgMarketCap": 647133.0,
+"cgMarketCap": 641616.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1474,7 +1474,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-09-12",
 "cgId": "unifai-network",
-"cgMarketCap": 6686793.0,
+"cgMarketCap": 6617816.0,
 "cgSupply": 239000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1484,7 +1484,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-12-05",
 "cgId": "open-loot",
-"cgMarketCap": 1688850.0,
+"cgMarketCap": 1664670.0,
 "cgSupply": 839708825.5440149,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -1504,8 +1504,8 @@
 "cgAtl": "2026-06-05",
 "cgFirst": "2025-03-06",
 "cgId": "roam-token",
-"cgMarketCap": 4601327.0,
-"cgSupply": 374665412.225353,
+"cgMarketCap": 4600890.0,
+"cgSupply": 374674928.1752269,
 "cgTotal": 995631326.50244,
 "checked": "2026-12-21"
 },
@@ -1514,7 +1514,7 @@
 "cgAtl": "2025-09-29",
 "cgFirst": "2025-09-29",
 "cgId": "coca-cola-ondo-tokenized-stock",
-"cgMarketCap": 172948.0,
+"cgMarketCap": 172747.0,
 "cgSupply": 1837.8935106530714,
 "cgTotal": 1837.8935106530714,
 "checked": "2026-12-21"
@@ -1524,7 +1524,7 @@
 "cgAtl": "2025-09-12",
 "cgFirst": "2025-09-12",
 "cgId": "unibase",
-"cgMarketCap": 201825926.0,
+"cgMarketCap": 201375713.0,
 "cgSupply": 2500000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1534,7 +1534,7 @@
 "cgAtl": "2026-05-14",
 "cgFirst": "2025-10-29",
 "cgId": "shopify-ondo-tokenized-stock",
-"cgMarketCap": 595031.0,
+"cgMarketCap": 595266.0,
 "cgSupply": 3588.4493508995024,
 "cgTotal": 3588.4493508995024,
 "checked": "2026-12-21"
@@ -1544,7 +1544,7 @@
 "cgAtl": "2026-03-03",
 "cgFirst": "2026-03-03",
 "cgId": "bitway",
-"cgMarketCap": 1400733099.0,
+"cgMarketCap": 1295130357.0,
 "cgSupply": 718250417.2094498,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1554,7 +1554,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-14",
 "cgId": "bian-holder",
-"cgMarketCap": 306809.0,
+"cgMarketCap": 306805.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1564,7 +1564,7 @@
 "cgAtl": "2023-10-27",
 "cgFirst": "2023-10-27",
 "cgId": "tokenfi",
-"cgMarketCap": 4193811.0,
+"cgMarketCap": 4157172.0,
 "cgSupply": 4264517844.444265,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1574,9 +1574,9 @@
 "cgAtl": "2026-02-17",
 "cgFirst": "2026-02-17",
 "cgId": "amazon-ondo-tokenized-stock",
-"cgMarketCap": 9507751.0,
-"cgSupply": 35823.12346116264,
-"cgTotal": 35823.12346116264,
+"cgMarketCap": 9513426.0,
+"cgSupply": 35822.98257542143,
+"cgTotal": 35822.98257542143,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x45f55b46689402583073ff227b6ac20520052a24": {
@@ -1584,7 +1584,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-01-30",
 "cgId": "infinex-2",
-"cgMarketCap": 6344087.0,
+"cgMarketCap": 6436385.0,
 "cgSupply": 1994300001.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1594,7 +1594,7 @@
 "cgAtl": "2026-01-29",
 "cgFirst": "2025-10-28",
 "cgId": "piggycell",
-"cgMarketCap": 155452.0,
+"cgMarketCap": 143678.0,
 "cgSupply": 52172403.40129646,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -1604,7 +1604,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2026-01-23",
 "cgId": "baidu-ondo-tokenized-stock",
-"cgMarketCap": 796252.0,
+"cgMarketCap": 801873.0,
 "cgSupply": 12426.70255091278,
 "cgTotal": 12426.70255091278,
 "checked": "2026-12-21"
@@ -1614,7 +1614,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-10-15",
 "cgId": "hims-hers-health-ondo-tokenized-stock",
-"cgMarketCap": 18715340.0,
+"cgMarketCap": 18701573.0,
 "cgSupply": 1389410.332449147,
 "cgTotal": 1389410.332449147,
 "checked": "2026-12-21"
@@ -1624,7 +1624,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2025-09-04",
 "cgId": "gata",
-"cgMarketCap": 22424.0,
+"cgMarketCap": 22426.0,
 "cgSupply": 175000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1634,7 +1634,7 @@
 "cgAtl": "2026-11-30",
 "cgFirst": "2026-07-30",
 "cgId": "grvt",
-"cgMarketCap": 15517601.0,
+"cgMarketCap": 15660916.0,
 "cgSupply": 114312328.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1644,7 +1644,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-03-02",
 "cgId": "robo-token-2",
-"cgMarketCap": 5222013.0,
+"cgMarketCap": 5236790.0,
 "cgSupply": 2231000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1654,7 +1654,7 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2025-12-21",
 "cgId": "bitlight",
-"cgMarketCap": 10748078.0,
+"cgMarketCap": 10756997.0,
 "cgSupply": 43056972.0,
 "cgTotal": 420000000.0,
 "checked": "2026-12-21"
@@ -1664,7 +1664,7 @@
 "cgAtl": "2026-11-26",
 "cgFirst": "2025-11-18",
 "cgId": "datagram-network",
-"cgMarketCap": 679.35,
+"cgMarketCap": 686.54,
 "cgSupply": 248800000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1674,7 +1674,7 @@
 "cgAtl": "2026-04-02",
 "cgFirst": "2024-12-19",
 "cgId": "frodo-the-virtual-samurai",
-"cgMarketCap": 306156.0,
+"cgMarketCap": 306360.0,
 "cgSupply": 5000000000.0,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -1684,7 +1684,7 @@
 "cgAtl": "2026-09-16",
 "cgFirst": "2026-01-16",
 "cgId": "collect-on-fanable",
-"cgMarketCap": 17425270.0,
+"cgMarketCap": 17505312.0,
 "cgSupply": 537000000.0,
 "cgTotal": 3000000000.0,
 "checked": "2026-12-21"
@@ -1694,7 +1694,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-05-08",
 "cgId": "mp-materials-ondo-tokenized",
-"cgMarketCap": 286573.0,
+"cgMarketCap": 288005.0,
 "cgSupply": 8165.378845323687,
 "cgTotal": 8165.378845323687,
 "checked": "2026-12-21"
@@ -1704,7 +1704,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-06-07",
 "cgId": "home",
-"cgMarketCap": 13431189.0,
+"cgMarketCap": 13404690.0,
 "cgSupply": 4387827192.59,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1714,7 +1714,7 @@
 "cgAtl": "2026-04-19",
 "cgFirst": "2026-04-19",
 "cgId": "rhea-2",
-"cgMarketCap": 9534846.0,
+"cgMarketCap": 9503656.0,
 "cgSupply": 411775029.3962166,
 "cgTotal": 998983925.823876,
 "checked": "2026-12-21"
@@ -1724,7 +1724,7 @@
 "cgAtl": "2026-07-29",
 "cgFirst": "2025-10-23",
 "cgId": "openverse-network",
-"cgMarketCap": 1027224.0,
+"cgMarketCap": 1031310.0,
 "cgSupply": 1900000.0,
 "cgTotal": 20000000.0,
 "checked": "2026-12-21"
@@ -1734,7 +1734,7 @@
 "cgAtl": "2026-01-08",
 "cgFirst": "2026-01-08",
 "cgId": "exxon-mobil-ondo-tokenized-stocks",
-"cgMarketCap": 109491.0,
+"cgMarketCap": 109636.0,
 "cgSupply": 701.9439936422964,
 "cgTotal": 701.9439936422964,
 "checked": "2026-12-21"
@@ -1744,7 +1744,7 @@
 "cgAtl": "2026-12-11",
 "cgFirst": "2026-06-06",
 "cgId": "sealcoin",
-"cgMarketCap": 2051939.0,
+"cgMarketCap": 2037097.0,
 "cgSupply": 4450000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1754,7 +1754,7 @@
 "cgAtl": "2026-07-15",
 "cgFirst": "2025-09-16",
 "cgId": "velora",
-"cgMarketCap": 467672.0,
+"cgMarketCap": 468639.0,
 "cgSupply": 1733210114.0800974,
 "cgTotal": 2000000000.0,
 "checked": "2026-12-21"
@@ -1764,7 +1764,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-06",
 "cgId": "orderly-network",
-"cgMarketCap": 8731444.0,
+"cgMarketCap": 8658411.0,
 "cgSupply": 440869140.81618655,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1774,7 +1774,7 @@
 "cgAtl": "2026-06-17",
 "cgFirst": "2026-06-17",
 "cgId": "o1-exchange",
-"cgMarketCap": 68088315.0,
+"cgMarketCap": 70114753.0,
 "cgSupply": 160000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1784,7 +1784,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-03-27",
 "cgId": "kiloex",
-"cgMarketCap": 352876.0,
+"cgMarketCap": 346430.0,
 "cgSupply": 211700000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1804,7 +1804,7 @@
 "cgAtl": "2025-02-02",
 "cgFirst": "2025-02-02",
 "cgId": "build-on-bnb",
-"cgMarketCap": 1594465.0,
+"cgMarketCap": 1590555.0,
 "cgSupply": 420690000000000.0,
 "cgTotal": 420690000000000.0,
 "checked": "2026-12-21"
@@ -1814,7 +1814,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2026-01-16",
 "cgId": "owlto-finance",
-"cgMarketCap": 102869.0,
+"cgMarketCap": 101984.0,
 "cgSupply": 330000000.0,
 "cgTotal": 2000000000.0,
 "checked": "2026-12-21"
@@ -1824,9 +1824,9 @@
 "cgAtl": "2026-02-04",
 "cgFirst": "2026-02-04",
 "cgId": "arm-holdings-plc-ondo-tokenized-stock",
-"cgMarketCap": 2668096.0,
-"cgSupply": 13733.230861058195,
-"cgTotal": 13733.230861058195,
+"cgMarketCap": 2678271.0,
+"cgSupply": 13733.557970202897,
+"cgTotal": 13733.557970202897,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x52ad57a7ea642e99a892afc79e937b383f1b59e9": {
@@ -1834,7 +1834,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-01-14",
 "cgId": "bitmine-immersion-technologies-ondo-tokenized-stocks",
-"cgMarketCap": 7385922.0,
+"cgMarketCap": 7411691.0,
 "cgSupply": 566748.989314254,
 "cgTotal": 566748.989314254,
 "checked": "2026-12-21"
@@ -1844,7 +1844,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-12-03",
 "cgId": "bob-build-on-bitcoin",
-"cgMarketCap": 6101119.0,
+"cgMarketCap": 6024809.0,
 "cgSupply": 4962310750.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -1854,7 +1854,7 @@
 "cgAtl": "2026-03-31",
 "cgFirst": "2026-03-31",
 "cgId": "arista-networks-ondo-tokenized-stocks",
-"cgMarketCap": 1568217.0,
+"cgMarketCap": 1572158.0,
 "cgSupply": 6928.7296084338805,
 "cgTotal": 6928.7296084338805,
 "checked": "2026-12-21"
@@ -1864,7 +1864,7 @@
 "cgAtl": "2025-12-24",
 "cgFirst": "2025-09-08",
 "cgId": "trusta-ai",
-"cgMarketCap": 16007383.0,
+"cgMarketCap": 15831091.0,
 "cgSupply": 180000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1874,7 +1874,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-11-07",
 "cgId": "aia",
-"cgMarketCap": 3665766.0,
+"cgMarketCap": 3674485.0,
 "cgSupply": 99500000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1884,7 +1884,7 @@
 "cgAtl": "2026-05-19",
 "cgFirst": "2026-05-19",
 "cgId": "zest-protocol",
-"cgMarketCap": 14210923.0,
+"cgMarketCap": 14220760.0,
 "cgSupply": 146000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1894,7 +1894,7 @@
 "cgAtl": "2026-03-29",
 "cgFirst": "2025-08-19",
 "cgId": "okzoo",
-"cgMarketCap": 30378379.0,
+"cgMarketCap": 30155884.0,
 "cgSupply": 559249999.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1904,7 +1904,7 @@
 "cgAtl": "2026-05-13",
 "cgFirst": "2025-08-14",
 "cgId": "cycle-2",
-"cgMarketCap": 4924265.0,
+"cgMarketCap": 4927827.0,
 "cgSupply": 152000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1914,7 +1914,7 @@
 "cgAtl": "2026-09-16",
 "cgFirst": "2025-05-13",
 "cgId": "particle-network",
-"cgMarketCap": 6781121.0,
+"cgMarketCap": 6704549.0,
 "cgSupply": 233000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1924,7 +1924,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-05-20",
 "cgId": "block-street",
-"cgMarketCap": 14667819.0,
+"cgMarketCap": 14538537.0,
 "cgSupply": 256783334.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1934,7 +1934,7 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2026-02-01",
 "cgId": "bulla-3",
-"cgMarketCap": 1983664.0,
+"cgMarketCap": 1942829.0,
 "cgSupply": 397900433.13,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1944,7 +1944,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2024-12-12",
 "cgId": "wise-monkey",
-"cgMarketCap": 143564.0,
+"cgMarketCap": 144089.0,
 "cgSupply": 8499985353961.4,
 "cgTotal": 8499985353961.4,
 "checked": "2026-12-21"
@@ -1964,7 +1964,7 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2025-03-17",
 "cgId": "mubarak",
-"cgMarketCap": 28591699.0,
+"cgMarketCap": 28457051.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1974,8 +1974,8 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2024-12-29",
 "cgId": "fuel-network",
-"cgMarketCap": 4880656.0,
-"cgSupply": 10149973485.73623,
+"cgMarketCap": 4873881.0,
+"cgSupply": 10150046321.499249,
 "cgTotal": 10636804750.490995,
 "checked": "2026-12-21"
 },
@@ -1984,7 +1984,7 @@
 "cgAtl": "2026-07-08",
 "cgFirst": "2026-04-13",
 "cgId": "aria-ai",
-"cgMarketCap": 29726696.0,
+"cgMarketCap": 29823446.0,
 "cgSupply": 183000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -1994,7 +1994,7 @@
 "cgAtl": "2026-08-08",
 "cgFirst": "2025-09-27",
 "cgId": "goat-network",
-"cgMarketCap": 937667.0,
+"cgMarketCap": 937556.0,
 "cgSupply": 104348000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2004,7 +2004,7 @@
 "cgAtl": "2026-11-09",
 "cgFirst": "2025-09-21",
 "cgId": "mango-network",
-"cgMarketCap": 15863308.0,
+"cgMarketCap": 15865177.0,
 "cgSupply": 1590000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2014,7 +2014,7 @@
 "cgAtl": "2026-01-08",
 "cgFirst": "2026-01-08",
 "cgId": "applied-materials-ondo-tokenized-stocks",
-"cgMarketCap": 976220.0,
+"cgMarketCap": 981866.0,
 "cgSupply": 2981.5361619133714,
 "cgTotal": 2981.5361619133714,
 "checked": "2026-12-21"
@@ -2024,7 +2024,7 @@
 "cgAtl": "2026-08-28",
 "cgFirst": "2026-04-22",
 "cgId": "opengradient",
-"cgMarketCap": 38318720.0,
+"cgMarketCap": 37739360.0,
 "cgSupply": 248239583.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2034,7 +2034,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-09-24",
 "cgId": "hemi",
-"cgMarketCap": 9134199.0,
+"cgMarketCap": 9089158.0,
 "cgSupply": 4384913270.270584,
 "cgTotal": 9999901783.24647,
 "checked": "2026-12-21"
@@ -2044,7 +2044,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-06-09",
 "cgId": "skate",
-"cgMarketCap": 109911.0,
+"cgMarketCap": 109895.0,
 "cgSupply": 146317024.37759566,
 "cgTotal": 999999912.8962165,
 "checked": "2026-12-21"
@@ -2054,7 +2054,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-30",
 "cgId": "infinit",
-"cgMarketCap": 5222848.0,
+"cgMarketCap": 5210946.0,
 "cgSupply": 345068683.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2064,7 +2064,7 @@
 "cgAtl": "2025-12-18",
 "cgFirst": "2025-09-26",
 "cgId": "hana-network",
-"cgMarketCap": 3565833.0,
+"cgMarketCap": 3547270.0,
 "cgSupply": 240000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2074,7 +2074,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-15",
 "cgId": "whitebridge",
-"cgMarketCap": 447992.0,
+"cgMarketCap": 447340.0,
 "cgSupply": 439826097.0291362,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2094,7 +2094,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-09-13",
 "cgId": "teller",
-"cgMarketCap": 7380264.0,
+"cgMarketCap": 7344027.0,
 "cgSupply": 17220000.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -2104,7 +2104,7 @@
 "cgAtl": "2021-07-10",
 "cgFirst": "2021-07-10",
 "cgId": "wilder-world",
-"cgMarketCap": 4117074.0,
+"cgMarketCap": 4079260.0,
 "cgSupply": 499968908.63189125,
 "cgTotal": 499968908.63189125,
 "checked": "2026-12-21"
@@ -2114,7 +2114,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-10-22",
 "cgId": "turtle-4",
-"cgMarketCap": 3635072.0,
+"cgMarketCap": 3667958.0,
 "cgSupply": 154700000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2124,8 +2124,8 @@
 "cgAtl": "2026-02-12",
 "cgFirst": "2026-02-12",
 "cgId": "zama",
-"cgMarketCap": 83585699.0,
-"cgSupply": 2464978425.6079144,
+"cgMarketCap": 82382809.0,
+"cgSupply": 2464979834.964344,
 "cgTotal": 11455249688.493273,
 "checked": "2026-12-21"
 },
@@ -2134,7 +2134,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2025-08-09",
 "cgId": "fair-and-free",
-"cgMarketCap": 1425328.0,
+"cgMarketCap": 1435078.0,
 "cgSupply": 935814213.09638,
 "cgTotal": 935814213.09638,
 "checked": "2026-12-21"
@@ -2144,7 +2144,7 @@
 "cgAtl": "2023-10-09",
 "cgFirst": "2023-10-09",
 "cgId": "toshi",
-"cgMarketCap": 26389486.0,
+"cgMarketCap": 26271533.0,
 "cgSupply": 420690000000.0,
 "cgTotal": 420690000000.0,
 "checked": "2026-12-21"
@@ -2154,9 +2154,9 @@
 "cgAtl": "2026-03-30",
 "cgFirst": "2026-03-30",
 "cgId": "spdr-s-p-500-etf-ondo-tokenized-etf",
-"cgMarketCap": 55814674.0,
-"cgSupply": 76012.88960187125,
-"cgTotal": 76012.88960187125,
+"cgMarketCap": 55773548.0,
+"cgSupply": 76012.88091724126,
+"cgTotal": 76012.88091724126,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0": {
@@ -2164,7 +2164,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-10-28",
 "cgId": "anome",
-"cgMarketCap": 89766.0,
+"cgMarketCap": 89568.0,
 "cgSupply": 30000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2174,7 +2174,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-05-14",
 "cgId": "build-on",
-"cgMarketCap": 81171024.0,
+"cgMarketCap": 80914186.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2184,9 +2184,9 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2026-06-25",
 "cgId": "microsoft-ondo-tokenized-stock",
-"cgMarketCap": 7363328.0,
-"cgSupply": 16214.750324220757,
-"cgTotal": 16214.750324220757,
+"cgMarketCap": 7380822.0,
+"cgSupply": 16201.126698189877,
+"cgTotal": 16201.126698189877,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x6d5ad1592ed9d6d1df9b93c793ab759573ed6714": {
@@ -2194,7 +2194,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-02-14",
 "cgId": "czs-dog",
-"cgMarketCap": 10320993.0,
+"cgMarketCap": 10265767.0,
 "cgSupply": 965967283.9136605,
 "cgTotal": 965967283.9136605,
 "checked": "2026-12-21"
@@ -2204,9 +2204,9 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2026-01-23",
 "cgId": "acurast",
-"cgMarketCap": 39147826.0,
-"cgSupply": 483443983.0,
-"cgTotal": 1039886189.0,
+"cgMarketCap": 38766200.0,
+"cgSupply": 483571848.0,
+"cgTotal": 1039893610.0,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x6f0037c79d144d5b8e3e6f04e49fbb5f25fd508f": {
@@ -2214,7 +2214,7 @@
 "cgAtl": "2026-09-26",
 "cgFirst": "2025-07-09",
 "cgId": "rcade-network",
-"cgMarketCap": 12790.8,
+"cgMarketCap": 12840.87,
 "cgSupply": 8299741140.0,
 "cgTotal": 40000000000.0,
 "checked": "2026-12-21"
@@ -2224,7 +2224,7 @@
 "cgAtl": "2026-11-21",
 "cgFirst": "2025-09-09",
 "cgId": "netflix-ondo-tokenized-stock",
-"cgMarketCap": 1273817.0,
+"cgMarketCap": 1277489.0,
 "cgSupply": 2074.050615204067,
 "cgTotal": 2074.050615204067,
 "checked": "2026-12-21"
@@ -2234,7 +2234,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2026-04-15",
 "cgId": "sentio",
-"cgMarketCap": 386147.0,
+"cgMarketCap": 385678.0,
 "cgSupply": 56000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2244,7 +2244,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-06",
 "cgId": "doodles",
-"cgMarketCap": 8257536.0,
+"cgMarketCap": 8233691.0,
 "cgSupply": 7800000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2254,7 +2254,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2026-09-18",
 "cgId": "apm-fashion",
-"cgMarketCap": 2969439.0,
+"cgMarketCap": 2974209.0,
 "cgSupply": 900000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2264,9 +2264,9 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-10-06",
 "cgId": "microstrategy-ondo-tokenized-stock",
-"cgMarketCap": 13860812.0,
-"cgSupply": 227264.1914386932,
-"cgTotal": 227264.1914386932,
+"cgMarketCap": 13831801.0,
+"cgSupply": 226814.83146217765,
+"cgTotal": 226814.83146217765,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x73b84f7e3901f39fc29f3704a03126d317ab4444": {
@@ -2274,7 +2274,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-10-08",
 "cgId": "pup",
-"cgMarketCap": 98012.0,
+"cgMarketCap": 98025.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2284,8 +2284,8 @@
 "cgAtl": "2026-03-07",
 "cgFirst": "2025-09-29",
 "cgId": "anoma",
-"cgMarketCap": 23484966.0,
-"cgSupply": 3064310937.0,
+"cgMarketCap": 23343629.0,
+"cgSupply": 3064976367.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
 },
@@ -2294,7 +2294,7 @@
 "cgAtl": "2026-04-02",
 "cgFirst": "2025-05-05",
 "cgId": "jager-hunter",
-"cgMarketCap": 8050411.0,
+"cgMarketCap": 8073122.0,
 "cgSupply": 1.46e+16,
 "cgTotal": 1.46e+16,
 "checked": "2026-12-21"
@@ -2304,7 +2304,7 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2022-09-19",
 "cgId": "metaplex",
-"cgMarketCap": 19023261.0,
+"cgMarketCap": 19046915.0,
 "cgSupply": 470617818.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2324,7 +2324,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-29",
 "cgId": "treehouse",
-"cgMarketCap": 3386124.0,
+"cgMarketCap": 3339775.0,
 "cgSupply": 156122449.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2334,7 +2334,7 @@
 "cgAtl": "2026-03-29",
 "cgFirst": "2026-03-29",
 "cgId": "depinsim",
-"cgMarketCap": 1486194.0,
+"cgMarketCap": 1478298.0,
 "cgSupply": 134500000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2344,7 +2344,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-26",
 "cgId": "mira-3",
-"cgMarketCap": 10072357.0,
+"cgMarketCap": 9984945.0,
 "cgSupply": 404964356.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2354,7 +2354,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2025-10-26",
 "cgId": "bsquared-network",
-"cgMarketCap": 18158849.0,
+"cgMarketCap": 18133801.0,
 "cgSupply": 41545875.0,
 "cgTotal": 210000000.0,
 "checked": "2026-12-21"
@@ -2374,7 +2374,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-03-05",
 "cgId": "opinion",
-"cgMarketCap": 4362085.0,
+"cgMarketCap": 4365833.0,
 "cgSupply": 192724750.26,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2384,7 +2384,7 @@
 "cgAtl": "2026-11-30",
 "cgFirst": "2025-05-27",
 "cgId": "elderglade",
-"cgMarketCap": 7620.58,
+"cgMarketCap": 7788.78,
 "cgSupply": 283861095.0,
 "cgTotal": 400000000.0,
 "checked": "2026-12-21"
@@ -2394,7 +2394,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-04-29",
 "cgId": "pundi-aifx",
-"cgMarketCap": 641762.0,
+"cgMarketCap": 641131.0,
 "cgSupply": 9000761.922889061,
 "cgTotal": 9000761.922889061,
 "checked": "2026-12-21"
@@ -2404,7 +2404,7 @@
 "cgAtl": "2026-06-22",
 "cgFirst": "2026-01-14",
 "cgId": "accenture-ondo-tokenized-stock",
-"cgMarketCap": 1248278.0,
+"cgMarketCap": 1243872.0,
 "cgSupply": 5394.324232396203,
 "cgTotal": 5394.324232396203,
 "checked": "2026-12-21"
@@ -2414,9 +2414,9 @@
 "cgAtl": "2026-06-05",
 "cgFirst": "2025-10-15",
 "cgId": "bless-2",
-"cgMarketCap": 17112429.0,
+"cgMarketCap": 16878001.0,
 "cgSupply": 1841666667.0,
-"cgTotal": 9999959765.504368,
+"cgTotal": 9999959765.50431,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x7cea5b9548a4b48cf9551813ef9e73de916e41e0": {
@@ -2424,7 +2424,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-05-19",
 "cgId": "mia-2",
-"cgMarketCap": 3069663.0,
+"cgMarketCap": 3071707.0,
 "cgSupply": 548320000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2434,7 +2434,7 @@
 "cgAtl": "2026-07-29",
 "cgFirst": "2025-03-18",
 "cgId": "bubblemaps",
-"cgMarketCap": 10423749.0,
+"cgMarketCap": 10349985.0,
 "cgSupply": 790778987.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2444,7 +2444,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2025-08-11",
 "cgId": "succinct",
-"cgMarketCap": 20155148.0,
+"cgMarketCap": 20282700.0,
 "cgSupply": 195000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2474,7 +2474,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-02",
 "cgId": "lab",
-"cgMarketCap": 15058320.0,
+"cgMarketCap": 15034094.0,
 "cgSupply": 775542856.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2484,8 +2484,8 @@
 "cgAtl": "2026-11-28",
 "cgFirst": "2025-10-18",
 "cgId": "astra-nova",
-"cgMarketCap": 92022.0,
-"cgSupply": 7284296598.263512,
+"cgMarketCap": 90946.0,
+"cgSupply": 7284334767.406705,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
 },
@@ -2494,7 +2494,7 @@
 "cgAtl": "2026-07-17",
 "cgFirst": "2026-07-04",
 "cgId": "pop-planet",
-"cgMarketCap": 1157015.0,
+"cgMarketCap": 1158377.0,
 "cgSupply": 140000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2504,7 +2504,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-11",
 "cgId": "olaxbt",
-"cgMarketCap": 4645857.0,
+"cgMarketCap": 4654274.0,
 "cgSupply": 230250000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2514,7 +2514,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-01-12",
 "cgId": "yei-finance",
-"cgMarketCap": 19665194.0,
+"cgMarketCap": 20394223.0,
 "cgSupply": 398944443.9995725,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2524,7 +2524,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2024-05-14",
 "cgId": "gamebuild",
-"cgMarketCap": 13386309.0,
+"cgMarketCap": 13384008.0,
 "cgSupply": 19624216354.0,
 "cgTotal": 21419639000.0,
 "checked": "2026-12-21"
@@ -2544,7 +2544,7 @@
 "cgAtl": "2026-02-06",
 "cgFirst": "2025-10-27",
 "cgId": "semantic-layer",
-"cgMarketCap": 281985.0,
+"cgMarketCap": 295025.0,
 "cgSupply": 148166667.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2554,7 +2554,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-09-20",
 "cgId": "creditlink-token",
-"cgMarketCap": 353872.0,
+"cgMarketCap": 353733.0,
 "cgSupply": 204595405.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2574,7 +2574,7 @@
 "cgAtl": "2026-08-14",
 "cgFirst": "2025-09-23",
 "cgId": "sign-global",
-"cgMarketCap": 23032078.0,
+"cgMarketCap": 23019990.0,
 "cgSupply": 2843333332.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2584,7 +2584,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-02-09",
 "cgId": "test-3",
-"cgMarketCap": 8976379.0,
+"cgMarketCap": 8911446.0,
 "cgSupply": 936382967.0095457,
 "cgTotal": 936382967.0095457,
 "checked": "2026-12-21"
@@ -2594,7 +2594,7 @@
 "cgAtl": "2026-03-09",
 "cgFirst": "2025-12-18",
 "cgId": "vooi",
-"cgMarketCap": 1960919.0,
+"cgMarketCap": 1959656.0,
 "cgSupply": 395163554.13,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2604,7 +2604,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-08-14",
 "cgId": "publicai",
-"cgMarketCap": 356297.0,
+"cgMarketCap": 355391.0,
 "cgSupply": 200000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2614,7 +2614,7 @@
 "cgAtl": "2026-11-14",
 "cgFirst": "2026-01-23",
 "cgId": "spacecoin-2",
-"cgMarketCap": 22655077.0,
+"cgMarketCap": 22491463.0,
 "cgSupply": 6828402719.62371,
 "cgTotal": 21000000000.0,
 "checked": "2026-12-21"
@@ -2624,7 +2624,7 @@
 "cgAtl": "2026-08-19",
 "cgFirst": "2024-12-07",
 "cgId": "puffer-finance",
-"cgMarketCap": 9466084.0,
+"cgMarketCap": 9083785.0,
 "cgSupply": 620442997.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2634,7 +2634,7 @@
 "cgAtl": "2026-12-11",
 "cgFirst": "2026-12-11",
 "cgId": "predict-fun",
-"cgMarketCap": 119038595.0,
+"cgMarketCap": 120240309.0,
 "cgSupply": 160000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2644,7 +2644,7 @@
 "cgAtl": "2026-10-05",
 "cgFirst": "2025-05-14",
 "cgId": "privasea-ai",
-"cgMarketCap": 90764.0,
+"cgMarketCap": 89340.0,
 "cgSupply": 206035500.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2654,7 +2654,7 @@
 "cgAtl": "2026-12-10",
 "cgFirst": "2026-06-02",
 "cgId": "slimex",
-"cgMarketCap": 7664.96,
+"cgMarketCap": 7664.98,
 "cgSupply": 250000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2684,7 +2684,7 @@
 "cgAtl": "2025-07-10",
 "cgFirst": "2025-07-10",
 "cgId": "velvet",
-"cgMarketCap": 26075740.0,
+"cgMarketCap": 26202307.0,
 "cgSupply": 474061955.87189376,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2694,9 +2694,9 @@
 "cgAtl": "2025-09-02",
 "cgFirst": "2025-09-02",
 "cgId": "micron-technology-ondo-tokenized-stock",
-"cgMarketCap": 25551456.0,
-"cgSupply": 31934.507103408243,
-"cgTotal": 31934.507103408243,
+"cgMarketCap": 25639851.0,
+"cgSupply": 31914.536310454594,
+"cgTotal": 31914.536310454594,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x8b872732b07be325a8803cdb480d9d20b6f8d11b": {
@@ -2704,9 +2704,9 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2026-01-29",
 "cgId": "ishares-silver-trust-ondo-tokenized-stock",
-"cgMarketCap": 21297823.0,
-"cgSupply": 549784.1995103197,
-"cgTotal": 549784.1995103197,
+"cgMarketCap": 21448353.0,
+"cgSupply": 549910.1072063703,
+"cgTotal": 549910.1072063703,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x8b9ee39195ea99d6ddd68030f44131116bc218f6": {
@@ -2714,9 +2714,9 @@
 "cgAtl": "2026-03-14",
 "cgFirst": "2024-12-10",
 "cgId": "peaq-2",
-"cgMarketCap": 43363345.0,
-"cgSupply": 2663666783.3963857,
-"cgTotal": 4476217265.700266,
+"cgMarketCap": 43293089.0,
+"cgSupply": 2663704090.404631,
+"cgTotal": 4476235293.947267,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x8c321c2e323bc26c01df0dc62311482a1256fdf5": {
@@ -2724,7 +2724,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2024-05-27",
 "cgId": "zentry",
-"cgMarketCap": 8284060.0,
+"cgMarketCap": 8313064.0,
 "cgSupply": 8009612051.612713,
 "cgTotal": 9706992814.355925,
 "checked": "2026-12-21"
@@ -2734,7 +2734,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2025-10-15",
 "cgId": "d-wave-quantum-ondo-tokenized-stock",
-"cgMarketCap": 412564.0,
+"cgMarketCap": 412380.0,
 "cgSupply": 39484.79227422438,
 "cgTotal": 39484.79227422438,
 "checked": "2026-12-21"
@@ -2744,7 +2744,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-24",
 "cgId": "stbl",
-"cgMarketCap": 6924381.0,
+"cgMarketCap": 6845364.0,
 "cgSupply": 500000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2754,7 +2754,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-14",
 "cgId": "mitosis",
-"cgMarketCap": 1646086.0,
+"cgMarketCap": 1666297.0,
 "cgSupply": 495541677.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2764,7 +2764,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-07-17",
 "cgId": "starpower",
-"cgMarketCap": 15893306.0,
+"cgMarketCap": 15756818.0,
 "cgSupply": 403358916.77228165,
 "cgTotal": 553358913.7722816,
 "checked": "2026-12-21"
@@ -2774,7 +2774,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-12-17",
 "cgId": "sentismai",
-"cgMarketCap": 4556968.0,
+"cgMarketCap": 4378019.0,
 "cgSupply": 196000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2784,7 +2784,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2026-06-03",
 "cgId": "iren-ondo-tokenized-stock",
-"cgMarketCap": 2038612.0,
+"cgMarketCap": 2058603.0,
 "cgSupply": 143568.12745001333,
 "cgTotal": 143568.12745001333,
 "checked": "2026-12-21"
@@ -2794,7 +2794,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-03-06",
 "cgId": "kite-2",
-"cgMarketCap": 149233571.0,
+"cgMarketCap": 150086264.0,
 "cgSupply": 2391196012.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2804,7 +2804,7 @@
 "cgAtl": "2026-08-12",
 "cgFirst": "2025-09-08",
 "cgId": "revox",
-"cgMarketCap": 48392.0,
+"cgMarketCap": 51245.0,
 "cgSupply": 3000000000.0,
 "cgTotal": 3000000000.0,
 "checked": "2026-12-21"
@@ -2814,7 +2814,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-10-23",
 "cgId": "irys",
-"cgMarketCap": 26490351.0,
+"cgMarketCap": 26645080.0,
 "cgSupply": 2000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2824,7 +2824,7 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2026-04-22",
 "cgId": "tradoor",
-"cgMarketCap": 8618976.0,
+"cgMarketCap": 8585325.0,
 "cgSupply": 14349000.0,
 "cgTotal": 60000000.0,
 "checked": "2026-12-21"
@@ -2834,7 +2834,7 @@
 "cgAtl": "2026-11-22",
 "cgFirst": "2025-11-17",
 "cgId": "dino-tycoon",
-"cgMarketCap": 44392.0,
+"cgMarketCap": 44396.0,
 "cgSupply": 217500000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2844,7 +2844,7 @@
 "cgAtl": "2026-11-23",
 "cgFirst": "2026-01-28",
 "cgId": "bilibili-ondo-tokenized-stocks",
-"cgMarketCap": 192030.0,
+"cgMarketCap": 192492.0,
 "cgSupply": 15087.664808046384,
 "cgTotal": 15087.664808046384,
 "checked": "2026-12-21"
@@ -2854,7 +2854,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-05-26",
 "cgId": "huma-finance",
-"cgMarketCap": 8397733.0,
+"cgMarketCap": 8376816.0,
 "cgSupply": 1733333333.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2864,7 +2864,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-12-07",
 "cgId": "doyr",
-"cgMarketCap": 178843.0,
+"cgMarketCap": 180655.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2874,7 +2874,7 @@
 "cgAtl": "2025-10-10",
 "cgFirst": "2025-10-10",
 "cgId": "skyai",
-"cgMarketCap": 110020646.0,
+"cgMarketCap": 111231367.0,
 "cgSupply": 998384101.4814482,
 "cgTotal": 998384101.4814482,
 "checked": "2026-12-21"
@@ -2884,7 +2884,7 @@
 "cgAtl": "2026-06-26",
 "cgFirst": "2025-11-03",
 "cgId": "palantir-technologies-ondo-tokenized-stock",
-"cgMarketCap": 2799166.0,
+"cgMarketCap": 2802484.0,
 "cgSupply": 13672.752601873732,
 "cgTotal": 13672.752601873732,
 "checked": "2026-12-21"
@@ -2894,7 +2894,7 @@
 "cgAtl": "2026-01-08",
 "cgFirst": "2026-01-08",
 "cgId": "united-states-oil-fund-ondo-tokenized",
-"cgMarketCap": 3915433.0,
+"cgMarketCap": 3921097.0,
 "cgSupply": 29464.980434757923,
 "cgTotal": 29464.980434757923,
 "checked": "2026-12-21"
@@ -2904,7 +2904,7 @@
 "cgAtl": "2022-10-10",
 "cgFirst": "2022-10-10",
 "cgId": "newton-project",
-"cgMarketCap": 50369964.0,
+"cgMarketCap": 50294214.0,
 "cgSupply": 98823661261.46,
 "cgTotal": 98823661261.46,
 "checked": "2026-12-21"
@@ -2914,7 +2914,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2025-12-29",
 "cgId": "jojoworld",
-"cgMarketCap": 11568.32,
+"cgMarketCap": 11430.89,
 "cgSupply": 112000000.0,
 "cgTotal": 800000000.0,
 "checked": "2026-12-21"
@@ -2924,7 +2924,7 @@
 "cgAtl": "2026-09-16",
 "cgFirst": "2026-09-16",
 "cgId": "infinity-ground",
-"cgMarketCap": 11706140.0,
+"cgMarketCap": 11721044.0,
 "cgSupply": 185300000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2934,7 +2934,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-08",
 "cgId": "portal-to-bitcoin",
-"cgMarketCap": 70683.0,
+"cgMarketCap": 71531.0,
 "cgSupply": 2070875600.0,
 "cgTotal": 5258400000.0,
 "checked": "2026-12-21"
@@ -2944,7 +2944,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2026-04-18",
 "cgId": "ravedao",
-"cgMarketCap": 16898118.0,
+"cgMarketCap": 16792004.0,
 "cgSupply": 294922221.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -2954,7 +2954,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-03-12",
 "cgId": "chaingpt",
-"cgMarketCap": 9761521.0,
+"cgMarketCap": 9814237.0,
 "cgSupply": 933062615.9918349,
 "cgTotal": 997765008.0,
 "checked": "2026-12-21"
@@ -2964,9 +2964,9 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-10-10",
 "cgId": "circle-internet-group-ondo-tokenized-stock",
-"cgMarketCap": 61619705.0,
-"cgSupply": 1326051.3284232588,
-"cgTotal": 1326051.3284232588,
+"cgMarketCap": 61593620.0,
+"cgSupply": 1325597.310561972,
+"cgTotal": 1325597.310561972,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0x997a58129890bbda032231a52ed1ddc845fc18e1": {
@@ -2974,7 +2974,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2026-04-17",
 "cgId": "siren-2",
-"cgMarketCap": 7332339.0,
+"cgMarketCap": 7320173.0,
 "cgSupply": 721471370.6771512,
 "cgTotal": 721471370.6771512,
 "checked": "2026-12-21"
@@ -2984,7 +2984,7 @@
 "cgAtl": "2026-07-12",
 "cgFirst": "2026-07-12",
 "cgId": "cap-4",
-"cgMarketCap": 143219276.0,
+"cgMarketCap": 143116622.0,
 "cgSupply": 1560000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -2994,7 +2994,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2025-05-02",
 "cgId": "boop-4",
-"cgMarketCap": 989432.0,
+"cgMarketCap": 989198.0,
 "cgSupply": 312859084.02297544,
 "cgTotal": 999990751.0229754,
 "checked": "2026-12-21"
@@ -3004,7 +3004,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-12-09",
 "cgId": "saturn",
-"cgMarketCap": 8988750.0,
+"cgMarketCap": 8980363.0,
 "cgSupply": 155000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3014,7 +3014,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-01-09",
 "cgId": "deepnode",
-"cgMarketCap": 111574.0,
+"cgMarketCap": 104420.0,
 "cgSupply": 22500000.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -3024,7 +3024,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-24",
 "cgId": "apro",
-"cgMarketCap": 14373360.0,
+"cgMarketCap": 14415427.0,
 "cgSupply": 316666670.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3034,7 +3034,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2025-03-07",
 "cgId": "avalon-2",
-"cgMarketCap": 4470486.0,
+"cgMarketCap": 4482528.0,
 "cgSupply": 491420059.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3044,7 +3044,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-05-23",
 "cgId": "allo",
-"cgMarketCap": 1152890.0,
+"cgMarketCap": 1145786.0,
 "cgSupply": 1800000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3054,7 +3054,7 @@
 "cgAtl": "2026-01-08",
 "cgFirst": "2026-01-08",
 "cgId": "vertiv-ondo-tokenized",
-"cgMarketCap": 1558379.0,
+"cgMarketCap": 1558880.0,
 "cgSupply": 8131.139027922497,
 "cgTotal": 8131.139027922497,
 "checked": "2026-12-21"
@@ -3064,7 +3064,7 @@
 "cgAtl": "2026-04-09",
 "cgFirst": "2025-08-20",
 "cgId": "decentralgpt",
-"cgMarketCap": 2201.49,
+"cgMarketCap": 2210.11,
 "cgSupply": 157200000000.0,
 "cgTotal": 1000000000000.0,
 "checked": "2026-12-21"
@@ -3074,7 +3074,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-03-02",
 "cgId": "power-protocol",
-"cgMarketCap": 28616292.0,
+"cgMarketCap": 28406523.0,
 "cgSupply": 210000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3084,7 +3084,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-11-25",
 "cgId": "why",
-"cgMarketCap": 511492.0,
+"cgMarketCap": 512579.0,
 "cgSupply": 420000000000000.0,
 "cgTotal": 420000000000000.0,
 "checked": "2026-12-21"
@@ -3094,7 +3094,7 @@
 "cgAtl": "2026-12-07",
 "cgFirst": "2025-11-06",
 "cgId": "belong",
-"cgMarketCap": 5151.15,
+"cgMarketCap": 5150.84,
 "cgSupply": 70966666.0,
 "cgTotal": 750000000.0,
 "checked": "2026-12-21"
@@ -3104,7 +3104,7 @@
 "cgAtl": "2025-09-08",
 "cgFirst": "2025-09-08",
 "cgId": "amd-ondo-tokenized-stock",
-"cgMarketCap": 3143074.0,
+"cgMarketCap": 3151185.0,
 "cgSupply": 6197.104258788194,
 "cgTotal": 6197.104258788194,
 "checked": "2026-12-21"
@@ -3114,7 +3114,7 @@
 "cgAtl": "2026-06-26",
 "cgFirst": "2024-04-19",
 "cgId": "merlin-chain",
-"cgMarketCap": 38621945.0,
+"cgMarketCap": 38969765.0,
 "cgSupply": 1507076672.0,
 "cgTotal": 2100000000.0,
 "checked": "2026-12-21"
@@ -3124,7 +3124,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-23",
 "cgId": "creatorbid",
-"cgMarketCap": 1313655.0,
+"cgMarketCap": 1322459.0,
 "cgSupply": 385439130.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3134,7 +3134,7 @@
 "cgAtl": "2026-03-27",
 "cgFirst": "2025-02-19",
 "cgId": "bnbxbt",
-"cgMarketCap": 29571.0,
+"cgMarketCap": 29439.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3144,7 +3144,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-08",
 "cgId": "openledger-2",
-"cgMarketCap": 27507842.0,
+"cgMarketCap": 27279474.0,
 "cgSupply": 356621380.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3154,7 +3154,7 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2024-04-08",
 "cgId": "zeus-network",
-"cgMarketCap": 3510234.0,
+"cgMarketCap": 3524270.0,
 "cgSupply": 931399379.0,
 "cgTotal": 999984295.498724,
 "checked": "2026-12-21"
@@ -3164,7 +3164,7 @@
 "cgAtl": "2026-12-19",
 "cgFirst": "2025-09-29",
 "cgId": "pop-2",
-"cgMarketCap": 43886.0,
+"cgMarketCap": 43890.0,
 "cgSupply": 1439583333.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3174,7 +3174,7 @@
 "cgAtl": "2026-11-04",
 "cgFirst": "2025-10-27",
 "cgId": "common-2",
-"cgMarketCap": 93162.0,
+"cgMarketCap": 96730.0,
 "cgSupply": 4686111166.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3184,7 +3184,7 @@
 "cgAtl": "2026-02-05",
 "cgFirst": "2025-09-16",
 "cgId": "froggie",
-"cgMarketCap": 5852659.0,
+"cgMarketCap": 5838782.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3194,7 +3194,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-08-24",
 "cgId": "donkey-2",
-"cgMarketCap": 53772.0,
+"cgMarketCap": 53808.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3204,7 +3204,7 @@
 "cgAtl": "2026-11-08",
 "cgFirst": "2025-04-23",
 "cgId": "bugscoin",
-"cgMarketCap": 12921794.0,
+"cgMarketCap": 12399567.0,
 "cgSupply": 7725289836.996956,
 "cgTotal": 10146875447.654444,
 "checked": "2026-12-21"
@@ -3214,9 +3214,9 @@
 "cgAtl": "2025-09-03",
 "cgFirst": "2025-09-03",
 "cgId": "intel-ondo-tokenized-stock",
-"cgMarketCap": 6940526.0,
-"cgSupply": 119374.37317165837,
-"cgTotal": 119374.37317165837,
+"cgMarketCap": 6967072.0,
+"cgSupply": 119374.4882678277,
+"cgTotal": 119374.4882678277,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xa5c8e1513b6a08334b479fe4d71f1253259469be": {
@@ -3224,7 +3224,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2026-05-25",
 "cgId": "superfortune",
-"cgMarketCap": 1584868.0,
+"cgMarketCap": 1350697.0,
 "cgSupply": 45000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3234,7 +3234,7 @@
 "cgAtl": "2026-06-13",
 "cgFirst": "2025-11-01",
 "cgId": "marina-protocol",
-"cgMarketCap": 3080161.0,
+"cgMarketCap": 3103210.0,
 "cgSupply": 200000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3244,7 +3244,7 @@
 "cgAtl": "2026-11-24",
 "cgFirst": "2025-08-21",
 "cgId": "delphinus-lab",
-"cgMarketCap": 2265.16,
+"cgMarketCap": 2266.67,
 "cgSupply": 50585000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3254,7 +3254,7 @@
 "cgAtl": "2026-10-16",
 "cgFirst": "2026-10-16",
 "cgId": "neosoul",
-"cgMarketCap": 18233146.0,
+"cgMarketCap": 18134692.0,
 "cgSupply": 130000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3264,9 +3264,9 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-10-06",
 "cgId": "nvidia-ondo-tokenized-stock",
-"cgMarketCap": 37835844.0,
-"cgSupply": 269955.71972828277,
-"cgTotal": 269955.71972828277,
+"cgMarketCap": 37976767.0,
+"cgSupply": 269827.1093714173,
+"cgTotal": 269827.1093714173,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xaa036928c9c0df07d525b55ea8ee690bb5a628c1": {
@@ -3274,7 +3274,7 @@
 "cgAtl": "2026-06-05",
 "cgFirst": "2026-06-05",
 "cgId": "evaa-protocol",
-"cgMarketCap": 8423960.0,
+"cgMarketCap": 8430772.0,
 "cgSupply": 17854337.0,
 "cgTotal": 49045859.0,
 "checked": "2026-12-21"
@@ -3284,7 +3284,7 @@
 "cgAtl": "2026-11-04",
 "cgFirst": "2025-12-11",
 "cgId": "beatswap",
-"cgMarketCap": 3632283.0,
+"cgMarketCap": 3692460.0,
 "cgSupply": 224755243.0,
 "cgTotal": 1500000000.0,
 "checked": "2026-12-21"
@@ -3314,7 +3314,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-09-29",
 "cgId": "falcon-finance-ff",
-"cgMarketCap": 178163907.0,
+"cgMarketCap": 176768837.0,
 "cgSupply": 3749166665.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3324,7 +3324,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-12-21",
 "cgId": "infrared-finance",
-"cgMarketCap": 182917.0,
+"cgMarketCap": 183766.0,
 "cgSupply": 205000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3334,7 +3334,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2025-07-24",
 "cgId": "aspecta",
-"cgMarketCap": 3958135.0,
+"cgMarketCap": 3977265.0,
 "cgSupply": 485946970.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3344,7 +3344,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2025-10-29",
 "cgId": "bitcoinos",
-"cgMarketCap": 103700.0,
+"cgMarketCap": 101631.0,
 "cgSupply": 10166702459.0,
 "cgTotal": 21000000000.0,
 "checked": "2026-12-21"
@@ -3354,7 +3354,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2026-01-09",
 "cgId": "oklo-ondo-tokenized",
-"cgMarketCap": 368316.0,
+"cgMarketCap": 368482.0,
 "cgSupply": 16839.357411418787,
 "cgTotal": 16839.357411418787,
 "checked": "2026-12-21"
@@ -3364,7 +3364,7 @@
 "cgAtl": "2025-09-02",
 "cgFirst": "2025-09-02",
 "cgId": "asml-holding-nv-ondo-tokenized-stock",
-"cgMarketCap": 3487025.0,
+"cgMarketCap": 3479121.0,
 "cgSupply": 2406.030916355132,
 "cgTotal": 2406.030916355132,
 "checked": "2026-12-21"
@@ -3384,7 +3384,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-05-15",
 "cgId": "tria",
-"cgMarketCap": 4855559.0,
+"cgMarketCap": 4806903.0,
 "cgSupply": 2157670000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3394,7 +3394,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-08-10",
 "cgId": "dappos",
-"cgMarketCap": 10006966.0,
+"cgMarketCap": 9822152.0,
 "cgSupply": 200000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3404,7 +3404,7 @@
 "cgAtl": "2026-03-31",
 "cgFirst": "2026-03-31",
 "cgId": "fight-2",
-"cgMarketCap": 74571087.0,
+"cgMarketCap": 74204602.0,
 "cgSupply": 2050000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3414,8 +3414,8 @@
 "cgAtl": "2026-08-23",
 "cgFirst": "2026-06-30",
 "cgId": "tac",
-"cgMarketCap": 6031256.0,
-"cgSupply": 6841986619.0,
+"cgMarketCap": 6068697.0,
+"cgSupply": 6842008082.0,
 "cgTotal": 10030078763.0,
 "checked": "2026-12-21"
 },
@@ -3424,7 +3424,7 @@
 "cgAtl": "2026-05-03",
 "cgFirst": "2025-08-08",
 "cgId": "redbrick",
-"cgMarketCap": 157466.0,
+"cgMarketCap": 157478.0,
 "cgSupply": 235100000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3434,7 +3434,7 @@
 "cgAtl": "2026-04-05",
 "cgFirst": "2025-09-24",
 "cgId": "rice-ai",
-"cgMarketCap": 2808010.0,
+"cgMarketCap": 2803148.0,
 "cgSupply": 769662305.4043069,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3444,7 +3444,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-07-07",
 "cgId": "palio",
-"cgMarketCap": 56821.0,
+"cgMarketCap": 56698.0,
 "cgSupply": 190000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3454,7 +3454,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-06-24",
 "cgId": "newton-protocol",
-"cgMarketCap": 5812621.0,
+"cgMarketCap": 5761048.0,
 "cgSupply": 215000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3464,7 +3464,7 @@
 "cgAtl": "2026-09-10",
 "cgFirst": "2025-01-02",
 "cgId": "world-of-dypians",
-"cgMarketCap": 8387168.0,
+"cgMarketCap": 8344697.0,
 "cgSupply": 672546215.1874268,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3474,9 +3474,9 @@
 "cgAtl": "2026-04-10",
 "cgFirst": "2025-11-14",
 "cgId": "soon-2",
-"cgMarketCap": 130092992.0,
-"cgSupply": 664579305.77,
-"cgTotal": 1016814802.64,
+"cgMarketCap": 127377101.0,
+"cgSupply": 664588330.69,
+"cgTotal": 1016822790.65,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xba38b3c706f7a515ff7c8db04daa0a134ec46d2b": {
@@ -3484,7 +3484,7 @@
 "cgAtl": "2025-06-05",
 "cgFirst": "2025-06-05",
 "cgId": "useless-3",
-"cgMarketCap": 131133454.0,
+"cgMarketCap": 129621076.0,
 "cgSupply": 999940362.02,
 "cgTotal": 999940362.02,
 "checked": "2026-12-21"
@@ -3494,7 +3494,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-04",
 "cgId": "union-2",
-"cgMarketCap": 69993.0,
+"cgMarketCap": 69860.0,
 "cgSupply": 1919050000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3514,7 +3514,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-06-20",
 "cgId": "league-of-traders",
-"cgMarketCap": 1956609.0,
+"cgMarketCap": 1958143.0,
 "cgSupply": 586527783.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3524,7 +3524,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-10",
 "cgId": "cookie",
-"cgMarketCap": 4821442.0,
+"cgMarketCap": 4837501.0,
 "cgSupply": 828953135.9510901,
 "cgTotal": 999892384.0,
 "checked": "2026-12-21"
@@ -3534,7 +3534,7 @@
 "cgAtl": "2026-03-28",
 "cgFirst": "2026-03-28",
 "cgId": "quack-ai",
-"cgMarketCap": 122315736.0,
+"cgMarketCap": 122436956.0,
 "cgSupply": 5122833319.7,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3544,7 +3544,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-02",
 "cgId": "carv",
-"cgMarketCap": 15379890.0,
+"cgMarketCap": 15350702.0,
 "cgSupply": 754496569.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3554,8 +3554,8 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-07-16",
 "cgId": "hyperion-2",
-"cgMarketCap": 1247196.0,
-"cgSupply": 47851100.314211,
+"cgMarketCap": 1250578.0,
+"cgSupply": 47860823.043933,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
 },
@@ -3564,7 +3564,7 @@
 "cgAtl": "2026-08-02",
 "cgFirst": "2025-12-06",
 "cgId": "gaiai",
-"cgMarketCap": 1168254.0,
+"cgMarketCap": 1168481.0,
 "cgSupply": 164166667.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3574,7 +3574,7 @@
 "cgAtl": "2026-12-13",
 "cgFirst": "2025-11-04",
 "cgId": "cudis",
-"cgMarketCap": 245032.0,
+"cgMarketCap": 245051.0,
 "cgSupply": 247500000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3584,7 +3584,7 @@
 "cgAtl": "2026-03-30",
 "cgFirst": "2025-10-08",
 "cgId": "super-micro-computer-ondo-tokenized-stock",
-"cgMarketCap": 2063890.0,
+"cgMarketCap": 2076411.0,
 "cgSupply": 79072.55512508113,
 "cgTotal": 79072.55512508113,
 "checked": "2026-12-21"
@@ -3604,7 +3604,7 @@
 "cgAtl": "2026-09-09",
 "cgFirst": "2025-11-19",
 "cgId": "gaib",
-"cgMarketCap": 2213569.0,
+"cgMarketCap": 2201623.0,
 "cgSupply": 204831667.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3614,7 +3614,7 @@
 "cgAtl": "2026-09-12",
 "cgFirst": "2025-12-25",
 "cgId": "tcom-global",
-"cgMarketCap": 753666.0,
+"cgMarketCap": 751685.0,
 "cgSupply": 92000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3624,7 +3624,7 @@
 "cgAtl": "2026-10-31",
 "cgFirst": "2025-11-11",
 "cgId": "nubila-network",
-"cgMarketCap": 84674.0,
+"cgMarketCap": 84039.0,
 "cgSupply": 184000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3634,7 +3634,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-18",
 "cgId": "chainbase",
-"cgMarketCap": 8089651.0,
+"cgMarketCap": 8045976.0,
 "cgSupply": 160000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3644,9 +3644,9 @@
 "cgAtl": "2025-09-02",
 "cgFirst": "2025-09-02",
 "cgId": "taiwan-semiconductor-manufacturing-ondo-tokenized-stock",
-"cgMarketCap": 8318502.0,
-"cgSupply": 23263.100386917424,
-"cgTotal": 23263.100386917424,
+"cgMarketCap": 8343835.0,
+"cgSupply": 23259.47504502106,
+"cgTotal": 23259.47504502106,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xc61eb549acf4a05ed6e3fe0966f5e213b23541ce": {
@@ -3654,7 +3654,7 @@
 "cgAtl": "2026-04-20",
 "cgFirst": "2025-12-16",
 "cgId": "numine-token",
-"cgMarketCap": 10255954.0,
+"cgMarketCap": 10267718.0,
 "cgSupply": 430851057.75,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3664,9 +3664,9 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-09-17",
 "cgId": "canopy",
-"cgMarketCap": 5152018.0,
-"cgSupply": 119180133.090361,
-"cgTotal": 264351040.0,
+"cgMarketCap": 5167573.0,
+"cgSupply": 119190630.557327,
+"cgTotal": 264382800.0,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xc71b5f631354be6853efe9c3ab6b9590f8302e81": {
@@ -3674,7 +3674,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-03-19",
 "cgId": "polyhedra-network",
-"cgMarketCap": 1418327.0,
+"cgMarketCap": 1412803.0,
 "cgSupply": 725083333.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3684,7 +3684,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-12-06",
 "cgId": "synfutures",
-"cgMarketCap": 9869563.0,
+"cgMarketCap": 9890689.0,
 "cgSupply": 5469326249.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3694,7 +3694,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-10",
 "cgId": "hyperlane",
-"cgMarketCap": 10371621.0,
+"cgMarketCap": 10374161.0,
 "cgSupply": 338174017.0,
 "cgTotal": 811333336.9999999,
 "checked": "2026-12-21"
@@ -3704,7 +3704,7 @@
 "cgAtl": "2025-02-12",
 "cgFirst": "2025-02-12",
 "cgId": "tutorial",
-"cgMarketCap": 8122546.0,
+"cgMarketCap": 8174275.0,
 "cgSupply": 830664577.1038578,
 "cgTotal": 830664577.1038578,
 "checked": "2026-12-21"
@@ -3714,7 +3714,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2026-09-21",
 "cgId": "gstock",
-"cgMarketCap": 584060.0,
+"cgMarketCap": 600262.0,
 "cgSupply": 988132881.0577943,
 "cgTotal": 988132881.0577943,
 "checked": "2026-12-21"
@@ -3724,7 +3724,7 @@
 "cgAtl": "2026-06-22",
 "cgFirst": "2025-09-11",
 "cgId": "adobe-ondo-tokenized-stock",
-"cgMarketCap": 748627.0,
+"cgMarketCap": 744903.0,
 "cgSupply": 3650.0261637976423,
 "cgTotal": 3650.0261637976423,
 "checked": "2026-12-21"
@@ -3734,7 +3734,7 @@
 "cgAtl": "2025-11-03",
 "cgFirst": "2025-11-02",
 "cgId": "ishares-gold-trust-ondo-tokenized-stock",
-"cgMarketCap": 1722627.0,
+"cgMarketCap": 1736960.0,
 "cgSupply": 25041.006145607877,
 "cgTotal": 25041.006145607877,
 "checked": "2026-12-21"
@@ -3744,9 +3744,9 @@
 "cgAtl": "2026-02-05",
 "cgFirst": "2025-11-11",
 "cgId": "allora",
-"cgMarketCap": 49458066.0,
-"cgSupply": 263168021.41576478,
-"cgTotal": 789229944.3398952,
+"cgMarketCap": 49614008.0,
+"cgSupply": 263169348.4606312,
+"cgTotal": 789231117.7594397,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xcd1679f117e81defc4f0009311ddc23fc1ae4a5e": {
@@ -3754,7 +3754,7 @@
 "cgAtl": "2026-10-20",
 "cgFirst": "2025-09-17",
 "cgId": "maiga",
-"cgMarketCap": 36424.0,
+"cgMarketCap": 36423.0,
 "cgSupply": 280000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3764,7 +3764,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-09-19",
 "cgId": "dill",
-"cgMarketCap": 1347875.0,
+"cgMarketCap": 1347213.0,
 "cgSupply": 1185000000.0,
 "cgTotal": 6000000000.0,
 "checked": "2026-12-21"
@@ -3774,7 +3774,7 @@
 "cgAtl": "2026-12-12",
 "cgFirst": "2025-03-13",
 "cgId": "orbiter-finance",
-"cgMarketCap": 975788.0,
+"cgMarketCap": 975864.0,
 "cgSupply": 6440000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3784,7 +3784,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-12",
 "cgId": "audiera",
-"cgMarketCap": 15827428.0,
+"cgMarketCap": 15788800.0,
 "cgSupply": 375516666.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3794,7 +3794,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-05-09",
 "cgId": "gorilla-3",
-"cgMarketCap": 68067.0,
+"cgMarketCap": 67873.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3804,7 +3804,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-07-26",
 "cgId": "dephy-network",
-"cgMarketCap": 2294.43,
+"cgMarketCap": 2295.47,
 "cgSupply": 72292500.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3814,7 +3814,7 @@
 "cgAtl": "2026-06-22",
 "cgFirst": "2026-06-22",
 "cgId": "salesforce-ondo-tokenized-stock",
-"cgMarketCap": 672494.0,
+"cgMarketCap": 674629.0,
 "cgSupply": 4216.108837973715,
 "cgTotal": 4216.108837973715,
 "checked": "2026-12-21"
@@ -3824,7 +3824,7 @@
 "cgAtl": "2026-12-13",
 "cgFirst": "2024-12-18",
 "cgId": "magpie",
-"cgMarketCap": 473060.0,
+"cgMarketCap": 472463.0,
 "cgSupply": 575254780.1514094,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3834,7 +3834,7 @@
 "cgAtl": "2025-12-02",
 "cgFirst": "2025-12-02",
 "cgId": "lockheed-ondo-tokenized-stock",
-"cgMarketCap": 84798.0,
+"cgMarketCap": 84588.0,
 "cgSupply": 139.36977256103052,
 "cgTotal": 139.36977256103052,
 "checked": "2026-12-21"
@@ -3844,7 +3844,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-10-15",
 "cgId": "mara-holdings-ondo-tokenized-stock",
-"cgMarketCap": 188179.0,
+"cgMarketCap": 188995.0,
 "cgSupply": 37751.17115496782,
 "cgTotal": 37751.17115496782,
 "checked": "2026-12-21"
@@ -3854,7 +3854,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-03-05",
 "cgId": "lombard-protocol",
-"cgMarketCap": 37150331.0,
+"cgMarketCap": 37624175.0,
 "cgSupply": 442187500.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3864,7 +3864,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-09-08",
 "cgId": "4stock",
-"cgMarketCap": 879891.0,
+"cgMarketCap": 883522.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3874,7 +3874,7 @@
 "cgAtl": "2025-12-16",
 "cgFirst": "2025-12-16",
 "cgId": "chevron-ondo-tokenized-stock",
-"cgMarketCap": 2674296.0,
+"cgMarketCap": 2628460.0,
 "cgSupply": 13040.166945854971,
 "cgTotal": 13040.166945854971,
 "checked": "2026-12-21"
@@ -3884,7 +3884,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-03-21",
 "cgId": "bubb",
-"cgMarketCap": 20457.0,
+"cgMarketCap": 20471.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3894,7 +3894,7 @@
 "cgAtl": "2026-11-14",
 "cgFirst": "2026-01-20",
 "cgId": "mind-network",
-"cgMarketCap": 5047369.0,
+"cgMarketCap": 5034394.0,
 "cgSupply": 249000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3904,7 +3904,7 @@
 "cgAtl": "2026-11-20",
 "cgFirst": "2025-10-02",
 "cgId": "alibaba-ondo-tokenized-stock",
-"cgMarketCap": 2000628.0,
+"cgMarketCap": 1992424.0,
 "cgSupply": 23701.665124884214,
 "cgTotal": 23701.665124884214,
 "checked": "2026-12-21"
@@ -3914,7 +3914,7 @@
 "cgAtl": "2024-10-21",
 "cgFirst": "2024-10-21",
 "cgId": "koma-inu",
-"cgMarketCap": 5655882.0,
+"cgMarketCap": 5673545.0,
 "cgSupply": 605954336.8885533,
 "cgTotal": 605954336.8885533,
 "checked": "2026-12-21"
@@ -3924,7 +3924,7 @@
 "cgAtl": "2026-08-17",
 "cgFirst": "2026-06-22",
 "cgId": "arcium",
-"cgMarketCap": 42524920.0,
+"cgMarketCap": 42745050.0,
 "cgSupply": 208831342.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3944,7 +3944,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-07-30",
 "cgId": "gaia-3",
-"cgMarketCap": 179063.0,
+"cgMarketCap": 178806.0,
 "cgSupply": 170000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3954,9 +3954,9 @@
 "cgAtl": "2026-07-29",
 "cgFirst": "2025-09-18",
 "cgId": "meta-platforms-ondo-tokenized-stock",
-"cgMarketCap": 9276584.0,
-"cgSupply": 12995.439476814365,
-"cgTotal": 12995.439476814365,
+"cgMarketCap": 9272521.0,
+"cgSupply": 12992.637893705116,
+"cgTotal": 12992.637893705116,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xd82544bf0dfe8385ef8fa34d67e6e4940cc63e16": {
@@ -3964,7 +3964,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-09-10",
 "cgId": "myx-finance",
-"cgMarketCap": 6370789.0,
+"cgMarketCap": 6335495.0,
 "cgSupply": 235212849.69000006,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -3974,7 +3974,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-01-12",
 "cgId": "ondas-holdings-ondo-tokenized",
-"cgMarketCap": 138429.0,
+"cgMarketCap": 139303.0,
 "cgSupply": 28171.28769620552,
 "cgTotal": 28171.28769620552,
 "checked": "2026-12-21"
@@ -3984,7 +3984,7 @@
 "cgAtl": "2026-08-12",
 "cgFirst": "2025-06-09",
 "cgId": "reddio",
-"cgMarketCap": 9800.96,
+"cgMarketCap": 9807.48,
 "cgSupply": 1900000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -3994,7 +3994,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-12-19",
 "cgId": "zkpass",
-"cgMarketCap": 4307217.0,
+"cgMarketCap": 4320273.0,
 "cgSupply": 201666667.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4004,7 +4004,7 @@
 "cgAtl": "2025-08-22",
 "cgFirst": "2025-08-22",
 "cgId": "xpin-network",
-"cgMarketCap": 32711870.0,
+"cgMarketCap": 32645060.0,
 "cgSupply": 47783284216.0,
 "cgTotal": 100000000000.0,
 "checked": "2026-12-21"
@@ -4014,7 +4014,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-06-11",
 "cgId": "resolv",
-"cgMarketCap": 5944571.0,
+"cgMarketCap": 5988207.0,
 "cgSupply": 526279500.3003799,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4024,7 +4024,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2026-01-26",
 "cgId": "river",
-"cgMarketCap": 49103919.0,
+"cgMarketCap": 48115197.0,
 "cgSupply": 41280556.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4034,7 +4034,7 @@
 "cgAtl": "2026-08-31",
 "cgFirst": "2026-05-03",
 "cgId": "gamestop-ondo-tokenized-stock",
-"cgMarketCap": 277001.0,
+"cgMarketCap": 277146.0,
 "cgSupply": 12641.342203684962,
 "cgTotal": 12641.342203684962,
 "checked": "2026-12-21"
@@ -4044,7 +4044,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-25",
 "cgId": "zircuit",
-"cgMarketCap": 2925023.0,
+"cgMarketCap": 2926190.0,
 "cgSupply": 3657017074.75,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4054,7 +4054,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-04-02",
 "cgId": "stakestone",
-"cgMarketCap": 3522370.0,
+"cgMarketCap": 3519225.0,
 "cgSupply": 225333333.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4064,7 +4064,7 @@
 "cgAtl": "2026-11-23",
 "cgFirst": "2022-02-16",
 "cgId": "world-mobile-token",
-"cgMarketCap": 12742915.0,
+"cgMarketCap": 12769716.0,
 "cgSupply": 851874782.0,
 "cgTotal": 2000000000.0,
 "checked": "2026-12-21"
@@ -4074,7 +4074,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-03-21",
 "cgId": "bnb-card",
-"cgMarketCap": 22046.0,
+"cgMarketCap": 22061.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4084,7 +4084,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2024-12-29",
 "cgId": "aicell",
-"cgMarketCap": 170947.0,
+"cgMarketCap": 171061.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4094,7 +4094,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-10-07",
 "cgId": "uber-ondo-tokenized-stock",
-"cgMarketCap": 814602.0,
+"cgMarketCap": 815023.0,
 "cgSupply": 13581.712172805048,
 "cgTotal": 13581.712172805048,
 "checked": "2026-12-21"
@@ -4104,7 +4104,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-05-15",
 "cgId": "billions-network",
-"cgMarketCap": 8489146.0,
+"cgMarketCap": 8415477.0,
 "cgSupply": 2428000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4114,7 +4114,7 @@
 "cgAtl": "2025-10-10",
 "cgFirst": "2025-08-15",
 "cgId": "codatta",
-"cgMarketCap": 12426353.0,
+"cgMarketCap": 12430659.0,
 "cgSupply": 3635833333.333333,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4124,7 +4124,7 @@
 "cgAtl": "2026-12-18",
 "cgFirst": "2025-08-11",
 "cgId": "xeleb-protocol",
-"cgMarketCap": 83572.0,
+"cgMarketCap": 83012.0,
 "cgSupply": 108300000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4134,7 +4134,7 @@
 "cgAtl": "2026-03-31",
 "cgFirst": "2026-03-31",
 "cgId": "proshares-ultrapro-qqq-ondo-tokenized",
-"cgMarketCap": 8214660.0,
+"cgMarketCap": 8187449.0,
 "cgSupply": 152362.9309696306,
 "cgTotal": 152362.9309696306,
 "checked": "2026-12-21"
@@ -4144,8 +4144,8 @@
 "cgAtl": "2026-12-12",
 "cgFirst": "2025-06-11",
 "cgId": "subsquid",
-"cgMarketCap": 12231591.0,
-"cgSupply": 1316180576.8731484,
+"cgMarketCap": 12158515.0,
+"cgSupply": 1316191839.6312723,
 "cgTotal": 1337000000.0,
 "checked": "2026-12-21"
 },
@@ -4154,7 +4154,7 @@
 "cgAtl": "2021-02-01",
 "cgFirst": "2021-02-01",
 "cgId": "bnb48-club-token",
-"cgMarketCap": 162166434.0,
+"cgMarketCap": 162107477.0,
 "cgSupply": 3379997.6,
 "cgTotal": 3379997.6,
 "checked": "2026-12-21"
@@ -4164,7 +4164,7 @@
 "cgAtl": "2026-03-29",
 "cgFirst": "2025-12-28",
 "cgId": "overtake",
-"cgMarketCap": 20065685.0,
+"cgMarketCap": 20116369.0,
 "cgSupply": 411559028.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4174,7 +4174,7 @@
 "cgAtl": "2026-09-16",
 "cgFirst": "2025-11-07",
 "cgId": "elizaos",
-"cgMarketCap": 1452401.0,
+"cgMarketCap": 1456341.0,
 "cgSupply": 7482200000.0,
 "cgTotal": 9771091143.00448,
 "checked": "2026-12-21"
@@ -4184,7 +4184,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2026-11-08",
 "cgId": "janction",
-"cgMarketCap": 9137629.0,
+"cgMarketCap": 9122198.0,
 "cgSupply": 11493687500.0,
 "cgTotal": 50000000000.0,
 "checked": "2026-12-21"
@@ -4194,7 +4194,7 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2026-01-25",
 "cgId": "global-x-copper-miners-etf-ondo-tokenized-etf",
-"cgMarketCap": 864225.0,
+"cgMarketCap": 866212.0,
 "cgSupply": 14103.608223914609,
 "cgTotal": 14103.608223914609,
 "checked": "2026-12-21"
@@ -4204,7 +4204,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-25",
 "cgId": "bluwhale",
-"cgMarketCap": 7961837.0,
+"cgMarketCap": 7910257.0,
 "cgSupply": 1228000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4224,8 +4224,8 @@
 "cgAtl": "2026-08-22",
 "cgFirst": "2026-08-14",
 "cgId": "kiichain",
-"cgMarketCap": 30975265.0,
-"cgSupply": 356690456.82793367,
+"cgMarketCap": 30949501.0,
+"cgSupply": 356696981.5510343,
 "cgTotal": 1800000000.0,
 "checked": "2026-12-21"
 },
@@ -4234,9 +4234,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-06-03",
 "cgId": "bridged-nxpc",
-"cgMarketCap": 14591078.0,
-"cgSupply": 148032583.14995977,
-"cgTotal": 148032583.14995977,
+"cgMarketCap": 14581911.0,
+"cgSupply": 148032076.3264978,
+"cgTotal": 148032076.3264978,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xf2c88757f8d03634671208935974b60a2a28bdb3": {
@@ -4244,7 +4244,7 @@
 "cgAtl": "2026-07-29",
 "cgFirst": "2025-02-27",
 "cgId": "myshell",
-"cgMarketCap": 8246011.0,
+"cgMarketCap": 8219215.0,
 "cgSupply": 270000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4254,7 +4254,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-05-20",
 "cgId": "yooldo-games",
-"cgMarketCap": 1019797.0,
+"cgMarketCap": 1022648.0,
 "cgSupply": 151800000.0,
 "cgTotal": 900000000.0,
 "checked": "2026-12-21"
@@ -4264,7 +4264,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-10-17",
 "cgId": "kgen",
-"cgMarketCap": 15609740.0,
+"cgMarketCap": 15548062.0,
 "cgSupply": 265658648.38,
 "cgTotal": 978000000.0,
 "checked": "2026-12-21"
@@ -4274,7 +4274,7 @@
 "cgAtl": "2026-06-26",
 "cgFirst": "2026-01-12",
 "cgId": "pdd-holdings-ondo-tokenized",
-"cgMarketCap": 8226162.0,
+"cgMarketCap": 8261958.0,
 "cgSupply": 93858.47003195551,
 "cgTotal": 93858.47003195551,
 "checked": "2026-12-21"
@@ -4284,7 +4284,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-09-03",
 "cgId": "flork-3",
-"cgMarketCap": 946576.0,
+"cgMarketCap": 939021.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4294,7 +4294,7 @@
 "cgAtl": "2022-12-19",
 "cgFirst": "2021-03-08",
 "cgId": "velo",
-"cgMarketCap": 31170626.0,
+"cgMarketCap": 31332102.0,
 "cgSupply": 17563876115.0,
 "cgTotal": 23997511928.9917,
 "checked": "2026-12-21"
@@ -4304,8 +4304,8 @@
 "cgAtl": "2026-12-07",
 "cgFirst": "2025-07-19",
 "cgId": "egl1",
-"cgMarketCap": 8289154.0,
-"cgSupply": 952487830.5228289,
+"cgMarketCap": 8321785.0,
+"cgSupply": 952445762.0629971,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
 },
@@ -4324,7 +4324,7 @@
 "cgAtl": "2026-12-07",
 "cgFirst": "2026-02-04",
 "cgId": "warden-2",
-"cgMarketCap": 359900.0,
+"cgMarketCap": 357823.0,
 "cgSupply": 250320000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4334,7 +4334,7 @@
 "cgAtl": "2025-11-26",
 "cgFirst": "2024-03-27",
 "cgId": "port3-network",
-"cgMarketCap": 94088.0,
+"cgMarketCap": 94119.0,
 "cgSupply": 267801664.51213217,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4344,7 +4344,7 @@
 "cgAtl": "2026-12-19",
 "cgFirst": "2026-01-25",
 "cgId": "memes-will-continue",
-"cgMarketCap": 45195.0,
+"cgMarketCap": 45069.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4374,9 +4374,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-10",
 "cgId": "coinbase-ondo-tokenized-stock",
-"cgMarketCap": 5403659.0,
-"cgSupply": 56740.65724287631,
-"cgTotal": 56740.65724287631,
+"cgMarketCap": 5408057.0,
+"cgSupply": 56740.70764341531,
+"cgTotal": 56740.70764341531,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xf86089b30f30285d492b0527c37b9c2225bfcf8c": {
@@ -4384,7 +4384,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-04-15",
 "cgId": "playsout",
-"cgMarketCap": 2112882.0,
+"cgMarketCap": 2102741.0,
 "cgSupply": 373500000.0,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -4394,9 +4394,9 @@
 "cgAtl": "2025-06-02",
 "cgFirst": "2024-11-30",
 "cgId": "gout",
-"cgMarketCap": 469455.0,
-"cgSupply": 81058021501.00143,
-"cgTotal": 81058021501.00143,
+"cgMarketCap": 469435.0,
+"cgSupply": 81057990878.4987,
+"cgTotal": 81057990878.4987,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xf9ca3fe094212ffa705742d3626a8ab96aababf8": {
@@ -4404,7 +4404,7 @@
 "cgAtl": "2026-09-14",
 "cgFirst": "2025-09-18",
 "cgId": "reservoir",
-"cgMarketCap": 452527.0,
+"cgMarketCap": 434458.0,
 "cgSupply": 287544561.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4414,7 +4414,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2026-09-11",
 "cgId": "brew",
-"cgMarketCap": 966693.0,
+"cgMarketCap": 967313.0,
 "cgSupply": 897034910.5617094,
 "cgTotal": 897034910.5617094,
 "checked": "2026-12-21"
@@ -4424,9 +4424,9 @@
 "cgAtl": "2026-11-25",
 "cgFirst": "2026-01-28",
 "cgId": "spdr-gold-shares-ondo-tokenized",
-"cgMarketCap": 10805995.0,
-"cgSupply": 32568.72738752413,
-"cgTotal": 32568.72738752413,
+"cgMarketCap": 10744228.0,
+"cgSupply": 32568.71759584413,
+"cgTotal": 32568.71759584413,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xfab99fcf605fd8f4593edb70a43ba56542777777": {
@@ -4434,7 +4434,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-17",
 "cgId": "zerobase",
-"cgMarketCap": 17163825.0,
+"cgMarketCap": 17107910.0,
 "cgSupply": 331236660.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4444,9 +4444,9 @@
 "cgAtl": "2026-11-14",
 "cgFirst": "2025-10-15",
 "cgId": "yield-basis",
-"cgMarketCap": 18564786.0,
-"cgSupply": 322282293.85596776,
-"cgTotal": 764544306.5996656,
+"cgMarketCap": 18635182.0,
+"cgSupply": 322391583.5821474,
+"cgTotal": 764561736.202487,
 "checked": "2026-12-21"
 },
 "binance-smart-chain:0xfbd4d681c92ead6af0e49950c8b2e47eeacbb2db": {
@@ -4454,7 +4454,7 @@
 "cgAtl": "2026-04-06",
 "cgFirst": "2026-04-06",
 "cgId": "qualcomm-ondo-tokenized-stock",
-"cgMarketCap": 2447424.0,
+"cgMarketCap": 2454237.0,
 "cgSupply": 14289.295010707829,
 "cgTotal": 14289.295010707829,
 "checked": "2026-12-21"
@@ -4474,7 +4474,7 @@
 "cgAtl": "2026-11-12",
 "cgFirst": "2025-10-12",
 "cgId": "coral-finance",
-"cgMarketCap": 2519.36,
+"cgMarketCap": 2519.37,
 "cgSupply": 242579715.44999993,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4484,7 +4484,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-06-27",
 "cgId": "blum",
-"cgMarketCap": 213857.0,
+"cgMarketCap": 213923.0,
 "cgSupply": 404045361.4062681,
 "cgTotal": 969730404.3128159,
 "checked": "2026-12-21"
@@ -4494,7 +4494,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-07-23",
 "cgId": "sahara-ai",
-"cgMarketCap": 16634751.0,
+"cgMarketCap": 16552326.0,
 "cgSupply": 4488645833.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4504,7 +4504,7 @@
 "cgAtl": "2026-08-21",
 "cgFirst": "2026-08-21",
 "cgId": "marscoin-4",
-"cgMarketCap": 42663349.0,
+"cgMarketCap": 41880918.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4514,7 +4514,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-06-19",
 "cgId": "matchain",
-"cgMarketCap": 48428.0,
+"cgMarketCap": 52198.0,
 "cgSupply": 7230000.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4524,7 +4524,7 @@
 "cgAtl": "2026-07-20",
 "cgFirst": "2025-12-09",
 "cgId": "midnight-3",
-"cgMarketCap": 679629935.0,
+"cgMarketCap": 683664145.0,
 "cgSupply": 16607399400.634954,
 "cgTotal": 24000000000.0,
 "checked": "2026-12-21"
@@ -4534,7 +4534,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-14",
 "cgId": "enso",
-"cgMarketCap": 6386051.0,
+"cgMarketCap": 6426443.0,
 "cgSupply": 20590000.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4544,7 +4544,7 @@
 "cgAtl": "2026-12-10",
 "cgFirst": "2024-12-06",
 "cgId": "vita-inu",
-"cgMarketCap": 352561.0,
+"cgMarketCap": 353566.0,
 "cgSupply": 895810569999999.9,
 "cgTotal": 895810569999999.9,
 "checked": "2026-12-21"
@@ -4554,7 +4554,7 @@
 "cgAtl": "2026-07-18",
 "cgFirst": "2026-02-14",
 "cgId": "bitlayer-bitvm",
-"cgMarketCap": 11559549.0,
+"cgMarketCap": 11515489.0,
 "cgSupply": 261600000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4564,7 +4564,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2026-01-21",
 "cgId": "ucan-fix-life-in1day",
-"cgMarketCap": 25143.0,
+"cgMarketCap": 25045.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4574,7 +4574,7 @@
 "cgAtl": "2025-04-18",
 "cgFirst": "2025-04-18",
 "cgId": "bedrock-token",
-"cgMarketCap": 99645745.0,
+"cgMarketCap": 100165817.0,
 "cgSupply": 296666666.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4584,7 +4584,7 @@
 "cgAtl": "2026-04-06",
 "cgFirst": "2025-12-13",
 "cgId": "folks",
-"cgMarketCap": 43822629.0,
+"cgMarketCap": 43691077.0,
 "cgSupply": 18619159.336077,
 "cgTotal": 50000000.0,
 "checked": "2026-12-21"
@@ -4594,7 +4594,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-12-08",
 "cgId": "milady-cult-coin",
-"cgMarketCap": 4966926.0,
+"cgMarketCap": 4961750.0,
 "cgSupply": 46877198648.61149,
 "cgTotal": 99999999999.99998,
 "checked": "2026-12-21"
@@ -4604,7 +4604,7 @@
 "cgAtl": "2026-08-15",
 "cgFirst": "2024-01-02",
 "cgId": "autonolas",
-"cgMarketCap": 9494318.0,
+"cgMarketCap": 9641362.0,
 "cgSupply": 306367460.60179186,
 "cgTotal": 473761323.7448058,
 "checked": "2026-12-21"
@@ -4614,7 +4614,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-05-07",
 "cgId": "obol-2",
-"cgMarketCap": 620559.0,
+"cgMarketCap": 623761.0,
 "cgSupply": 347961757.0,
 "cgTotal": 500000000.0,
 "checked": "2026-12-21"
@@ -4624,7 +4624,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2025-08-31",
 "cgId": "dolomite",
-"cgMarketCap": 7434870.0,
+"cgMarketCap": 7387350.0,
 "cgSupply": 523215387.72674966,
 "cgTotal": 998260245.0116414,
 "checked": "2026-12-21"
@@ -4634,7 +4634,7 @@
 "cgAtl": "2023-07-24",
 "cgFirst": "2023-07-24",
 "cgId": "paal-ai",
-"cgMarketCap": 4147270.0,
+"cgMarketCap": 4098262.0,
 "cgSupply": 998859733.202294,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4654,7 +4654,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-04-12",
 "cgId": "wayfinder",
-"cgMarketCap": 3403992.0,
+"cgMarketCap": 3355135.0,
 "cgSupply": 394388453.36427176,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4664,7 +4664,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2022-03-15",
 "cgId": "stader",
-"cgMarketCap": 2591801.0,
+"cgMarketCap": 2633551.0,
 "cgSupply": 84499690.97442341,
 "cgTotal": 120000000.0,
 "checked": "2026-12-21"
@@ -4674,7 +4674,7 @@
 "cgAtl": "2026-12-19",
 "cgFirst": "2024-03-12",
 "cgId": "solidus-aitech",
-"cgMarketCap": 3926438.0,
+"cgMarketCap": 3955073.0,
 "cgSupply": 1784154431.0,
 "cgTotal": 1984422657.6599998,
 "checked": "2026-12-21"
@@ -4684,7 +4684,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-03-19",
 "cgId": "plume",
-"cgMarketCap": 56313070.0,
+"cgMarketCap": 55643210.0,
 "cgSupply": 7030374396.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4694,7 +4694,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2026-11-20",
 "cgId": "clearpool-2",
-"cgMarketCap": 15423995.0,
+"cgMarketCap": 15324791.0,
 "cgSupply": 1120435673.6085715,
 "cgTotal": 1424007102.1799998,
 "checked": "2026-12-21"
@@ -4704,7 +4704,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-06-20",
 "cgId": "re",
-"cgMarketCap": 23866576.0,
+"cgMarketCap": 23668890.0,
 "cgSupply": 159600000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4714,8 +4714,8 @@
 "cgAtl": "2024-11-24",
 "cgFirst": "2024-11-24",
 "cgId": "morpho",
-"cgMarketCap": 1214504483.0,
-"cgSupply": 709779767.384002,
+"cgMarketCap": 1216322737.0,
+"cgSupply": 710063214.1618032,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
 },
@@ -4724,7 +4724,7 @@
 "cgAtl": "2024-03-21",
 "cgFirst": "2024-03-21",
 "cgId": "apu-s-club",
-"cgMarketCap": 2978372.0,
+"cgMarketCap": 2953594.0,
 "cgSupply": 337888804222.80457,
 "cgTotal": 337888804222.80457,
 "checked": "2026-12-21"
@@ -4734,7 +4734,7 @@
 "cgAtl": "2026-12-15",
 "cgFirst": "2024-04-22",
 "cgId": "safe",
-"cgMarketCap": 43158797.0,
+"cgMarketCap": 42749015.0,
 "cgSupply": 798335432.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4744,7 +4744,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-06-25",
 "cgId": "syrup",
-"cgMarketCap": 75206476.0,
+"cgMarketCap": 74336478.0,
 "cgSupply": 1167271959.1810675,
 "cgTotal": 1267875000.0000002,
 "checked": "2026-12-21"
@@ -4754,7 +4754,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2023-12-05",
 "cgId": "big-time",
-"cgMarketCap": 13082473.0,
+"cgMarketCap": 13087758.0,
 "cgSupply": 3124608008.3398066,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -4764,7 +4764,7 @@
 "cgAtl": "2022-12-28",
 "cgFirst": "2021-06-16",
 "cgId": "instadapp",
-"cgMarketCap": 94151708.0,
+"cgMarketCap": 94153986.0,
 "cgSupply": 83696996.82034639,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4774,7 +4774,7 @@
 "cgAtl": "2023-05-31",
 "cgFirst": "2023-05-31",
 "cgId": "harrypotterobamasonic10in",
-"cgMarketCap": 8016952.0,
+"cgMarketCap": 8035507.0,
 "cgSupply": 999798155.0,
 "cgTotal": 999798155.0,
 "checked": "2026-12-21"
@@ -4784,7 +4784,7 @@
 "cgAtl": "2021-12-13",
 "cgFirst": "2021-12-13",
 "cgId": "vitadao",
-"cgMarketCap": 2951539.0,
+"cgMarketCap": 2947146.0,
 "cgSupply": 26256641.265853982,
 "cgTotal": 28150329.441174205,
 "checked": "2026-12-21"
@@ -4794,7 +4794,7 @@
 "cgAtl": "2023-07-24",
 "cgFirst": "2023-07-24",
 "cgId": "mog-coin",
-"cgMarketCap": 20873044.0,
+"cgMarketCap": 20777520.0,
 "cgSupply": 390561997990255.06,
 "cgTotal": 390561997990255.06,
 "checked": "2026-12-21"
@@ -4804,7 +4804,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-06",
 "cgId": "orderly-network",
-"cgMarketCap": 8731444.0,
+"cgMarketCap": 8658411.0,
 "cgSupply": 440869140.81618655,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -4814,7 +4814,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-25",
 "cgId": "sturdy",
-"cgMarketCap": 48517.0,
+"cgMarketCap": 48477.0,
 "cgSupply": 9320719.856738687,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4824,7 +4824,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2024-04-11",
 "cgId": "gearbox",
-"cgMarketCap": 2281000.0,
+"cgMarketCap": 2287930.0,
 "cgSupply": 10000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4834,7 +4834,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-06-12",
 "cgId": "aethir",
-"cgMarketCap": 52423226.0,
+"cgMarketCap": 52306552.0,
 "cgSupply": 20128764593.0,
 "cgTotal": 42000000000.0,
 "checked": "2026-12-21"
@@ -4854,7 +4854,7 @@
 "cgAtl": "2026-03-08",
 "cgFirst": "2024-09-23",
 "cgId": "terminus-2",
-"cgMarketCap": 275724.0,
+"cgMarketCap": 276510.0,
 "cgSupply": 100000000.0,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -4864,7 +4864,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-08-24",
 "cgId": "centrifuge-2",
-"cgMarketCap": 19394761.0,
+"cgMarketCap": 19427126.0,
 "cgSupply": 380384016.0,
 "cgTotal": 680000000.0,
 "checked": "2026-12-21"
@@ -4874,7 +4874,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-04",
 "cgId": "vertical-ai",
-"cgMarketCap": 490222.0,
+"cgMarketCap": 491621.0,
 "cgSupply": 81917479.13583013,
 "cgTotal": 97998840.04439496,
 "checked": "2026-12-21"
@@ -4884,7 +4884,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-07-10",
 "cgId": "euler",
-"cgMarketCap": 16601100.0,
+"cgMarketCap": 16586938.0,
 "cgSupply": 24034753.02484756,
 "cgTotal": 27182818.28459,
 "checked": "2026-12-21"
@@ -4894,7 +4894,7 @@
 "cgAtl": "2024-02-04",
 "cgFirst": "2024-02-04",
 "cgId": "spx6900",
-"cgMarketCap": 230742490.0,
+"cgMarketCap": 229631453.0,
 "cgSupply": 930987178.0065632,
 "cgTotal": 930987178.0065632,
 "checked": "2026-12-21"
@@ -4904,7 +4904,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-06-02",
 "cgId": "humanity",
-"cgMarketCap": 8634081.0,
+"cgMarketCap": 8553090.0,
 "cgSupply": 2160466197.4329996,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4914,7 +4914,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-02-15",
 "cgId": "zetachain",
-"cgMarketCap": 37553726.0,
+"cgMarketCap": 37459101.0,
 "cgSupply": 1752989583.0,
 "cgTotal": 2100000000.0,
 "checked": "2026-12-21"
@@ -4924,7 +4924,7 @@
 "cgAtl": "2024-01-18",
 "cgFirst": "2024-01-18",
 "cgId": "ondo-finance",
-"cgMarketCap": 935458130.0,
+"cgMarketCap": 916836888.0,
 "cgSupply": 4869330647.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -4934,7 +4934,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-09-10",
 "cgId": "linea",
-"cgMarketCap": 43281731.0,
+"cgMarketCap": 43170846.0,
 "cgSupply": 24527101521.37352,
 "cgTotal": 71593816498.0,
 "checked": "2026-12-21"
@@ -4944,7 +4944,7 @@
 "cgAtl": "2026-07-01",
 "cgFirst": "2026-07-01",
 "cgId": "cash-cat",
-"cgMarketCap": 50719518.0,
+"cgMarketCap": 50818100.0,
 "cgSupply": 987307561.0150013,
 "cgTotal": 987307561.0150013,
 "checked": "2026-12-21"
@@ -4954,7 +4954,7 @@
 "cgAtl": "2026-07-20",
 "cgFirst": "2026-07-20",
 "cgId": "artificial-inu-3",
-"cgMarketCap": 31905620.0,
+"cgMarketCap": 34185357.0,
 "cgSupply": 990163608.5142306,
 "cgTotal": 990163608.5142306,
 "checked": "2026-12-21"
@@ -4964,9 +4964,9 @@
 "cgAtl": "2026-07-17",
 "cgFirst": "2026-07-17",
 "cgId": "pons",
-"cgMarketCap": 102761434.0,
-"cgSupply": 666209880.0346239,
-"cgTotal": 666209880.0346239,
+"cgMarketCap": 102420862.0,
+"cgSupply": 666206983.7855682,
+"cgTotal": 666206983.7855682,
 "checked": "2026-12-21"
 },
 "robinhood:0x57c0e45cb534413d1c20a4240955d6bb250bb4f1": {
@@ -4974,8 +4974,8 @@
 "cgAtl": "2026-08-01",
 "cgFirst": "2026-08-01",
 "cgId": "up-2",
-"cgMarketCap": 2580547.0,
-"cgSupply": 27529104.771771416,
+"cgMarketCap": 2546478.0,
+"cgSupply": 27529019.51457832,
 "cgTotal": 328497457.40720564,
 "checked": "2026-12-21"
 },
@@ -4984,7 +4984,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-02-19",
 "cgId": "pain",
-"cgMarketCap": 1475001.0,
+"cgMarketCap": 1475672.0,
 "cgSupply": 4999836.538202999,
 "cgTotal": 9999836.538203,
 "checked": "2026-12-21"
@@ -4994,7 +4994,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-05-04",
 "cgId": "new-xai-gork",
-"cgMarketCap": 375219.0,
+"cgMarketCap": 373066.0,
 "cgSupply": 999745138.301344,
 "cgTotal": 999745138.301344,
 "checked": "2026-12-21"
@@ -5004,7 +5004,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-08",
 "cgId": "neur-sh",
-"cgMarketCap": 41596.0,
+"cgMarketCap": 41615.0,
 "cgSupply": 929273950.768505,
 "cgTotal": 999273950.768505,
 "checked": "2026-12-21"
@@ -5014,7 +5014,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-03-27",
 "cgId": "ghiblification",
-"cgMarketCap": 42355.0,
+"cgMarketCap": 42374.0,
 "cgSupply": 999958208.03,
 "cgTotal": 999958208.03,
 "checked": "2026-12-21"
@@ -5024,7 +5024,7 @@
 "cgAtl": "2025-04-21",
 "cgFirst": "2025-04-21",
 "cgId": "troll-2",
-"cgMarketCap": 20438173.0,
+"cgMarketCap": 20006737.0,
 "cgSupply": 998742239.586809,
 "cgTotal": 998742239.586809,
 "checked": "2026-12-21"
@@ -5034,7 +5034,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2024-12-31",
 "cgId": "eliza",
-"cgMarketCap": 70273.0,
+"cgMarketCap": 70305.0,
 "cgSupply": 999997750.54,
 "cgTotal": 999997750.54,
 "checked": "2026-12-21"
@@ -5044,7 +5044,7 @@
 "cgAtl": "2025-10-10",
 "cgFirst": "2025-01-21",
 "cgId": "ai-rig-complex",
-"cgMarketCap": 25864425.0,
+"cgMarketCap": 25716015.0,
 "cgSupply": 999981692.122112,
 "cgTotal": 999981692.122112,
 "checked": "2026-12-21"
@@ -5054,7 +5054,7 @@
 "cgAtl": "2026-11-15",
 "cgFirst": "2025-01-26",
 "cgId": "vine",
-"cgMarketCap": 6884342.0,
+"cgMarketCap": 6841781.0,
 "cgSupply": 999953934.894416,
 "cgTotal": 999953934.894416,
 "checked": "2026-12-21"
@@ -5064,7 +5064,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-07",
 "cgId": "swarms",
-"cgMarketCap": 5585786.0,
+"cgMarketCap": 5580034.0,
 "cgSupply": 999984830.56,
 "cgTotal": 999984830.56,
 "checked": "2026-12-21"
@@ -5074,7 +5074,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-01-11",
 "cgId": "yne",
-"cgMarketCap": 100948.0,
+"cgMarketCap": 99950.0,
 "cgSupply": 999959059.939385,
 "cgTotal": 999959059.939385,
 "checked": "2026-12-21"
@@ -5084,7 +5084,7 @@
 "cgAtl": "2024-01-05",
 "cgFirst": "2024-01-05",
 "cgId": "popcat",
-"cgMarketCap": 23912937.0,
+"cgMarketCap": 23811209.0,
 "cgSupply": 979978669.96,
 "cgTotal": 979978669.96,
 "checked": "2026-12-21"
@@ -5094,7 +5094,7 @@
 "cgAtl": "2026-11-06",
 "cgFirst": "2025-10-08",
 "cgId": "pipe-network",
-"cgMarketCap": 2412352.0,
+"cgMarketCap": 2126506.0,
 "cgSupply": 100000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5104,7 +5104,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-02-03",
 "cgId": "360noscope420blazeit",
-"cgMarketCap": 313256.0,
+"cgMarketCap": 313445.0,
 "cgSupply": 997449082.693582,
 "cgTotal": 997449082.693582,
 "checked": "2026-12-21"
@@ -5114,7 +5114,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-15",
 "cgId": "limitus",
-"cgMarketCap": 17322.97,
+"cgMarketCap": 16432.96,
 "cgSupply": 830031263.4497081,
 "cgTotal": 830031263.4497081,
 "checked": "2026-12-21"
@@ -5124,7 +5124,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-04-22",
 "cgId": "dark-eclipse",
-"cgMarketCap": 42980.0,
+"cgMarketCap": 43000.0,
 "cgSupply": 999957849.0,
 "cgTotal": 999957849.0,
 "checked": "2026-12-21"
@@ -5134,7 +5134,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2026-01-24",
 "cgId": "nietzschean-penguin",
-"cgMarketCap": 673818.0,
+"cgMarketCap": 660763.0,
 "cgSupply": 999133374.612476,
 "cgTotal": 999133374.612476,
 "checked": "2026-12-21"
@@ -5144,7 +5144,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-04-23",
 "cgId": "wizard-gang",
-"cgMarketCap": 62189.0,
+"cgMarketCap": 62107.0,
 "cgSupply": 999767833.354905,
 "cgTotal": 999767833.354905,
 "checked": "2026-12-21"
@@ -5154,7 +5154,7 @@
 "cgAtl": "2024-11-03",
 "cgFirst": "2024-11-03",
 "cgId": "zerebro",
-"cgMarketCap": 23798358.0,
+"cgMarketCap": 23728153.0,
 "cgSupply": 999944367.705612,
 "cgTotal": 999944367.705612,
 "checked": "2026-12-21"
@@ -5164,7 +5164,7 @@
 "cgAtl": "2026-06-24",
 "cgFirst": "2025-01-24",
 "cgId": "alon",
-"cgMarketCap": 1215056.0,
+"cgMarketCap": 1199331.0,
 "cgSupply": 989124569.765078,
 "cgTotal": 989124569.765078,
 "checked": "2026-12-21"
@@ -5174,7 +5174,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-09",
 "cgId": "large-language-model",
-"cgMarketCap": 57961.0,
+"cgMarketCap": 57966.0,
 "cgSupply": 999807195.325255,
 "cgTotal": 999807195.325255,
 "checked": "2026-12-21"
@@ -5184,9 +5184,9 @@
 "cgAtl": "2024-10-29",
 "cgFirst": "2024-10-29",
 "cgId": "fartcoin",
-"cgMarketCap": 65884746.0,
-"cgSupply": 999913269.043873,
-"cgTotal": 999913269.043873,
+"cgMarketCap": 65982344.0,
+"cgSupply": 999913268.76781,
+"cgTotal": 999913268.76781,
 "checked": "2026-12-21"
 },
 "solana:9dhe3pyctuymfk4h4bbpoaj4hqrr2kaldf6j6aakpump": {
@@ -5194,7 +5194,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-21",
 "cgId": "hive-ai",
-"cgMarketCap": 203555.0,
+"cgMarketCap": 202694.0,
 "cgSupply": 999666578.377871,
 "cgTotal": 999666578.377871,
 "checked": "2026-12-21"
@@ -5204,7 +5204,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-11-13",
 "cgId": "fwog",
-"cgMarketCap": 3008115.0,
+"cgMarketCap": 2978919.0,
 "cgSupply": 975547300.002933,
 "cgTotal": 975547300.002933,
 "checked": "2026-12-21"
@@ -5214,7 +5214,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-02",
 "cgId": "top-hat",
-"cgMarketCap": 31991.0,
+"cgMarketCap": 32004.0,
 "cgSupply": 989741054.978755,
 "cgTotal": 989741054.978755,
 "checked": "2026-12-21"
@@ -5224,7 +5224,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-01-01",
 "cgId": "tri-sigma",
-"cgMarketCap": 17959.32,
+"cgMarketCap": 18018.92,
 "cgSupply": 999655868.268111,
 "cgTotal": 999655868.268111,
 "checked": "2026-12-21"
@@ -5234,7 +5234,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-04-13",
 "cgId": "retard-finder-coin",
-"cgMarketCap": 118387.0,
+"cgMarketCap": 119087.0,
 "cgSupply": 995980487.699282,
 "cgTotal": 999833354.807147,
 "checked": "2026-12-21"
@@ -5244,7 +5244,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-11-13",
 "cgId": "offcial-mascot-of-the-holy-year",
-"cgMarketCap": 206669.0,
+"cgMarketCap": 206485.0,
 "cgSupply": 999840746.439302,
 "cgTotal": 999840746.439302,
 "checked": "2026-12-21"
@@ -5254,7 +5254,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-08-27",
 "cgId": "pythia",
-"cgMarketCap": 79760.0,
+"cgMarketCap": 79797.0,
 "cgSupply": 998132092.323018,
 "cgTotal": 998132092.323018,
 "checked": "2026-12-21"
@@ -5264,7 +5264,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-17",
 "cgId": "goatseus-maximus",
-"cgMarketCap": 9283759.0,
+"cgMarketCap": 9287136.0,
 "cgSupply": 999974926.795377,
 "cgTotal": 999974926.795377,
 "checked": "2026-12-21"
@@ -5274,7 +5274,7 @@
 "cgAtl": "2024-12-29",
 "cgFirst": "2024-12-29",
 "cgId": "pippin",
-"cgMarketCap": 9443639.0,
+"cgMarketCap": 9457862.0,
 "cgSupply": 999926838.076693,
 "cgTotal": 999926838.076693,
 "checked": "2026-12-21"
@@ -5284,7 +5284,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-04-30",
 "cgId": "housecoin-2",
-"cgMarketCap": 261387.0,
+"cgMarketCap": 263838.0,
 "cgSupply": 997330052.263882,
 "cgTotal": 997330052.263882,
 "checked": "2026-12-21"
@@ -5294,7 +5294,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2024-11-08",
 "cgId": "drift-protocol",
-"cgMarketCap": 4341736.0,
+"cgMarketCap": 4334412.0,
 "cgSupply": 734094012.56689,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5304,7 +5304,7 @@
 "cgAtl": "2025-10-10",
 "cgFirst": "2025-08-20",
 "cgId": "yzy",
-"cgMarketCap": 86138863.0,
+"cgMarketCap": 86140615.0,
 "cgSupply": 298963526.128428,
 "cgTotal": 999999319.604674,
 "checked": "2026-12-21"
@@ -5314,7 +5314,7 @@
 "cgAtl": "2024-09-20",
 "cgFirst": "2024-09-20",
 "cgId": "moo-deng",
-"cgMarketCap": 23831915.0,
+"cgMarketCap": 23469800.0,
 "cgSupply": 989935864.94768,
 "cgTotal": 989935864.94768,
 "checked": "2026-12-21"
@@ -5324,7 +5324,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-19",
 "cgId": "unicorn-fart-dust",
-"cgMarketCap": 4268376.0,
+"cgMarketCap": 4303234.0,
 "cgSupply": 999991824.63,
 "cgTotal": 999991824.63,
 "checked": "2026-12-21"
@@ -5334,7 +5334,7 @@
 "cgAtl": "2025-03-10",
 "cgFirst": "2025-03-10",
 "cgId": "jelly-my-jelly",
-"cgMarketCap": 21600525.0,
+"cgMarketCap": 24706504.0,
 "cgSupply": 999999099.34,
 "cgTotal": 999999099.34,
 "checked": "2026-12-21"
@@ -5344,7 +5344,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-11-18",
 "cgId": "dasha",
-"cgMarketCap": 140074.0,
+"cgMarketCap": 139319.0,
 "cgSupply": 993194617.508087,
 "cgTotal": 993194617.508087,
 "checked": "2026-12-21"
@@ -5354,7 +5354,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-01-02",
 "cgId": "aimonica-brands",
-"cgMarketCap": 26260.0,
+"cgMarketCap": 24519.0,
 "cgSupply": 999870424.438583,
 "cgTotal": 999870424.438583,
 "checked": "2026-12-21"
@@ -5364,7 +5364,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-18",
 "cgId": "urolithin-a",
-"cgMarketCap": 89714.0,
+"cgMarketCap": 88640.0,
 "cgSupply": 999700096.92,
 "cgTotal": 999700096.92,
 "checked": "2026-12-21"
@@ -5374,7 +5374,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2026-02-03",
 "cgId": "moonbirds",
-"cgMarketCap": 24698403.0,
+"cgMarketCap": 24567446.0,
 "cgSupply": 285000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5384,7 +5384,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-22",
 "cgId": "orbit-3",
-"cgMarketCap": 90938.0,
+"cgMarketCap": 88212.0,
 "cgSupply": 999623819.974726,
 "cgTotal": 999623819.974726,
 "checked": "2026-12-21"
@@ -5394,7 +5394,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-12-08",
 "cgId": "evan-2",
-"cgMarketCap": 11391.79,
+"cgMarketCap": 11396.97,
 "cgSupply": 999743858.829595,
 "cgTotal": 999743858.829595,
 "checked": "2026-12-21"
@@ -5404,7 +5404,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2024-11-18",
 "cgId": "rifampicin",
-"cgMarketCap": 114025.0,
+"cgMarketCap": 110554.0,
 "cgSupply": 999655351.8,
 "cgTotal": 999655351.8,
 "checked": "2026-12-21"
@@ -5414,7 +5414,7 @@
 "cgAtl": "2026-08-01",
 "cgFirst": "2025-07-18",
 "cgId": "giants-protocol",
-"cgMarketCap": 1578.85,
+"cgMarketCap": 1529.45,
 "cgSupply": 1760000000.0,
 "cgTotal": 88000000000.0,
 "checked": "2026-12-21"
@@ -5424,7 +5424,7 @@
 "cgAtl": "2026-02-05",
 "cgFirst": "2024-11-08",
 "cgId": "grass",
-"cgMarketCap": 228554288.0,
+"cgMarketCap": 229235649.0,
 "cgSupply": 733921476.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5434,7 +5434,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2024-02-26",
 "cgId": "whales-market",
-"cgMarketCap": 185967.0,
+"cgMarketCap": 186948.0,
 "cgSupply": 41655068.374264,
 "cgTotal": 100000000.0,
 "checked": "2026-12-21"
@@ -5444,7 +5444,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-01-02",
 "cgId": "degen-spartan-ai",
-"cgMarketCap": 59048.0,
+"cgMarketCap": 59372.0,
 "cgSupply": 999794766.790082,
 "cgTotal": 999794766.790082,
 "checked": "2026-12-21"
@@ -5454,7 +5454,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-15",
 "cgId": "shoggoth",
-"cgMarketCap": 397726.0,
+"cgMarketCap": 399190.0,
 "cgSupply": 999960362.878945,
 "cgTotal": 999960362.878945,
 "checked": "2026-12-21"
@@ -5464,7 +5464,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2024-11-14",
 "cgId": "happycat-2",
-"cgMarketCap": 196919.0,
+"cgMarketCap": 197257.0,
 "cgSupply": 3333333333.0,
 "cgTotal": 3333333333.0,
 "checked": "2026-12-21"
@@ -5484,7 +5484,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-10-19",
 "cgId": "numogram",
-"cgMarketCap": 66852.0,
+"cgMarketCap": 64310.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5494,7 +5494,7 @@
 "cgAtl": "2026-11-29",
 "cgFirst": "2025-01-01",
 "cgId": "ai16z",
-"cgMarketCap": 256704.0,
+"cgMarketCap": 254819.0,
 "cgSupply": 1099807192.6008463,
 "cgTotal": 1099807192.6008463,
 "checked": "2026-12-21"
@@ -5504,7 +5504,7 @@
 "cgAtl": "2025-02-24",
 "cgFirst": "2025-02-24",
 "cgId": "alchemist-ai",
-"cgMarketCap": 19204320.0,
+"cgMarketCap": 19114424.0,
 "cgSupply": 999952687.334608,
 "cgTotal": 999952687.334608,
 "checked": "2026-12-21"
@@ -5514,9 +5514,9 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-10-02",
 "cgId": "doublezero",
-"cgMarketCap": 70114678.0,
-"cgSupply": 5470437778.1,
-"cgTotal": 9994862211.1,
+"cgMarketCap": 70090332.0,
+"cgSupply": 5470437778.0,
+"cgTotal": 9994862211.0,
 "checked": "2026-12-21"
 },
 "solana:kenjsuylashumfhyy5o4hp2fdnqzg1asuphfh2kyvep": {
@@ -5524,7 +5524,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-01-21",
 "cgId": "griffain",
-"cgMarketCap": 8605973.0,
+"cgMarketCap": 8548593.0,
 "cgSupply": 999843887.616212,
 "cgTotal": 999843887.616212,
 "checked": "2026-12-21"
@@ -5534,7 +5534,7 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2024-12-15",
 "cgId": "kamino",
-"cgMarketCap": 108891420.0,
+"cgMarketCap": 106546364.0,
 "cgSupply": 6263014102.75,
 "cgTotal": 9999954213.17161,
 "checked": "2026-12-21"
@@ -5544,9 +5544,9 @@
 "cgAtl": "2026-06-06",
 "cgFirst": "2025-10-23",
 "cgId": "meteora",
-"cgMarketCap": 92457853.0,
+"cgMarketCap": 92186694.0,
 "cgSupply": 573276016.955524,
-"cgTotal": 997722744.488831,
+"cgTotal": 997722744.485432,
 "checked": "2026-12-21"
 },
 "solana:mew1gqwj3nexg2qgeriku7fafj79phvqvrequzscpp5": {
@@ -5554,7 +5554,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-11-17",
 "cgId": "cat-in-a-dogs-world",
-"cgMarketCap": 23495101.0,
+"cgMarketCap": 23459428.0,
 "cgSupply": 88888888888.88,
 "cgTotal": 88888888888.88,
 "checked": "2026-12-21"
@@ -5564,9 +5564,9 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2025-09-14",
 "cgId": "pump-fun",
-"cgMarketCap": 985512874.0,
-"cgSupply": 348104081779.1765,
-"cgTotal": 815963606697.8884,
+"cgMarketCap": 975140452.0,
+"cgSupply": 348087506890.07117,
+"cgTotal": 815947031808.7831,
 "checked": "2026-12-21"
 },
 "solana:sarosy6vscao718m4a778z4cgtvcwcgef5m9meh1lgl": {
@@ -5574,7 +5574,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2025-09-14",
 "cgId": "saros-finance",
-"cgMarketCap": 121204.0,
+"cgMarketCap": 121014.0,
 "cgSupply": 2624999826.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -5584,9 +5584,9 @@
 "cgAtl": "2026-01-20",
 "cgFirst": "2026-01-20",
 "cgId": "seeker",
-"cgMarketCap": 67693068.0,
-"cgSupply": 7496996129.95809,
-"cgTotal": 10796996144.95809,
+"cgMarketCap": 67743570.0,
+"cgSupply": 7496994531.480165,
+"cgTotal": 10796996057.95809,
 "checked": "2026-12-21"
 },
 "solana:wetzjtprkdmccuxpi9pfwnowmrzkigghdb9raburz2u": {
@@ -5594,7 +5594,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-12-10",
 "cgId": "humidifi",
-"cgMarketCap": 7127201.0,
+"cgMarketCap": 7112654.0,
 "cgSupply": 230000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5604,7 +5604,7 @@
 "cgAtl": "2026-06-25",
 "cgFirst": "2025-02-20",
 "cgId": "beets",
-"cgMarketCap": 431114.0,
+"cgMarketCap": 428651.0,
 "cgSupply": 208117184.21504262,
 "cgTotal": 259270611.30164516,
 "checked": "2026-12-21"
@@ -5614,7 +5614,7 @@
 "cgAtl": "2026-09-15",
 "cgFirst": "2025-02-20",
 "cgId": "shadow-2",
-"cgMarketCap": 602992.0,
+"cgMarketCap": 592002.0,
 "cgSupply": 1014768.8146663634,
 "cgTotal": 4180007.3565511806,
 "checked": "2026-12-21"
@@ -5624,7 +5624,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2025-06-07",
 "cgId": "fly-2",
-"cgMarketCap": 37441.0,
+"cgMarketCap": 37444.0,
 "cgSupply": 17837737.00211425,
 "cgTotal": 98511711.00818233,
 "checked": "2026-12-21"
@@ -5634,7 +5634,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-01-16",
 "cgId": "heyanon",
-"cgMarketCap": 3538125.0,
+"cgMarketCap": 3551420.0,
 "cgSupply": 15380293.060361,
 "cgTotal": 20961083.951299,
 "checked": "2026-12-21"
@@ -5644,7 +5644,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2025-11-09",
 "cgId": "swarm-network",
-"cgMarketCap": 15790553.0,
+"cgMarketCap": 15775836.0,
 "cgSupply": 2085305300.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -5654,7 +5654,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2025-11-04",
 "cgId": "momentum-3",
-"cgMarketCap": 27220140.0,
+"cgMarketCap": 27353852.0,
 "cgSupply": 204095424.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5664,7 +5664,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2025-05-14",
 "cgId": "walrus-2",
-"cgMarketCap": 55425134.0,
+"cgMarketCap": 55635027.0,
 "cgSupply": 2724375000.0,
 "cgTotal": 5000000000.0,
 "checked": "2026-12-21"
@@ -5674,7 +5674,7 @@
 "cgAtl": "2026-12-08",
 "cgFirst": "2025-07-01",
 "cgId": "delorean",
-"cgMarketCap": 1697116.0,
+"cgMarketCap": 1699258.0,
 "cgSupply": 8833884178.0,
 "cgTotal": 12800000000.0,
 "checked": "2026-12-21"
@@ -5684,7 +5684,7 @@
 "cgAtl": "2026-12-20",
 "cgFirst": "2024-11-15",
 "cgId": "suins-token",
-"cgMarketCap": 983645.0,
+"cgMarketCap": 981765.0,
 "cgSupply": 275796287.0,
 "cgTotal": 500000000.0,
 "checked": "2026-12-21"
@@ -5694,7 +5694,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2024-03-09",
 "cgId": "scallop-2",
-"cgMarketCap": 597365.0,
+"cgMarketCap": 598231.0,
 "cgSupply": 176567038.0,
 "cgTotal": 250000000.0,
 "checked": "2026-12-21"
@@ -5704,7 +5704,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2024-11-16",
 "cgId": "sudeng",
-"cgMarketCap": 496385.0,
+"cgMarketCap": 493106.0,
 "cgSupply": 10000000000.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -5714,7 +5714,7 @@
 "cgAtl": "2026-12-04",
 "cgFirst": "2025-10-23",
 "cgId": "xmoney-2",
-"cgMarketCap": 598127.0,
+"cgMarketCap": 612621.0,
 "cgSupply": 3953589782.0,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -5724,7 +5724,7 @@
 "cgAtl": "2026-04-02",
 "cgFirst": "2026-04-02",
 "cgId": "magma-finance",
-"cgMarketCap": 35386996.0,
+"cgMarketCap": 35081858.0,
 "cgSupply": 190000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5734,7 +5734,7 @@
 "cgAtl": "2026-12-14",
 "cgFirst": "2024-03-28",
 "cgId": "navi",
-"cgMarketCap": 3365393.0,
+"cgMarketCap": 3404962.0,
 "cgSupply": 816167495.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5744,7 +5744,7 @@
 "cgAtl": "2026-12-06",
 "cgFirst": "2024-12-14",
 "cgId": "bluefin",
-"cgMarketCap": 2649207.0,
+"cgMarketCap": 2655021.0,
 "cgSupply": 629856650.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"
@@ -5754,7 +5754,7 @@
 "cgAtl": "2026-12-16",
 "cgFirst": "2026-08-07",
 "cgId": "talus",
-"cgMarketCap": 6019646.0,
+"cgMarketCap": 5994798.0,
 "cgSupply": 2912441276.634493,
 "cgTotal": 10000000000.0,
 "checked": "2026-12-21"
@@ -5764,7 +5764,7 @@
 "cgAtl": "2026-12-17",
 "cgFirst": "2021-09-04",
 "cgId": "apenft",
-"cgMarketCap": 157357958.0,
+"cgMarketCap": 157535882.0,
 "cgSupply": 990105592982874.8,
 "cgTotal": 990105592982874.8,
 "checked": "2026-12-21"
@@ -5774,7 +5774,7 @@
 "cgAtl": "2026-12-05",
 "cgFirst": "2024-09-27",
 "cgId": "sundog",
-"cgMarketCap": 613559.0,
+"cgMarketCap": 613480.0,
 "cgSupply": 1000000000.0,
 "cgTotal": 1000000000.0,
 "checked": "2026-12-21"

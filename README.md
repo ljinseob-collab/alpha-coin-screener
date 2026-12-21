@@ -166,6 +166,18 @@ python3 scripts/update_data.py --rebuild-history
 
 화면의 **📸 지금 시점 기록**은 사이트를 보는 순간의 신호·가격을 브라우저(localStorage)에 저장해, 나중에 그 시점 대비 실시간 수익률을 보여 줍니다(기기마다 따로 저장).
 
+## 📋 신규 · 이탈 (신규 편입 · 제외 코인 리스트업)
+
+2026-12-21 추가. 상단 탭의 **`📋 신규·이탈`** 에서 알파 목록에 **새로 편입된 코인**과 **목록에서 빠진 코인**을 검색·조회합니다. 보유 중이던 `POP`·`EVAA`·`jellyjelly` 처럼 어느 순간 알파 목록에서 사라진 코인을 뒤늦게 확인하는 경우를 위해 만들었습니다.
+
+- 원본 `docs/data/changes.json` — `update_data.py`가 매 갱신마다 만듭니다(화면은 탭을 처음 열 때만 불러옴).
+  - `added` (최근 30일) — 활성 `alpha.json` 중 히스토리 스냅샷에 처음 등장한 시각(또는 알파 상장 시각)이 30일 안에 든 코인. `addedAt`·`addedSrc`(history/listing)·`listedAt`·시세·점수·`signal`·공지.
+  - `removed` — 바이낸스 알파 API 원본에서 `offline`·`offsell`·`fullyDelisted` 로 내려온 토큰과 히스토리에서 사라진 토큰. 히스토리에서 사라진 시각 `removedAt`(첫 누락 스냅샷)·`lastSeenAt`(마지막 확인)·상태 `status`/`statusLabel`·한글 상태:
+    - `offline` → **오프라인(매도 가능)** · `offsell` → **매도 불가(잠금)** · `fullyDelisted` → **완전 제거(상장폐지)**
+    - 알파 제외 공지(`Binance Alpha Will Remove …`)가 공지 목록에 있으면 `notices` 에 붙입니다.
+    - 11-30 첫 스냅샷 전에 이미 빠져 있던 코인은 `removedAt: null`(기록 시작 전 오프라인)로 따로 묶고, 현재 바이낸스 상태와 마지막 시세만 보여 줍니다.
+- 화면 — `전체 / 🆕 신규 / 🚫 이탈` 필터 + **심볼·이름·컨트랙트 주소 검색**. 신규 코인은 누르면 기존 상세 모달이 열리고, 이탈 코인은 상태·이탈일·마지막 시세·유동성·공지 링크를 카드에 바로 보여 줍니다. 기록 시작 전 오프라인은 접힌 `<details>`로 두고(이탈 필터에서는 펼침), 검색은 전체를 대상으로 찾습니다.
+
 ## 점수 (기본 100점 + 호재 가점)
 
 1. **신규성 35점** — `listingTime` 기준 상장 경과일. 30일 이내 만점, 90일 25점, 180일 15점, 365일 5점, 730일 0점(구간 선형).
@@ -188,6 +200,7 @@ docs/                  GitHub Pages 배포 소스
   sitemap.xml          홈·전체 색인·코인별 페이지 URL (build_coin_pages.py 가 갱신)
   data/alpha.json      활성 코인 목록 + 계산된 점수 (워크플로가 갱신)
   data/performance.json        성과 집계(표시별 승률·평균·중앙값·최고 · ₿ BTC 벤치마크)
+  data/changes.json            신규 편입 · 이탈(제외) 목록 (탭을 열 때 불러옴)
   data/history/YYYY-MM.json    성과 검증용 원본 기록(월별)
   data/history/index.json      회차 목록
   icons/               코인 아이콘 64px PNG 사본 (바이낸스 CDN이 외부 참조를 403으로 막아서 저장소에 둠)

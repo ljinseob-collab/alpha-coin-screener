@@ -1807,6 +1807,7 @@
     render();
     refreshOpenModal();
     refreshPerfLive();   // 성과 검증 탭이 열려 있으면 '지금 가격'도 함께 갱신
+    if (state.view === "changes" && chgState.loaded) renderChanges();   // 신규·이탈 탭이 열려 있으면 실시간 값으로 다시 그림
   }
 
   async function fetchAlphaList() {
@@ -2316,7 +2317,8 @@ ${refCardHtml()}
     document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
     document.querySelectorAll(".chip[data-chain]").forEach((b) => b.classList.toggle("active", b.dataset.chain === state.chain));
     document.querySelectorAll(".chip[data-exch]").forEach((b) => b.classList.toggle("active", b.dataset.exch === state.exchange));
-    document.querySelectorAll(".seg-btn").forEach((b) => {
+    // .seg-btn 전체가 아니라 코인 분류(data-kind) 버튼만 — 신규·이탈 탭의 .chg-seg 버튼을 건드리지 않는다
+    document.querySelectorAll(".seg-btn[data-kind]").forEach((b) => {
       const on = b.dataset.kind === state.kind;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
@@ -2379,13 +2381,37 @@ ${refCardHtml()}
         render();
       })
     );
-    document.querySelectorAll(".seg-btn").forEach((b) =>
+    document.querySelectorAll(".seg-btn[data-kind]").forEach((b) =>
       b.addEventListener("click", () => {
         state.kind = b.dataset.kind;
         syncControls();
         render();
       })
     );
+    // 📋 신규·이탈 탭 — 전체/신규/이탈 필터 · 검색 · 신규 코인 상세 모달 연결
+    document.querySelectorAll(".chg-seg").forEach((b) =>
+      b.addEventListener("click", () => {
+        chgState.filter = b.dataset.chg;
+        syncChgControls();
+        renderChanges();
+      })
+    );
+    const chgQ = $("#chg-q");
+    if (chgQ) chgQ.addEventListener("input", debounce((e) => { chgState.q = e.target.value.trim(); renderChanges(); }, 160));
+    const chgList = $("#chg-list");
+    if (chgList) {
+      chgList.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-active='1'][data-sym]");
+        if (el) openModal(el.dataset.sym, el.dataset.contract);
+      });
+      chgList.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const el = e.target.closest("[data-active='1'][data-sym]");
+        if (el) { e.preventDefault(); openModal(el.dataset.sym, el.dataset.contract); }
+      });
+    }
+    const chgBack = $("#chg-back");
+    if (chgBack) chgBack.addEventListener("click", () => setView("screen"));
     $("#q").addEventListener("input", debounce((e) => { state.q = e.target.value.trim(); render(); }, 160));
     const buyOnly = $("#buy-only");
     if (buyOnly) buyOnly.addEventListener("change", (e) => { state.buyOnly = e.target.checked; render(); });
@@ -2659,11 +2685,16 @@ ${refCardHtml()}
     });
     $("#view-screen").hidden = v !== "screen";
     $("#view-perf").hidden = v !== "perf";
-    // 성과 검증 탭에 있는 동안은 상단 TOP 3 자동 전환도 멈춘다(다시 돌아오면 이어서)
-    if (v === "perf") hookPause("view");
+    $("#view-changes").hidden = v !== "changes";
+    // 성과 검증·신규·이탈 탭에 있는 동안은 상단 TOP 3 자동 전환도 멈춘다(다시 돌아오면 이어서)
+    if (v === "perf" || v === "changes") hookPause("view");
     else hookResume("view");
     if (v === "perf") {
       ensurePerf();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    if (v === "changes") {
+      ensureChanges();
       window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
@@ -3311,6 +3342,183 @@ ${refCardHtml()}
     renderSnapshot();
     renderShots();
     if (perfState.histKey) renderCoinHistory(perfState.histKey);
+  }
+
+  /* ---------- 📋 신규 · 이탈 ----------
+     scripts/update_data.py 가 매 갱신마다 docs/data/changes.json 을 만든다.
+       added   — 최근 30일 안에 알파 활성 목록에 새로 들어온 코인(편입일·시세·점수·신호)
+       removed — 알파 목록에서 빠진 코인(오프라인·매도 불가·완전 제거) + 이탈일·공지
+     신규 코인은 지금 활성 목록(state.tokens)에 있으므로 누르면 기존 상세 모달이 열린다.
+     이탈 코인은 목록에서 빠져 state.tokens 에 없으므로 상태·마지막 시세·공지를 카드에 바로 보여 준다. */
+  const CHANGES_URL = "data/changes.json";
+  const CHANGES_V = "20261221a";
+  const chgState = { loaded: false, loading: null, data: null, filter: "all", q: "" };
+  const CHG_SIG = {
+    buy: { t: "🟢 매수검토", c: "buy" },
+    watch: { t: "🟡 관망", c: "watch" },
+    chase: { t: "🔥 추격금지", c: "chase" },
+    careful: { t: "⛔ 주의", c: "careful" },
+  };
+
+  function chgShortDate(iso) {
+    if (!iso) return "–";
+    const d = fmtDate(iso);
+    const nowY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 4);
+    return d.slice(0, 4) === nowY ? d.slice(5) : d;
+  }
+
+  function chgMatch(it, q) {
+    if (!q) return true;
+    const needle = q.toLowerCase().replace(/\s+/g, "");
+    const hay = [it.symbol, it.name, it.contract, it.alphaId, it.key].join(" ").toLowerCase();
+    return hay.includes(needle);
+  }
+
+  function chgNoticeHtml(it) {
+    const a = (it.notices || [])[0];
+    if (!a) return "";
+    return `<a class="chg-notice" href="${esc(a.url || "#")}" target="_blank" rel="noopener" title="${esc(a.title || "")}">📢 ${esc(a.date || "")} · ${esc(a.title || "")} ↗</a>`;
+  }
+
+  function chgAddedHtml(a) {
+    // 실시간 새로고침 뒤에는 state.tokens 의 최신 값으로 보여 준다(없으면 changes.json 값)
+    const live = findToken(a.symbol, a.contract);
+    const t = live || a;
+    const chg = num(t.change24h);
+    const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
+    const sigKey = live ? getTradePlan(live).key : a.signal;
+    const sig = CHG_SIG[sigKey] || CHG_SIG.watch;
+    const sc = live && live.score ? num(live.score.total) : num(a.score);
+    const notice = chgNoticeHtml(a);
+    return `<div class="chg-item added" role="button" tabindex="0" data-type="added" data-active="1" data-sym="${esc(a.symbol)}" data-contract="${esc(a.contract || "")}">
+      <div class="chg-coin">${iconHtml(t)}<div class="chg-txt">
+        <div class="chg-sym">${esc(a.symbol)} <span class="chain ${chainClass(t.chain || a.chain)}">${esc(t.chain || a.chain || "기타")}</span></div>
+        <div class="chg-name">${esc(a.name || t.name || "")}</div>
+      </div></div>
+      <div class="chg-state"><span class="chg-badge added">🆕 신규</span><span class="chg-date">${chgShortDate(a.addedAt)} 편입</span></div>
+      <div class="chg-price"><b>${fmtPrice(num(t.price))}</b><span class="chg-chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+      <div class="chg-liq"><span class="chg-k">유동성</span><b>${fmtUsd(num(t.liquidity))}</b></div>
+      <div class="chg-meta"><span class="chg-sig ${sig.c}">${sig.t}</span><span class="chg-score">${sc ? sc.toFixed(0) + "점" : "–"}</span></div>
+      ${notice ? `<div class="chg-extra">${notice}</div>` : ""}
+    </div>`;
+  }
+
+  function chgRemovedHtml(r) {
+    const chg = num(r.change24h);
+    const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "";
+    const stCls = { delisted: "delisted", offsell: "offsell", offline: "offline" }[r.status] || "offline";
+    const whenMain = r.removedAt ? `${chgShortDate(r.removedAt)} 이탈` : "이탈일 미상";
+    const whenSub = r.removedAt && r.lastSeenAt ? `<span class="chg-date-sub"> · 마지막 확인 ${chgShortDate(r.lastSeenAt)}</span>` : "";
+    const notice = chgNoticeHtml(r);
+    const addr = r.contract ? ` · <span class="chg-addr" title="${esc(r.contract)}">${esc(r.contract.slice(0, 6) + "…" + r.contract.slice(-4))}</span>` : "";
+    return `<div class="chg-item removed" data-type="removed" data-sym="${esc(r.symbol)}" data-contract="${esc(r.contract || "")}">
+      <div class="chg-coin">${iconHtml(r)}<div class="chg-txt">
+        <div class="chg-sym">${esc(r.symbol)} ${r.chain ? `<span class="chain ${chainClass(r.chain)}">${esc(r.chain)}</span>` : ""}</div>
+        <div class="chg-name">${esc(r.name || "")}${addr}</div>
+      </div></div>
+      <div class="chg-state"><span class="chg-badge ${stCls}">${esc(r.statusLabel || "알파 목록 제외")}</span><span class="chg-date" title="${esc(r.lastSeenAt ? "마지막 확인 " + r.lastSeenAt : "")}">${esc(whenMain)}${whenSub}</span></div>
+      <div class="chg-price"><b>${fmtPrice(r.price)}</b><span class="chg-chg ${chgCls}">${chg ? (chg > 0 ? "▲" : "▼") + Math.abs(chg).toFixed(1) + "%" : "–"}</span></div>
+      <div class="chg-liq"><span class="chg-k">유동성</span><b>${fmtUsd(r.liquidity)}</b></div>
+      <div class="chg-meta">${r.alphaId ? `<span class="chg-alpha">${esc(r.alphaId)}</span>` : ""}</div>
+      ${notice ? `<div class="chg-extra">${notice}</div>` : ""}
+    </div>`;
+  }
+
+  function chgOldBlock(oldItems, openDefault) {
+    if (!oldItems.length) return "";
+    const since = (chgState.data && chgState.data.meta && chgState.data.meta.tracking_since) || "";
+    return `<details class="chg-old"${openDefault ? " open" : ""}>
+      <summary>📦 기록 시작 전 오프라인 · ${oldItems.length}종목 <span class="chg-old-sub">(이탈 날짜 확인 불가 · 현재 상태만)</span></summary>
+      <p class="chg-old-note">첫 기록(${esc(chgShortDate(since))}) 전에 이미 알파 목록에서 빠져 있어 이탈 날짜는 확인되지 않습니다. 바이낸스 API의 현재 상태(offline · offsell · fullyDelisted)와 마지막 시세만 보여 줍니다. 검색으로도 찾을 수 있습니다.</p>
+      <div class="chg-items">${oldItems.map(chgRemovedHtml).join("")}</div>
+    </details>`;
+  }
+
+  function renderChgMeta() {
+    const el = $("#chg-meta");
+    const m = (chgState.data && chgState.data.meta) || {};
+    if (!el) return;
+    el.innerHTML = `기준 <b>${esc(m.as_of_kst || "–")}</b> · 신규 편입 = 최근 ${m.added_window_days || 30}일 · ` +
+      `이탈 ${m.removed_count || 0}종목(날짜 확인 ${m.removed_dated || 0} · 기록 전 ${m.removed_undated || 0}) · ` +
+      `기록 시작 ${esc(chgShortDate(m.tracking_since))} · <span class="perf-dim">바이낸스 알파 API 원본 + 스냅샷 히스토리 비교</span>`;
+  }
+
+  function syncChgControls() {
+    document.querySelectorAll(".chg-seg").forEach((b) => {
+      const on = b.dataset.chg === chgState.filter;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function ensureChanges() {
+    if (chgState.loaded) { renderChanges(); return Promise.resolve(); }
+    if (chgState.loading) return chgState.loading;
+    chgState.loading = (async () => {
+      try {
+        const data = await fetchJSON(CHANGES_URL + "?v=" + CHANGES_V);
+        chgState.data = data;
+        chgState.loaded = true;
+        renderChgMeta();
+        syncChgControls();
+        renderChanges();
+      } catch (err) {
+        const el = $("#chg-meta");
+        if (el) el.textContent = "신규·이탈 데이터를 불러오지 못했습니다 (" + err.message + "). 잠시 후 다시 열어 주세요.";
+        const list = $("#chg-list");
+        if (list) list.innerHTML = `<div class="empty">데이터를 불러오지 못했습니다 (${esc(err.message)}).</div>`;
+      } finally {
+        chgState.loading = null;
+      }
+    })();
+    return chgState.loading;
+  }
+
+  function renderChanges() {
+    const el = $("#chg-list");
+    if (!el || !chgState.loaded || !chgState.data) return;
+    const d = chgState.data;
+    const meta = d.meta || {};
+    const q = chgState.q;
+    const f = chgState.filter;
+    const added = (d.added || []).filter((x) => chgMatch(x, q));
+    const removedAll = (d.removed || []).filter((x) => chgMatch(x, q));
+    const removedDated = removedAll.filter((x) => x.removedAt);
+    const removedOld = removedAll.filter((x) => !x.removedAt);
+    const nAll = $("#chg-n-all"); if (nAll) nAll.textContent = String((meta.added_count || 0) + (meta.removed_count || 0));
+    const nAdded = $("#chg-n-added"); if (nAdded) nAdded.textContent = String(meta.added_count || 0);
+    const nRemoved = $("#chg-n-removed"); if (nRemoved) nRemoved.textContent = String(meta.removed_count || 0);
+    const win = meta.added_window_days || 30;
+    const head = (title, n) => `<div class="list-head chg-head"><h2>${title}</h2><span class="list-count">${n}종목</span></div>`;
+    const addedHead = `🆕 신규 편입 <span class="chg-cond">최근 ${win}일</span>`;
+    const addedEmpty = `<div class="empty">최근 ${win}일 안에 새로 편입된 코인이 없습니다.</div>`;
+    const datedEmpty = `<div class="empty">기록 기간 안에 알파 목록에서 빠진 코인이 없습니다.</div>`;
+    let html = "";
+    if (q) {
+      const parts = [];
+      if (f === "all" || f === "added") parts.push(...added.map(chgAddedHtml));
+      if (f === "all" || f === "removed") {
+        parts.push(...removedDated.map(chgRemovedHtml));
+        parts.push(...removedOld.map(chgRemovedHtml));
+      }
+      html = head(`🔎 검색 결과 <span class="chg-q-txt">“${esc(q)}”</span>`, parts.length) +
+        (parts.length ? `<div class="chg-items">${parts.join("")}</div>`
+                      : `<div class="empty">“${esc(q)}”에 해당하는 코인을 찾지 못했습니다.<br>심볼·이름·컨트랙트 주소 일부로 다시 검색해 보세요.</div>`);
+    } else if (f === "added") {
+      html = head(addedHead, added.length) +
+        (added.length ? `<div class="chg-items">${added.map(chgAddedHtml).join("")}</div>` : addedEmpty);
+    } else if (f === "removed") {
+      html = head("🚫 최근 이탈 · 제외", removedDated.length) +
+        (removedDated.length ? `<div class="chg-items">${removedDated.map(chgRemovedHtml).join("")}</div>` : datedEmpty) +
+        chgOldBlock(removedOld, true);
+    } else {
+      html = head(addedHead, added.length) +
+        (added.length ? `<div class="chg-items">${added.map(chgAddedHtml).join("")}</div>` : addedEmpty) +
+        head("🚫 최근 이탈 · 제외", removedDated.length) +
+        (removedDated.length ? `<div class="chg-items">${removedDated.map(chgRemovedHtml).join("")}</div>` : datedEmpty) +
+        chgOldBlock(removedOld, false);
+    }
+    el.innerHTML = html;
   }
 
   /* ---------- 시작 ---------- */

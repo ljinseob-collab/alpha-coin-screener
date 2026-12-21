@@ -40,6 +40,7 @@ API_URL = ("https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet
            "cex/alpha/all/token/list")
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "alpha.json"
+CHANGES = ROOT / "docs" / "data" / "changes.json"
 HISTORY = ROOT / "docs" / "data" / "history.json"
 PERF = ROOT / "docs" / "data" / "performance.json"
 ICON_DIR = ROOT / "docs" / "icons"
@@ -2616,6 +2617,255 @@ def update_history(data: dict, now: datetime) -> None:
         print("BTC 벤치마크: 시세가 없어 비교 칸을 비웁니다")
 
 
+# ======================= 📋 신규 편입 · 이탈(제외) 목록 =======================
+# docs/data/changes.json — 화면의 '📋 신규·이탈' 탭이 읽는다.
+#   added   : 최근 CHANGES_ADDED_DAYS일 안에 알파 활성 목록에 새로 들어온 코인.
+#             '편입일'은 히스토리 스냅샷에 처음 등장한 시각과 바이낸스 알파 상장 시각(listedAt) 중
+#             빠른 쪽(기록 시작 전 상장 시각은 쓰지 않는다).
+#   removed : 바이낸스 알파 API 원본에서 offline·offsell·fullyDelisted 로 내려온 토큰과
+#             히스토리에는 있었는데 지금 활성 목록에 없는 토큰. 히스토리에서 사라진 시각을
+#             '이탈일'(removedAt), 그 직전 마지막으로 보이던 시각을 lastSeenAt 으로 붙인다.
+#             기록 시작(첫 스냅샷) 전에 이미 빠져 있던 코인은 removedAt 이 null 이다.
+#
+# 저장 구조(2026-12-21 추가):
+#   meta   기준 시각 · 집계(신규/이탈 · 기록 있는 이탈) · 기록 시작 시각
+#   added  [ { key, symbol, name, chain, contract, alphaId, icon, addedAt, addedSrc,
+#            listedAt, price, change24h, liquidity, marketCap, volume24h, holders,
+#            ratio, eqPrice1B, score, signal, signalLabel, days, relistDays, notices } ]
+#   removed[ { key, symbol, name, chain, contract, alphaId, icon, status, statusLabel,
+#            offline, offsell, fullyDelisted, canTransfer, removedAt, lastSeenAt,
+#            removedSrc, listedAt, price, change24h, liquidity, marketCap, volume24h,
+#            holders, notices } ]
+
+CHANGES_VERSION = 1
+CHANGES_ADDED_DAYS = 30
+
+REMOVED_STATUS_LABEL = {
+    "delisted": "완전 제거(상장폐지)",
+    "offsell": "매도 불가(잠금)",
+    "offline": "오프라인(매도 가능)",
+    "removed": "목록에서 제외",
+}
+
+
+def parse_iso_ts(text) -> int | None:
+    """ISO 시각 문자열('Z' 포함) → epoch 초."""
+    if not text:
+        return None
+    try:
+        d = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return int(d.timestamp())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def kst_iso(ts) -> str | None:
+    if ts is None:
+        return None
+    return datetime.fromtimestamp(int(ts), KST).isoformat(timespec="seconds")
+
+
+def build_changes(data: dict, raw: list[dict], now: datetime,
+                  announcements: list[dict] | None = None,
+                  fetch_icons: bool = True) -> dict:
+    """신규 편입·이탈(제외) 목록 — 히스토리 스냅샷 · 원본 API · 공지를 합쳐 만든다."""
+    now_ts = int(now.timestamp())
+    meta = data.get("meta") or {}
+    tokens = data.get("tokens") or []
+    cur_keys = [token_key(t.get("symbol"), t.get("contract")) for t in tokens]
+    cur_set = set(cur_keys)
+
+    months = load_all_snapshots()
+    snaps = sorted((s for m in sorted(months) for s in months[m]), key=lambda s: s.get("ts") or 0)
+    snaps = [s for s in snaps if (s.get("ts") or 0) <= now_ts + 60]
+    # 지금 활성 목록이 마지막 스냅샷과 다르면(이력 갱신이 실패했거나 같은 시각이라 건너뜀)
+    # 지금 시점을 한 회차로 보태서 판단한다.
+    if snaps and abs((snaps[-1].get("ts") or 0) - now_ts) < 180:
+        if set(snaps[-1].get("sym") or []) != cur_set:
+            snaps[-1] = dict(snaps[-1], sym=list(cur_keys), n=len(cur_keys),
+                             t=kst_iso(now_ts), ts=now_ts)
+    else:
+        snaps.append({"t": kst_iso(now_ts), "ts": now_ts, "n": len(cur_keys),
+                      "sym": list(cur_keys)})
+    snap_sets = [set(s.get("sym") or []) for s in snaps]
+
+    first_idx: dict[str, int] = {}
+    first_ts: dict[str, int] = {}
+    last_idx: dict[str, int] = {}
+    last_ts: dict[str, int] = {}
+    for i, s in enumerate(snaps):
+        ts = s.get("ts") or 0
+        for k in snap_sets[i]:
+            if k not in first_idx:
+                first_idx[k] = i
+                first_ts[k] = ts
+            last_idx[k] = i
+            last_ts[k] = ts
+    track_start = snaps[0].get("ts") if snaps else now_ts
+    window = CHANGES_ADDED_DAYS * 86400
+
+    # ---------- 신규 편입 ----------
+    added: list[dict] = []
+    for t in tokens:
+        sym = str(t.get("symbol") or "")
+        key = token_key(sym, t.get("contract"))
+        listed_ts = parse_iso_ts(t.get("listedAt"))
+        i = first_idx.get(key)
+        added_ts = None
+        src = None
+        if i is not None and i > 0:
+            # 기록 시작 뒤 히스토리에 처음 등장 — 편입일은 등장 시각과 (기록 시작 뒤) 상장 시각 중 빠른 쪽
+            cands = [first_ts[key]]
+            if listed_ts and track_start < listed_ts <= now_ts:
+                cands.append(listed_ts)
+            added_ts = min(cands)
+            src = "history"
+        elif listed_ts and 0 <= (now_ts - listed_ts) <= window:
+            # 첫 스냅샷에 이미 있던 코인 — 알파 상장 시각이 최근이면 신규
+            added_ts = listed_ts
+            src = "listing"
+        if added_ts is None or (now_ts - added_ts) > window:
+            continue
+        sig = signal_key(t)
+        notices = [a for a in (t.get("announcements") or [])
+                   if a.get("type") in ("listing", "delist")][:2]
+        added.append({
+            "key": key, "symbol": t.get("symbol") or "", "name": t.get("name") or "",
+            "chain": t.get("chain") or "", "contract": t.get("contract") or "",
+            "alphaId": t.get("alphaId") or "", "icon": t.get("icon") or "",
+            "addedAt": kst_iso(added_ts), "addedSrc": src,
+            "listedAt": t.get("listedAt"),
+            "price": r_sig(t.get("price"), 10), "change24h": r_sig(t.get("change24h"), 4),
+            "liquidity": round(num(t.get("liquidity"))),
+            "marketCap": round(num(t.get("marketCap"))),
+            "volume24h": round(num(t.get("volume24h"))),
+            "holders": int(num(t.get("holders"))),
+            "ratio": t.get("ratio"), "eqPrice1B": t.get("eqPrice1B"),
+            "score": (t.get("score") or {}).get("total"),
+            "signal": sig, "signalLabel": SIG_LABEL.get(sig, ""),
+            "days": t.get("days"), "relistDays": t.get("relistDays"),
+            "notices": notices, "_ts": added_ts,
+        })
+    added.sort(key=lambda x: (-(x["_ts"] or 0), -num(x.get("score"))))
+    for x in added:
+        x.pop("_ts", None)
+
+    # ---------- 이탈 · 오프라인 · 제거 ----------
+    removed: list[dict] = []
+    seen_keys: set[str] = set()
+
+    def _hist_dates(key: str) -> tuple[int | None, str | None]:
+        """히스토리에서 사라진 시각(첫 누락 스냅샷)과 마지막으로 보이던 시각."""
+        li = last_idx.get(key)
+        rem_ts = None
+        if li is not None and li < len(snaps) - 1:
+            for j in range(li + 1, len(snaps)):
+                if key not in snap_sets[j]:
+                    rem_ts = snaps[j].get("ts")
+                    break
+        return rem_ts, (kst_iso(last_ts.get(key)) if key in last_ts else None)
+
+    for x in raw:
+        if not (x.get("offline") or x.get("offsell") or x.get("fullyDelisted")):
+            continue
+        sym = str(x.get("symbol") or "")
+        contract = x.get("contractAddress") or ""
+        key = token_key(sym, contract)
+        if not sym or key in cur_set or key in seen_keys:
+            continue
+        seen_keys.add(key)
+        fd = bool(x.get("fullyDelisted"))
+        osell = bool(x.get("offsell"))
+        status = "delisted" if fd else ("offsell" if osell else "offline")
+        rem_ts, last_seen = _hist_dates(key)
+        listed_ts = None
+        if x.get("listingTime"):
+            listed_ts = int(num(x.get("listingTime")) // 1000) or None
+        icon_rel = ""
+        iname = icon_name(sym, contract)
+        if (ICON_DIR / iname).exists():
+            icon_rel = f"icons/{iname}"
+        elif key in first_idx and fetch_icons and x.get("iconUrl"):
+            icon_rel = ensure_icon(sym, contract, x.get("iconUrl") or "")
+        removed.append({
+            "key": key, "symbol": sym, "name": x.get("name") or "",
+            "chain": x.get("chainName") or "", "contract": contract,
+            "alphaId": x.get("alphaId") or "", "icon": icon_rel,
+            "status": status, "statusLabel": REMOVED_STATUS_LABEL[status],
+            "offline": bool(x.get("offline")), "offsell": osell,
+            "fullyDelisted": fd, "canTransfer": bool(x.get("canTransfer")),
+            "removedAt": kst_iso(rem_ts), "lastSeenAt": last_seen,
+            "removedSrc": "history" if rem_ts else "api",
+            "listedAt": kst_iso(listed_ts) if listed_ts else None,
+            "price": r_sig(num(x.get("price")), 10),
+            "change24h": r_sig(num(x.get("percentChange24h")), 4),
+            "liquidity": round(num(x.get("liquidity"))),
+            "marketCap": round(num(x.get("marketCap"))),
+            "volume24h": round(num(x.get("volume24h"))),
+            "holders": int(num(x.get("holders"))),
+            "notices": [], "_ts": rem_ts,
+        })
+
+    # 히스토리에는 있었는데 원본 API에 아예 없는 토큰(드묾) — 심볼만으로라도 남긴다
+    for key, li in last_idx.items():
+        if key in cur_set or key in seen_keys or li >= len(snaps) - 1:
+            continue
+        seen_keys.add(key)
+        rem_ts, last_seen = _hist_dates(key)
+        removed.append({
+            "key": key, "symbol": key.split("·")[0], "name": "", "chain": "",
+            "contract": "", "alphaId": "", "icon": "", "status": "removed",
+            "statusLabel": REMOVED_STATUS_LABEL["removed"],
+            "offline": False, "offsell": False, "fullyDelisted": False, "canTransfer": False,
+            "removedAt": kst_iso(rem_ts), "lastSeenAt": last_seen,
+            "removedSrc": "history", "listedAt": None,
+            "price": None, "change24h": None, "liquidity": None, "marketCap": None,
+            "volume24h": None, "holders": None, "notices": [], "_ts": rem_ts,
+        })
+
+    # 관련 바이낸스 공지 — 이탈 코인은 제거(delist) 공지만 붙인다(정기심사 제외 등)
+    if announcements:
+        try:
+            probes = [{"symbol": r["symbol"], "name": r.get("name") or ""} for r in removed]
+            amap = match_announcements(probes, announcements, now)
+            for r in removed:
+                # 알파 제외 공지(Binance Alpha Will Remove …)만 — 현물·마진 상장폐지 공지는 알파와 별개
+                rows = [a for a in amap.get(str(r["symbol"]).upper(), [])
+                        if a.get("type") == "delist"
+                        and re.search(r"\bAlpha\b", a.get("title") or "", re.I)
+                        and DELIST_WORD.search(a.get("title") or "")]
+                r["notices"] = rows[:2]
+        except Exception as exc:  # noqa: BLE001
+            print(f"  이탈 코인 공지 매칭 실패(무시): {exc}", file=sys.stderr)
+
+    # 최근 이탈(히스토리 날짜 있음)을 날짜 내림차순으로 먼저, 기록 전 오프라인은 심볼순으로 뒤에
+    removed.sort(key=lambda r: (0 if r["_ts"] else 1, -(r["_ts"] or 0),
+                                str(r.get("symbol") or "").upper(), str(r.get("contract") or "")))
+    for r in removed:
+        r.pop("_ts", None)
+
+    dated = sum(1 for r in removed if r.get("removedAt"))
+    return {
+        "v": CHANGES_VERSION,
+        "meta": {
+            "as_of": meta.get("as_of"),
+            "as_of_kst": meta.get("as_of_kst"),
+            "added_window_days": CHANGES_ADDED_DAYS,
+            "tracking_since": kst_iso(track_start),
+            "active_count": len(tokens),
+            "snapshots": len(snaps),
+            "added_count": len(added),
+            "removed_count": len(removed),
+            "removed_dated": dated,
+            "removed_undated": len(removed) - dated,
+        },
+        "added": added,
+        "removed": removed,
+    }
+
+
 def maybe_commit_data() -> None:
     """GitHub Actions 안에서 alpha.json·이력·집계를 함께 커밋한다.
 
@@ -2631,7 +2881,7 @@ def maybe_commit_data() -> None:
         paths = ["docs/data/alpha.json", "docs/data/performance.json",
                  "docs/data/history", "docs/icons", "scripts/cg_supply_cache.json",
                  "scripts/futures_oi.json", "scripts/btc_history.json",
-                 "docs/coin", "docs/sitemap.xml"]
+                 "docs/coin", "docs/sitemap.xml", "docs/data/changes.json"]
         # 아직 없는 파일이 섞이면 git add 자체가 실패하므로 있는 것만 넣는다
         git("add", *[p for p in paths if (ROOT / p).exists()])
         if git("diff", "--cached", "--quiet").returncode == 0:
@@ -2761,6 +3011,17 @@ def main() -> int:
         update_history(out, now)
     except Exception as exc:  # noqa: BLE001
         print(f"  성과 이력 갱신 실패(화면 데이터는 정상): {exc}", file=sys.stderr)
+    # 📋 신규 · 이탈 목록 (changes.json) — 히스토리·원본 API·공지를 합쳐 만든다
+    try:
+        chg = build_changes(out, raw, now, announcements)
+        payload = json.dumps(chg, ensure_ascii=False, separators=(",", ":"))
+        CHANGES.write_text(payload, encoding="utf-8")
+        cm = chg["meta"]
+        print(f"신규·이탈: 신규 {cm['added_count']} · 이탈 {cm['removed_count']}"
+              f"(기간 내 이탈 {cm['removed_dated']} · 기록 전 {cm['removed_undated']})"
+              f" · changes.json {CHANGES.stat().st_size / 1024:.1f} KB")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  신규·이탈 목록 생성 실패(화면은 정상): {exc}", file=sys.stderr)
     # 검색 유입용 개별 코인 페이지(/coin/SYM/)·사이트맵 — 2026-12-12 추가
     try:
         import build_coin_pages

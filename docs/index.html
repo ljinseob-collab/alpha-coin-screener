@@ -10,7 +10,7 @@
 <meta property="og:title" content="바이낸스 알파코인 스크리너">
 <meta property="og:description" content="유통비율·가격·신규성·호재로 정렬하는 바이낸스 알파코인 개인 기준 스크리너">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261214a">
+<link rel="stylesheet" href="style.css?v=20261221a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 
 <!-- Google tag (gtag.js) -->
@@ -51,6 +51,7 @@
 <main>
   <nav class="viewtabs" role="tablist" aria-label="화면 전환">
     <button type="button" class="viewtab active" role="tab" aria-selected="true" data-view="screen">🪙 스크리너</button>
+    <button type="button" class="viewtab" role="tab" aria-selected="false" data-view="changes">📋 신규·이탈</button>
     <button type="button" class="viewtab" role="tab" aria-selected="false" data-view="perf">📊 성과 검증</button>
   </nav>
 
@@ -226,6 +227,30 @@
 
   </div>
 
+  <section class="changes" id="view-changes" hidden aria-label="신규·이탈">
+    <div class="perf-head">
+      <h2>📋 신규 · 이탈</h2>
+      <p class="perf-lead">바이낸스 알파 목록에 <b>최근 30일 안에 새로 편입된 코인</b>과, <b>목록에서 빠진(오프라인·매도 불가·완전 제거) 코인</b>을 모아 둡니다. 심볼·이름·컨트랙트 주소로 언제든 찾아볼 수 있습니다.</p>
+      <p class="perf-meta" id="chg-meta">신규·이탈 데이터 불러오는 중…</p>
+    </div>
+    <div class="filters chg-controls">
+      <div class="seg" role="group" aria-label="신규·이탈 필터">
+        <button type="button" class="seg-btn chg-seg active" data-chg="all" aria-pressed="true">전체 <span class="seg-n" id="chg-n-all">–</span></button>
+        <button type="button" class="seg-btn chg-seg" data-chg="added" aria-pressed="false">🆕 신규 <span class="seg-n" id="chg-n-added">–</span></button>
+        <button type="button" class="seg-btn chg-seg" data-chg="removed" aria-pressed="false">🚫 이탈 <span class="seg-n" id="chg-n-removed">–</span></button>
+      </div>
+      <label class="search chg-search">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.4 13.4L17.4 17.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" id="chg-q" placeholder="심볼·이름·주소 검색 (POP, EVAA…)" autocomplete="off" aria-label="신규·이탈 코인 검색">
+      </label>
+    </div>
+    <p class="chg-note">상태는 바이낸스 알파 API의 <b>offline</b>(목록 제외) · <b>offsell</b>(매도 잠금) · <b>fullyDelisted</b>(완전 제거) 값을 옮긴 것입니다. 알파 제외 공지에 따르면 목록에서 빠진 뒤에도 알파 계정·지갑에서 <b>매도·출금은 계속 가능</b>합니다. 신규 코인은 누르면 상세 창이 열립니다.</p>
+    <div id="chg-list" class="chg-list" aria-live="polite"></div>
+    <div class="perf-foot">
+      <button type="button" class="ghost" id="chg-back">🪙 스크리너 화면으로</button>
+    </div>
+  </section>
+
   <section class="perf" id="view-perf" hidden aria-label="성과 검증">
     <div class="perf-head">
       <h2>📊 성과 검증</h2>
@@ -338,7 +363,7 @@
       <a href="https://mohading.com/privacy.html">개인정보처리방침</a>
       <a href="https://mohading.com/disclaimer.html">투자 유의사항</a>
       <a href="mailto:ljinseob@gmail.com">문의</a>
-      <!-- coin-links:start --><a href="/coin/" title="알파코인 종목별 분석 페이지 전체 보기">코인 전체 색인 <b>265</b>종목</a><!-- coin-links:end -->
+      <!-- coin-links:start --><a href="/coin/" title="알파코인 종목별 분석 페이지 전체 보기">코인 전체 색인 <b>250</b>종목</a><!-- coin-links:end -->
     </nav>
     <section class="ref-card" aria-labelledby="ref-title">
       <div class="ref-main">
@@ -369,7 +394,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20261214a"></script>
+<script src="app.js?v=20261221a"></script>
 <script>
   /* 바이낸스 레퍼럴 링크 클릭을 GA4 이벤트로 기록 */
   (function () {
