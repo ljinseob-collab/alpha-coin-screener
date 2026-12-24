@@ -95,6 +95,25 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .links a{color:var(--accent)}
 .rel{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .rel a{display:inline-flex;gap:6px;align-items:baseline;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--chip)}
+/* 이탈·조건 제외 상태 배지 — 2026-12-24 삭제 대신 유지 */
+.state-banner{display:flex;flex-direction:column;gap:2px;padding:13px 16px;border-radius:12px;margin-bottom:14px;border:1px solid transparent;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.state-banner b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.state-banner.offline{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.state-banner.excluded{background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink2)}
+.state-banner.excluded b{color:var(--accent)}
+@media (prefers-color-scheme:dark){.state-banner.offline{background:#2a1414;border-color:#5b2626;color:#fca5a5}}
+.back-cta{display:flex;gap:10px;flex-wrap:wrap}
+.back-cta .btn{margin-top:0;width:auto;flex:1 1 200px}
+.cnt{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.inactive-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.inactive-list li{min-width:0;max-width:100%}
+.inactive-list a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--chip);font-size:13px;max-width:100%}
+.inactive-list b{font-variant-numeric:tabular-nums}
+.inactive-list .iname{color:var(--muted);font-size:12px}
+.ibadge{display:inline-flex;align-items:center;line-height:1.25;font-size:11px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ibadge.offline{background:#fde8e8;color:var(--bad)}
+.ibadge.excluded{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme:dark){.ibadge.offline{background:#2a1414}}
 /* 코인 색인 — PC 는 한 줄, 모바일은 두 줄(코인·가격·변동 / 신호·점수·유통·유동성) */
 .clist-head{display:none}
 .clist{display:flex;flex-direction:column}

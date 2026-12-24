@@ -9,6 +9,12 @@
 - 만드는 것: docs/coin/{SYMBOL}/index.html, docs/coin/index.html(전체 코인 색인), docs/coin/page.css, docs/sitemap.xml
 - 숫자·신호 규칙은 화면(docs/app.js)과 스크립트(scripts/update_data.py)의 것을 그대로 가져다 쓴다.
 
+2026-12-24: 활성 목록에서 빠지거나 조건 밖으로 밀린 코인의 페이지를 **삭제하지 않는다**.
+(구글 서치콘솔 404 보고 — MAT·GUA·OBT·XCX·GAIN·POP·NES·EVAA)
+- changes.json removed 에 있으면: '⚠️ 바이낸스 알파 이탈 (비활성)' 상태 안내 페이지(HTTP 200)
+- 활성 목록에는 있으나 유동성·핵심 기준 밖이면: 일반 페이지에 'ℹ️ 현재 스크리너 조건 제외' 배너
+- sitemap.xml 에는 활성(조건 통과) 코인만 넣고, 비활성 페이지는 색인(index)은 허용한 채 색인 페이지 하단에 모아 둔다.
+
 사용:
   python scripts/build_coin_pages.py                # docs/data/alpha.json 으로 생성
   python scripts/build_coin_pages.py --check        # 생성 결과만 확인(파일 쓰기 없음)
@@ -39,6 +45,9 @@ MARK_E = "<!-- coin-links:end -->"
 
 SITE = "https://alpha.mohading.com"
 SITE_NAME = "모하딩 알파코인"
+CSS_V = "20261224a"
+# 2026-12-24 GSC 404로 삭제됐던 페이지 복구 시드 — 한 번 만들면 docs/coin/{SYM}/ 디렉터리가 남아 계속 유지된다.
+RESTORE_SYMBOLS = ("MAT", "GUA", "OBT", "XCX", "GAIN", "POP", "NES", "EVAA")
 REF_WEB3_URL = "https://web3.binance.com/m/referral?ref=FJ42B7BW"
 BLOG_POSTS = (
     ("https://mohading.tistory.com/68", "바이낸스 알파코인 수익 인증 (+7,010%)"),
@@ -448,6 +457,222 @@ def label_of(t: dict) -> str:
     return f"{sym} ({name})" if name else sym
 
 
+# ---------------------------------------------------------------- 비활성·조건 제외 페이지
+def _date10(iso) -> str:
+    s = str(iso or "")
+    return s[:10] if len(s) >= 10 else ""
+
+
+def load_changes(docs: Path) -> dict:
+    """docs/data/changes.json — 이탈(offline·offsell·완전 제거) 기록. 없으면 빈 dict."""
+    p = Path(docs) / "data" / "changes.json"
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def removed_by_symbol(changes: dict) -> dict[str, dict]:
+    """심볼 → 대표 이탈 기록. 같은 심볼에 여러 계약이 있으면 가장 최근까지 활성이던 쪽."""
+    out: dict[str, dict] = {}
+
+    def rank(x: dict) -> tuple:
+        return (1 if x.get("removedAt") else 0, str(x.get("removedAt") or ""),
+                str(x.get("lastSeenAt") or ""), 0 if x.get("status") == "delisted" else 1)
+
+    for r in (changes.get("removed") or []):
+        sym = str(r.get("symbol") or "").upper()
+        if not SIM_RE.match(sym):
+            continue
+        cur = out.get(sym)
+        if cur is None or rank(r) > rank(cur):
+            out[sym] = r
+    return out
+
+
+def state_banner_offline(rec: dict | None) -> str:
+    """이탈(offline·offsell·완전 제거) 코인 상단 배너 — changes.json 에 있는 사실만 적는다."""
+    rec = rec or {}
+    st = rec.get("statusLabel") or "알파 활성 목록 제외"
+    when = _date10(rec.get("removedAt"))
+    sub = st + (f" · {when} 이탈" if when else " · 이탈 날짜 확인 불가")
+    return ('<div class="state-banner offline" role="status">'
+            f'<b>⚠️ 바이낸스 알파 이탈 (비활성)</b><span>{esc(sub)}</span></div>')
+
+
+def state_banner_excluded() -> str:
+    """활성 목록에는 있으나 페이지 생성 기준(유동성 $50K↑ 또는 핵심 기준) 밖인 코인 상단 배너."""
+    return ('<div class="state-banner excluded" role="status">'
+            '<b>ℹ️ 현재 스크리너 조건 제외</b>'
+            '<span>활성 목록에는 있지만 유동성 $50,000 미만이고 핵심 기준(유통비율 25% 이하 · 1B 환산가 $0.20 이하)에 들지 않아 '
+            '스크리너 종목 목록에서 빠져 있습니다. 아래 수치는 최신 스냅샷 기준 참고값입니다.</span></div>')
+
+
+def back_cta_html() -> str:
+    return ('<section class="card">'
+            '<h2>다른 알파코인 보기</h2>'
+            '<div class="back-cta">'
+            '<a class="btn primary" href="/">현재 활성 알파코인 스크리너 보기</a>'
+            '<a class="btn ghost" href="/coin/">코인 전체 색인</a>'
+            '</div></section>')
+
+
+def removed_notice_block(rec: dict | None) -> str:
+    items = []
+    for a in (rec or {}).get("notices") or []:
+        if not isinstance(a, dict) or not a.get("title"):
+            continue
+        title = esc(a["title"])
+        link = a.get("url")
+        body = (f'<a href="{esc(link)}" target="_blank" rel="noopener nofollow">{title}</a>'
+                if link else title)
+        date = _date10(a.get("date"))
+        items.append(f'<li><span class="tag">⚠️ 제거 공지</span> {body}'
+                     + (f' <span class="dim">{esc(date)}</span>' if date else '') + '</li>')
+    if not items:
+        return ""
+    return f'<section class="card"><h2>📢 바이낸스 공지</h2><ul class="notices">{"".join(items)}</ul></section>'
+
+
+def inactive_page_html(sym: str, rec: dict | None, as_of_kst: str, tracking_since: str = "") -> str:
+    """이탈(offline·offsell·완전 제거) 코인 상태 안내 페이지 — 삭제 대신 HTTP 200으로 유지.
+
+    changes.json 에서 확인되는 이름·심볼·상태·이탈일·마지막 확인일·체인·계약·공지만 적는다.
+    가격·점수처럼 갱신이 멈춘 값을 지어내지 않는다.
+    """
+    rec = rec or {}
+    sym = sym.upper()
+    name_full = str(rec.get("name") or "").strip()
+    name = "" if name_full.upper() == sym else name_full
+    label = f"{sym} ({name})" if name else sym
+    icon = rec.get("icon") or ""
+    icon_abs = f"{SITE}/{icon}" if icon else ""
+    chain = CHAIN_LBL.get(str(rec.get("chain") or ""), str(rec.get("chain") or "") or "–")
+    status_label = rec.get("statusLabel") or "알파 활성 목록 제외"
+    removed_at = str(rec.get("removedAt") or "")
+    last_seen = str(rec.get("lastSeenAt") or "")
+    listed = _date10(rec.get("listedAt"))
+    contract = rec.get("contract") or ""
+    canonical = f"{SITE}/coin/{sym}/"
+    title = f"{label} 바이낸스 알파 이탈(비활성) 상태 | {SITE_NAME}"
+    when_txt = _date10(removed_at)
+    if not when_txt:
+        when_txt = (f"기록 시작({_date10(tracking_since)}) 전이라 날짜 확인 불가"
+                    if tracking_since else "날짜 확인 불가")
+    desc = (f"{label} — 바이낸스 알파 활성 목록에서 빠진 비활성 코인입니다. 상태: {status_label}"
+            + (f", 이탈일 {_date10(removed_at)}" if removed_at else "")
+            + ". 현재 스크리너 활성 종목에서 제외되어 가격·점수는 갱신되지 않으며, 이 페이지는 기록·검색용으로 유지됩니다.")
+    desc = re.sub(r"\s+", " ", desc)[:200]
+
+    rows: list[tuple[str, str]] = [("상태", status_label), ("알파 이탈", when_txt)]
+    if last_seen:
+        rows.append(("마지막 활성 확인", _date10(last_seen)))
+    rows.append(("체인", chain))
+    if listed:
+        rows.append(("상장일", listed))
+    if contract:
+        rows.append(("계약 주소", contract))
+    spec = "".join(
+        f'<li><span class="k">{esc(k)}</span><b' + (' class="mono"' if k == "계약 주소" else '') + f'>{esc(v)}</b></li>'
+        for k, v in rows
+    )
+    meta_line = " · ".join(x for x in (chain, (f"상장 {listed}" if listed else ""), "바이낸스 알파 비활성") if x)
+    crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "알파코인 스크리너", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "코인 전체 색인", "item": SITE + "/coin/"},
+        {"@type": "ListItem", "position": 3, "name": label, "item": canonical},
+    ]}
+
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{esc(SITE_NAME)}">
+<meta property="og:title" content="{esc(label)} 바이낸스 알파 이탈(비활성)">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+{f'<meta property="og:image" content="{esc(icon_abs)}">' if icon_abs else ''}
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="../page.css?v={CSS_V}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "6a017100f631479d8bfb5718d222a14b"}}'></script>
+<script type="application/ld+json">{json.dumps(crumb_ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/"><span class="logo">◆</span><span><b>{esc(SITE_NAME)}</b><i>바이낸스 알파 개인 기준 스크리너</i></span></a>
+    <a class="nav-btn" href="/coin/">코인 전체 색인</a>
+  </div>
+</header>
+<main>
+  <nav class="crumb"><a href="/">스크리너</a><span>›</span><a href="/coin/">코인 전체 색인</a><span>›</span><b>{esc(sym)}</b></nav>
+
+  {state_banner_offline(rec)}
+
+  <section class="hero card">
+    <div class="hero-top">
+      {f'<img class="ico" src="/{esc(icon)}" alt="{esc(name or sym)} 아이콘" width="56" height="56" loading="eager">' if icon else '<span class="ico none">◆</span>'}
+      <div class="hero-txt">
+        <h1>{esc(label)} 바이낸스 알파 이탈</h1>
+        <p class="meta">{esc(meta_line)}</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="sig sig-careful">{esc(status_label)}</span>
+      <span class="pill">비활성 페이지</span>
+    </div>
+    <p class="asof">{esc(as_of_kst)} 기준 상태 · 바이낸스 알파 공개 API·이탈 기록 기준이며 투자 권유가 아닙니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>현재 상태</h2>
+    <ul class="spec">{spec}</ul>
+    <p class="dim" style="margin-top:12px">바이낸스 알파 활성 목록에서 빠져 스크리너의 활성 종목·추천점수·매수 신호 계산에서 제외되어 있습니다. 가격·유통량은 더 이상 갱신되지 않으므로 이 페이지에는 표시하지 않습니다.</p>
+  </section>
+
+  {removed_notice_block(rec)}
+
+  <section class="card">
+    <h2>{esc(sym)} 이탈 후에는 어떻게 보나요?</h2>
+    <p>활성 종목은 <a href="/coin/">코인 전체 색인</a>과 <a href="/">스크리너</a>에서 보고, 최근 빠진 코인의 이탈일·마지막 시세·제거 공지는 스크리너 상단 <b>📋 신규·이탈</b> 탭에서 확인할 수 있습니다. 바이낸스 알파 활성 목록에 다시 들어오면 다음 갱신 때 최신 스냅샷으로 다시 만들어집니다.</p>
+  </section>
+
+  {back_cta_html()}
+
+  <footer class="foot">
+    <p>{esc(label)} 페이지는 {esc(as_of_kst)} 기준 상태로 만들었습니다. 점수·신호는 이 사이트가 정한 개인 기준의 계산 결과이고 바이낸스의 공식 평가가 아니며, <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
+    <nav class="foot-nav">
+      <a href="/">알파코인 스크리너</a>
+      <a href="/coin/">코인 전체 색인</a>
+      <a href="https://mohading.com/">모하딩 홈</a>
+      <a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a>
+      <a href="https://stock.mohading.com/">주식 스크리너</a>
+      <a href="https://mohading.com/disclaimer.html">투자 유의사항</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>
+"""
+
+
 def update_index_link(coins: list[dict], as_of_kst: str) -> bool:
     """docs/index.html 푸터의 '코인 전체 색인' 링크 하나를 최신 종목 수로 교체한다.
 
@@ -537,7 +762,8 @@ def promo_block(t: dict, dup: bool = False) -> str:
 
 
 def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
-              dup_syms: set[str] | None = None) -> str:
+              dup_syms: set[str] | None = None, state_banner: str = "",
+              back_cta: bool = False) -> str:
     sym = t["symbol"].upper()
     # 같은 심볼이 둘 이상(활성 코인 전체 기준)이면 계약 주소로 구분해야 스크리너가 맞는 코인을 연다
     dups = sym in (dup_syms or set())
@@ -600,6 +826,8 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
         f'<span class="dim">{esc(c.get("name") or "")}</span></a></li>' for c in rel
     )
     reasons = "".join(f"<li>{esc(r)}</li>" for r in signal_reasons(t)) or "<li>판정 이유를 계산하지 못했습니다.</li>"
+    banner_block = f"  {state_banner}" if state_banner else ""
+    back_cta_block = f"\n  {back_cta_html()}" if back_cta else ""
     meta_line = " · ".join(x for x in (chain_text(t), purpose_short, days_text(t)) if x)
     contract = t.get("contract") or ""
     website = t.get("website") or ""
@@ -622,7 +850,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
 {f'<meta property="og:image" content="{esc(icon_abs)}">' if icon_abs else ''}
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b1220">
-<link rel="stylesheet" href="../page.css?v=20261213b">
+<link rel="stylesheet" href="../page.css?v={CSS_V}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 6l3.2 3.2L16 12.4l-3.2-3.2L16 6zm-7.4 7.4L11.8 10l3.2 3.2-3.2 3.2-3.2-3.2zm14.8 0l-3.2 3.2-3.2-3.2L20.2 10l3.2 3.4zM16 15.6l3.2 3.2L16 22l-3.2-3.2 3.2-3.2zm0 8l3.2 3.2L16 30l-3.2-3.2L16 23.6z' fill='%230b1220'/%3E%3C/svg%3E">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
 <script>
@@ -644,7 +872,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
 </header>
 <main>
   <nav class="crumb"><a href="/">스크리너</a><span>›</span><a href="/coin/">코인 전체 색인</a><span>›</span><b>{esc(sym)}</b></nav>
-
+{banner_block}
   <section class="hero card">
     <div class="hero-top">
       {f'<img class="ico" src="/{esc(icon)}" alt="{esc(name)} 아이콘" width="56" height="56" loading="eager">' if icon else '<span class="ico none">◆</span>'}
@@ -713,7 +941,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
   </section>
 
   {promo_block(t, dups)}
-
+{back_cta_block}
   <section class="card">
     <h2>함께 보면 좋은 코인</h2>
     <ul class="rel">{rel_html}</ul>
@@ -736,7 +964,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
 """
 
 
-def index_html(coins: list[dict], as_of_kst: str) -> str:
+def index_html(coins: list[dict], as_of_kst: str, inactive: list[dict] | None = None) -> str:
     rows = []
     for t in sorted(coins, key=lambda x: -num(x.get("liquidity"))):
         sym = t["symbol"].upper()
@@ -752,6 +980,24 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
             f'<span>유통 {esc(ratio)}</span><span>유동성 {esc(fmt_usd(t.get("liquidity")))}</span></span>'
             "</a>"
         )
+    inactive = inactive or []
+    inact_html = ""
+    if inactive:
+        items = []
+        for r in inactive:
+            cls = "offline" if r.get("kind") == "offline" else "excluded"
+            ic = "⚠️ 알파 이탈" if r.get("kind") == "offline" else "ℹ️ 조건 제외"
+            nm = f'<span class="iname">{esc(r["name"])}</span>' if r.get("name") else ""
+            items.append(
+                f'<li><a href="/coin/{esc(r["sym"])}/"><b>{esc(r["sym"])}</b>{nm}'
+                f'<span class="ibadge {cls}">{ic} · {esc(r.get("statusLabel") or "")}</span></a></li>')
+        inact_html = (
+            '<section class="card">'
+            f'<h2>이탈 · 비활성 코인 <span class="cnt">{len(inactive)}종목</span></h2>'
+            '<p class="dim">과거에 개별 페이지가 있던 코인 중 바이낸스 알파 활성 목록에서 빠지거나 '
+            '스크리너 조건 밖으로 밀린 코인입니다. 페이지는 삭제하지 않고 상태를 표시해 유지합니다 '
+            '(사이트맵에는 활성 종목만 넣습니다).</p>'
+            f'<ul class="inactive-list">{"".join(items)}</ul></section>')
     title = f"알파코인 전체 코인 색인 — 종목별 가격·유통량·매수 신호 ({len(coins)}종목)"
     desc = (f"바이낸스 알파코인 {len(coins)}종목의 가격·유통비율·1B 환산가·매수 신호를 종목별 페이지로 정리했습니다. "
             f"{as_of_kst} 스냅샷 기준. 투자 권유가 아닌 개인 기준 기록입니다.")
@@ -771,7 +1017,7 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(SITE)}/coin/">
-<link rel="stylesheet" href="page.css?v=20261213b">
+<link rel="stylesheet" href="page.css?v={CSS_V}">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -799,8 +1045,9 @@ def index_html(coins: list[dict], as_of_kst: str) -> str:
     <div class="clist-head"><span>코인</span><span class="num">가격</span><span class="num">24h</span><span>신호</span><span class="num">점수 · 유통 · 유동성</span></div>
     <div class="clist">{"".join(rows)}</div>
   </section>
+  {inact_html}
   <footer class="foot">
-    <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 페이지를 만들지 않습니다(검색·크롤 품질 관리). 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
+    <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 새 페이지를 만들지 않습니다(검색·크롤 품질 관리). 이미 만든 페이지는 활성 목록에서 빠져도 삭제하지 않고 상태를 표시해 유지합니다. 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
     <nav class="foot-nav"><a href="/">알파코인 스크리너</a><a href="https://mohading.com/">모하딩 홈</a><a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a></nav>
   </footer>
 </main>
@@ -906,6 +1153,25 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .links a{color:var(--accent)}
 .rel{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .rel a{display:inline-flex;gap:6px;align-items:baseline;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--chip)}
+/* 이탈·조건 제외 상태 배지 — 2026-12-24 삭제 대신 유지 */
+.state-banner{display:flex;flex-direction:column;gap:2px;padding:13px 16px;border-radius:12px;margin-bottom:14px;border:1px solid transparent;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.state-banner b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.state-banner.offline{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.state-banner.excluded{background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink2)}
+.state-banner.excluded b{color:var(--accent)}
+@media (prefers-color-scheme:dark){.state-banner.offline{background:#2a1414;border-color:#5b2626;color:#fca5a5}}
+.back-cta{display:flex;gap:10px;flex-wrap:wrap}
+.back-cta .btn{margin-top:0;width:auto;flex:1 1 200px}
+.cnt{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.inactive-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.inactive-list li{min-width:0;max-width:100%}
+.inactive-list a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--chip);font-size:13px;max-width:100%}
+.inactive-list b{font-variant-numeric:tabular-nums}
+.inactive-list .iname{color:var(--muted);font-size:12px}
+.ibadge{display:inline-flex;align-items:center;line-height:1.25;font-size:11px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ibadge.offline{background:#fde8e8;color:var(--bad)}
+.ibadge.excluded{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme:dark){.ibadge.offline{background:#2a1414}}
 /* 코인 색인 — PC 는 한 줄, 모바일은 두 줄(코인·가격·변동 / 신호·점수·유통·유동성) */
 .clist-head{display:none}
 .clist{display:flex;flex-direction:column}
@@ -991,8 +1257,30 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
     as_of_kst = str(meta.get("as_of_kst") or as_of[:16].replace("T", " ") + " KST")
     day = as_of[:10] or time.strftime("%Y-%m-%d")
 
+    docs = Path(docs)
+    out_dir = docs / "coin"
     coins = pick_coins(tokens)
-    out_dir = Path(docs) / "coin"
+    picked = {t["symbol"].upper() for t in coins}
+
+    # 같은 심볼이 둘 이상이면 유동성 큰 쪽 — 활성인데 페이지 기준 밖인 코인도 이걸로 찾는다
+    by_sym: dict[str, dict] = {}
+    for t in tokens:
+        s = str(t.get("symbol") or "").strip().upper()
+        if not SIM_RE.match(s):
+            continue
+        prev = by_sym.get(s)
+        if prev is None or num(t.get("liquidity")) > num(prev.get("liquidity")):
+            by_sym[s] = t
+
+    changes = load_changes(docs)
+    removed_map = removed_by_symbol(changes)
+    tracking_since = str((changes.get("meta") or {}).get("tracking_since") or "")
+
+    # 이미 페이지가 있는 디렉터리는 삭제하지 않는다(2026-12-24). 복구 시드도 함께.
+    existing = ({d.name for d in out_dir.iterdir() if d.is_dir() and SIM_RE.match(d.name)}
+                if out_dir.exists() else set())
+    inactive_syms = sorted((existing - picked) | (set(RESTORE_SYMBOLS) - picked))
+
     if not check:
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "page.css").write_text(PAGE_CSS, encoding="utf-8")
@@ -1003,33 +1291,53 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
         sym_count[s] = sym_count.get(s, 0) + 1
     dup_syms = {s for s, n in sym_count.items() if n > 1}
 
-    keep = set()
+    # 1) 활성(조건 통과) 코인 — 기존 그대로 전체 페이지
     for t in coins:
         sym = t["symbol"].upper()
         target = out_dir / sym
-        keep.add(sym)
         if not check:
             target.mkdir(parents=True, exist_ok=True)
             (target / "index.html").write_text(page_html(t, coins, as_of, as_of_kst, dup_syms),
                                                     encoding="utf-8")
+
+    # 2) 비활성·조건 제외 코인 — 삭제하지 않고 상태를 표시한 페이지(HTTP 200)
+    inactive_rows: list[dict] = []
+    for sym in inactive_syms:
+        target = out_dir / sym
+        if sym in by_sym:
+            # 활성 목록에는 있으나 유동성 $50K 미만·핵심 기준 밖 → 배너만 붙인 일반 페이지
+            t = by_sym[sym]
+            html_txt = page_html(t, coins, as_of, as_of_kst, dup_syms,
+                                 state_banner=state_banner_excluded(), back_cta=True)
+            inactive_rows.append({"sym": sym, "kind": "excluded", "name": display_name(t),
+                                  "statusLabel": "스크리너 조건 제외"})
+        else:
+            # 알파 활성 목록에서 빠진 코인(changes.json removed) → 상태 안내 페이지
+            rec = removed_map.get(sym)
+            html_txt = inactive_page_html(sym, rec, as_of_kst, tracking_since)
+            rname = str((rec or {}).get("name") or "").strip()
+            if rname.upper() == sym:
+                rname = ""
+            inactive_rows.append({"sym": sym, "kind": "offline", "name": rname,
+                                  "statusLabel": (rec or {}).get("statusLabel") or "알파 활성 목록 제외"})
+        if not check:
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "index.html").write_text(html_txt, encoding="utf-8")
+    inactive_rows.sort(key=lambda r: (0 if r["kind"] == "offline" else 1, r["sym"]))
+
     if not check:
-        (out_dir / "index.html").write_text(index_html(coins, as_of_kst), encoding="utf-8")
+        (out_dir / "index.html").write_text(index_html(coins, as_of_kst, inactive_rows), encoding="utf-8")
         update_index_link(coins, as_of_kst)
         write_coin_pages_meta(alpha_path, sorted(t["symbol"].upper() for t in coins))
-        # 없어진 코인(상장폐지·유동성 하락)의 페이지 정리
-        for d in out_dir.iterdir():
-            if d.is_dir() and d.name not in keep:
-                for f in d.iterdir():
-                    f.unlink()
-                d.rmdir()
 
+        # 사이트맵에는 활성(조건 통과) 코인만 — 비활성 페이지는 200으로 두되 검색 집중도 위해 제외
         urls = [(f"{SITE}/coin/", day)] + [
             (f"{SITE}/coin/{t['symbol'].upper()}/", day) for t in coins
         ]
         SITEMAP.write_text(build_sitemap(urls, day), encoding="utf-8")
 
-    return {"pages": len(coins), "listed": len(coins), "urls": len(coins) + 2,
-            "sec": time.time() - t0, "as_of": as_of_kst}
+    return {"pages": len(coins), "inactive": len(inactive_rows), "listed": len(coins),
+            "urls": len(coins) + 2, "sec": time.time() - t0, "as_of": as_of_kst}
 
 
 def main() -> int:
@@ -1038,8 +1346,8 @@ def main() -> int:
     ap.add_argument("--alpha", default=str(ALPHA))
     args = ap.parse_args()
     st = build(Path(args.alpha), DOCS, check=args.check)
-    print(f"코인 페이지 {st['pages']}장 · 전체 색인 {st['listed']}종목 · 사이트맵 {st['urls']}개 URL "
-          f"· {st['sec']:.2f}초 ({st['as_of']})")
+    print(f"코인 페이지 {st['pages']}장 · 비활성/조건 제외 {st['inactive']}장 · 전체 색인 {st['listed']}종목 "
+          f"· 사이트맵 {st['urls']}개 URL · {st['sec']:.2f}초 ({st['as_of']})")
     return 0
 
 
