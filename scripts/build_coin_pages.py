@@ -45,7 +45,7 @@ MARK_E = "<!-- coin-links:end -->"
 
 SITE = "https://alpha.mohading.com"
 SITE_NAME = "모하딩 알파코인"
-CSS_V = "20261224a"
+CSS_V = "20261224b"
 # 2026-12-24 GSC 404로 삭제됐던 페이지 복구 시드 — 한 번 만들면 docs/coin/{SYM}/ 디렉터리가 남아 계속 유지된다.
 RESTORE_SYMBOLS = ("MAT", "GUA", "OBT", "XCX", "GAIN", "POP", "NES", "EVAA")
 REF_WEB3_URL = "https://web3.binance.com/m/referral?ref=FJ42B7BW"
@@ -1129,7 +1129,7 @@ main{max-width:920px;margin:0 auto;padding:14px 16px 40px}
 .lead{font-weight:700;font-size:16px;margin-bottom:6px}
 .card p+.spec,.card ul+.spec{margin-top:12px}
 .spec{list-style:none;padding:0;display:grid;gap:6px;margin-top:12px;font-size:13.5px}
-.spec .k{display:inline-block;min-width:78px;color:var(--muted)}
+.spec .k{display:inline-block;min-width:78px;margin-right:8px;color:var(--muted)}
 .notices{list-style:none;padding:0;display:grid;gap:8px;font-size:13.5px}
 .notices .tag{display:inline-flex;align-items:center;line-height:1.25;vertical-align:middle;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
 .reasons{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px}
