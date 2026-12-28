@@ -15,6 +15,11 @@
 - 활성 목록에는 있으나 유동성·핵심 기준 밖이면: 일반 페이지에 'ℹ️ 현재 스크리너 조건 제외' 배너
 - sitemap.xml 에는 활성(조건 통과) 코인만 넣고, 비활성 페이지는 색인(index)은 허용한 채 색인 페이지 하단에 모아 둔다.
 
+2026-12-28: 애드센스 통과 우선 — 개별 페이지 전체 색인을 멈추고 핵심 신호 코인만 색인한다.
+- index,follow + sitemap.xml 포함: 🟢 매수검토 추천점수 상위 INDEX_BUY_TOP(40)개 · 🔥 추격금지 전체 · ⚡ 스퀴즈 포착(squeeze.hit) 전체
+- 나머지(관망·주의·하위 매수검토·조건 제외·이탈) 페이지는 HTTP 200 그대로 두고 <meta name="robots" content="noindex,follow">만 넣는다.
+- /coin/ 전체 색인 페이지와 / 루트는 기존처럼 색인 허용. ?coin= 쿼리 URL 은 / 의 canonical 이 / 로 향한다.
+
 사용:
   python scripts/build_coin_pages.py                # docs/data/alpha.json 으로 생성
   python scripts/build_coin_pages.py --check        # 생성 결과만 확인(파일 쓰기 없음)
@@ -57,6 +62,7 @@ BLOG_POSTS = (
 
 MIN_LIQ = 50_000            # 페이지를 만드는 유동성 하한
 CORE_RATIO, CORE_EQ = 0.25, 0.20   # 핵심 기준(유통비율·1B 환산가)
+INDEX_BUY_TOP = 40          # 🟢 매수검토 중 색인 허용할 추천점수 상위 개수 (2026-12-28)
 SIGNAL_LBL = {"buy": "🟢 매수검토", "watch": "🟡 관망", "chase": "🔥 추격금지", "careful": "⛔ 주의"}
 CHAIN_LBL = {"BSC": "BSC(BNB 체인)", "ETH": "이더리움", "SOL": "솔라나", "BASE": "Base"}
 
@@ -302,6 +308,25 @@ def pick_coins(tokens: list[dict]) -> list[dict]:
         if prev is None or num(t.get("liquidity")) > num(prev.get("liquidity")):
             chosen[key] = t
     return sorted(chosen.values(), key=lambda t: t["symbol"].upper())
+
+
+def index_symbols(coins: list[dict]) -> set[str]:
+    """검색 색인(index,follow)과 sitemap.xml 에 넣을 핵심 코인 심볼 (2026-12-28).
+
+    애드센스·GSC 의 저가치 템플릿 페이지 신호를 줄이기 위해 활성 코인 전체(251개)가 아니라
+    신호가 있는 코인만 색인한다.
+      - 🟢 매수검토 중 추천점수 상위 INDEX_BUY_TOP(40)개 (동점은 심볼순)
+      - 🔥 추격금지 전체
+      - ⚡ 선물 숏 스퀴즈 징후(squeeze.hit) 전체
+    나머지 페이지는 그대로 HTTP 200 으로 서비스하되 robots meta 만 noindex,follow 로 바꾼다.
+    """
+    buys = sorted((t for t in coins if signal_key(t) == "buy"),
+                  key=lambda t: (-num((t.get("score") or {}).get("total")), t["symbol"].upper()))
+    keep = {t["symbol"].upper() for t in buys[:INDEX_BUY_TOP]}
+    for t in coins:
+        if signal_key(t) == "chase" or (t.get("squeeze") or {}).get("hit"):
+            keep.add(t["symbol"].upper())
+    return keep
 
 
 def chain_text(t: dict) -> str:
@@ -592,7 +617,7 @@ def inactive_page_html(sym: str, rec: dict | None, as_of_kst: str, tracking_sinc
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
@@ -763,8 +788,9 @@ def promo_block(t: dict, dup: bool = False) -> str:
 
 def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
               dup_syms: set[str] | None = None, state_banner: str = "",
-              back_cta: bool = False) -> str:
+              back_cta: bool = False, noindex: bool = False) -> str:
     sym = t["symbol"].upper()
+    robots = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
     # 같은 심볼이 둘 이상(활성 코인 전체 기준)이면 계약 주소로 구분해야 스크리너가 맞는 코인을 연다
     dups = sym in (dup_syms or set())
     name = display_name(t) or sym
@@ -840,7 +866,7 @@ def page_html(t: dict, coins: list[dict], as_of: str, as_of_kst: str,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
@@ -996,7 +1022,7 @@ def index_html(coins: list[dict], as_of_kst: str, inactive: list[dict] | None = 
             f'<h2>이탈 · 비활성 코인 <span class="cnt">{len(inactive)}종목</span></h2>'
             '<p class="dim">과거에 개별 페이지가 있던 코인 중 바이낸스 알파 활성 목록에서 빠지거나 '
             '스크리너 조건 밖으로 밀린 코인입니다. 페이지는 삭제하지 않고 상태를 표시해 유지합니다 '
-            '(사이트맵에는 활성 종목만 넣습니다).</p>'
+            '(사이트맵·검색 색인에는 핵심 신호 코인만 넣습니다).</p>'
             f'<ul class="inactive-list">{"".join(items)}</ul></section>')
     title = f"알파코인 전체 코인 색인 — 종목별 가격·유통량·매수 신호 ({len(coins)}종목)"
     desc = (f"바이낸스 알파코인 {len(coins)}종목의 가격·유통비율·1B 환산가·매수 신호를 종목별 페이지로 정리했습니다. "
@@ -1047,7 +1073,7 @@ def index_html(coins: list[dict], as_of_kst: str, inactive: list[dict] | None = 
   </section>
   {inact_html}
   <footer class="foot">
-    <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 새 페이지를 만들지 않습니다(검색·크롤 품질 관리). 이미 만든 페이지는 활성 목록에서 빠져도 삭제하지 않고 상태를 표시해 유지합니다. 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
+    <p>유동성 $50,000 미만이면서 핵심 기준에 들지 않는 코인은 새 페이지를 만들지 않습니다(검색·크롤 품질 관리). 이미 만든 페이지는 활성 목록에서 빠져도 삭제하지 않고 상태를 표시해 유지합니다. 개별 페이지 중에서도 🟢 매수검토 상위 40개 · 🔥 추격금지 · ⚡ 스퀴즈 코인만 검색 색인을 허용하고 나머지는 noindex,follow로 둡니다. 점수·신호는 개인 기준 계산 결과이며 <b>투자 판단과 책임은 본인에게 있습니다.</b></p>
     <nav class="foot-nav"><a href="/">알파코인 스크리너</a><a href="https://mohading.com/">모하딩 홈</a><a href="https://mohading.com/alpha-guide.html">알파코인 가이드</a></nav>
   </footer>
 </main>
@@ -1291,16 +1317,20 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
         sym_count[s] = sym_count.get(s, 0) + 1
     dup_syms = {s for s, n in sym_count.items() if n > 1}
 
-    # 1) 활성(조건 통과) 코인 — 기존 그대로 전체 페이지
+    # 0) 색인 허용할 핵심 코인 — 이 밖의 개별 페이지는 noindex,follow (2026-12-28)
+    indexed = index_symbols(coins)
+
+    # 1) 활성(조건 통과) 코인 — 전체 페이지를 만들되 핵심 코인만 index,follow
     for t in coins:
         sym = t["symbol"].upper()
         target = out_dir / sym
         if not check:
             target.mkdir(parents=True, exist_ok=True)
-            (target / "index.html").write_text(page_html(t, coins, as_of, as_of_kst, dup_syms),
-                                                    encoding="utf-8")
+            (target / "index.html").write_text(
+                page_html(t, coins, as_of, as_of_kst, dup_syms, noindex=sym not in indexed),
+                encoding="utf-8")
 
-    # 2) 비활성·조건 제외 코인 — 삭제하지 않고 상태를 표시한 페이지(HTTP 200)
+    # 2) 비활성·조건 제외 코인 — 삭제하지 않고 상태를 표시한 페이지(HTTP 200) · 전부 noindex,follow
     inactive_rows: list[dict] = []
     for sym in inactive_syms:
         target = out_dir / sym
@@ -1308,7 +1338,7 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
             # 활성 목록에는 있으나 유동성 $50K 미만·핵심 기준 밖 → 배너만 붙인 일반 페이지
             t = by_sym[sym]
             html_txt = page_html(t, coins, as_of, as_of_kst, dup_syms,
-                                 state_banner=state_banner_excluded(), back_cta=True)
+                                 state_banner=state_banner_excluded(), back_cta=True, noindex=True)
             inactive_rows.append({"sym": sym, "kind": "excluded", "name": display_name(t),
                                   "statusLabel": "스크리너 조건 제외"})
         else:
@@ -1330,14 +1360,18 @@ def build(alpha_path: Path = ALPHA, docs: Path = DOCS, check: bool = False) -> d
         update_index_link(coins, as_of_kst)
         write_coin_pages_meta(alpha_path, sorted(t["symbol"].upper() for t in coins))
 
-        # 사이트맵에는 활성(조건 통과) 코인만 — 비활성 페이지는 200으로 두되 검색 집중도 위해 제외
-        urls = [(f"{SITE}/coin/", day)] + [
-            (f"{SITE}/coin/{t['symbol'].upper()}/", day) for t in coins
-        ]
+    # 사이트맵에는 핵심 신호(색인 허용) 코인만 — 나머지는 200으로 두되 noindex·사이트맵 제외
+    urls = [(f"{SITE}/coin/", day)] + [
+        (f"{SITE}/coin/{t['symbol'].upper()}/", day)
+        for t in coins if t["symbol"].upper() in indexed
+    ]
+    if not check:
         SITEMAP.write_text(build_sitemap(urls, day), encoding="utf-8")
 
+    total_pages = len(coins) + len(inactive_rows)
     return {"pages": len(coins), "inactive": len(inactive_rows), "listed": len(coins),
-            "urls": len(coins) + 2, "sec": time.time() - t0, "as_of": as_of_kst}
+            "indexed": len(indexed), "noindex": total_pages - len(indexed),
+            "urls": len(urls) + 1, "sec": time.time() - t0, "as_of": as_of_kst}
 
 
 def main() -> int:
@@ -1347,6 +1381,7 @@ def main() -> int:
     args = ap.parse_args()
     st = build(Path(args.alpha), DOCS, check=args.check)
     print(f"코인 페이지 {st['pages']}장 · 비활성/조건 제외 {st['inactive']}장 · 전체 색인 {st['listed']}종목 "
+          f"· index,follow {st['indexed']}장 · noindex,follow {st['noindex']}장 "
           f"· 사이트맵 {st['urls']}개 URL · {st['sec']:.2f}초 ({st['as_of']})")
     return 0
 
