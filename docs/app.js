@@ -23,6 +23,7 @@
     minScore: 0,
     buyOnly: false,
     squeezeOnly: false, // ⚡ 선물 숏 스퀴즈 징후만 보기
+    newOnly: false, // 🆕 최초 상장 90일 이내 신규상장만 보기
     view: "screen",
     coinPages: new Set(), // 개별 페이지(/coin/SYM/)가 있는 코인 — alpha.json meta.coinPages
   };
@@ -214,6 +215,17 @@
   // 재상장(체인 마이그레이션) 보정 — 최초 상장일 기준 (2026-12-12)
   const RELIST_MIN_DAYS = 7;    // 이보다 짧은 차이는 시점 차이로 보고 보정하지 않는다
   const RELIST_LABEL_DAYS = 30; // 이만큼 벌어지면 '최초 상장 …' 을 함께 보여 준다
+  // 🆕 신규상장 필터 — 재상장 보정된 최초 상장일(firstDays) 기준 90일 이내, firstDays 가 없을 때만 days 폴백
+  const NEW_LISTING_DAYS = 90;
+  function newListingAge(t) {
+    if (t && t.firstDays !== null && t.firstDays !== undefined && isFinite(Number(t.firstDays))) return Number(t.firstDays);
+    if (t && t.days !== null && t.days !== undefined && isFinite(Number(t.days))) return Number(t.days);
+    return null;
+  }
+  function isNewListing(t) {
+    const d = newListingAge(t);
+    return d !== null && d <= NEW_LISTING_DAYS;
+  }
   /* ---------- 🧟 좀비 코인 감점 — 최초 상장 1년 경과 + 거래량 극저 (2026-12-12)
      scripts/update_data.py 의 zombie_cut 과 같은 기준입니다. 오래돼 신규성 점수가 0에 가까운데
      거래가 끊긴 코인이 유통·가격 점수만으로 상위에 남지 않게 기본점에서 깎습니다.
@@ -1381,6 +1393,7 @@
       const s = sqOf(t);
       if (!s || !s.hit) return false;
     }
+    if (state.newOnly && !isNewListing(t)) return false;
     return true;
   }
 
@@ -1732,18 +1745,22 @@
     renderHook();
     const sqN = $("#sq-n");
     if (sqN) sqN.textContent = String(state.tokens.filter((t) => { const s = sqOf(t); return !!(s && s.hit); }).length);
+    const newN = $("#new-n");
+    if (newN) newN.textContent = String(state.tokens.filter(isNewListing).length);
     const rows = sorted(state.tokens.filter((t) => passes(t, false)));
     const base = PRESETS[state.preset] ? PRESETS[state.preset].title : "직접 설정한 조건";
     const exLbl = EXCH_FILTER_LBL[state.exchange] ? ` · ${EXCH_FILTER_LBL[state.exchange]}` : "";
     $("#list-title").textContent = (state.chain !== "all" ? `[${state.chain}] ` : "") + base + exLbl +
-      (state.squeezeOnly ? " · ⚡ 스퀴즈" : "") + (KIND_LBL[state.kind] || "");
+      (state.squeezeOnly ? " · ⚡ 스퀴즈" : "") + (state.newOnly ? " · 🆕 신규상장" : "") + (KIND_LBL[state.kind] || "");
     $("#list-count").textContent = `${rows.length}종목`;
     if (!rows.length) {
       const alt = countWithoutPreset();
       const kindTxt = state.kind === "stock" ? "주식 코인" : state.kind === "coin" ? "일반 코인" : "";
       const why = state.kind === "stock"
         ? `<p class="empty-why">주식 코인은 유통버율이 100%로 잡혀 유통·1B 환산가 조건을 거는 프리셋에는 걸리지 않습니다.</p>`
-        : (state.squeezeOnly
+        : (state.newOnly
+            ? `<p class="empty-why">지금 조건에는 최초 상장 ${NEW_LISTING_DAYS}일 이내 신규상장 코인이 없습니다. 🆕 신규상장을 끄거나 다른 조건을 풀어 보세요.</p>`
+            : state.squeezeOnly
             ? `<p class="empty-why">지금은 ⚡ 스퀴즈 기준(${SQ_RULE_TXT} · OI $10만 이상)을 만족하는 코인이 없습니다. 선물 펀딩·OI는 6시간마다 다시 계산합니다.</p>`
             : "");
       const more = alt > 0
@@ -2331,6 +2348,8 @@ ${refCardHtml()}
     if (bo) bo.checked = state.buyOnly;
     const sq = $("#squeeze-only");
     if (sq) sq.checked = state.squeezeOnly;
+    const nw = $("#new-only");
+    if (nw) nw.checked = state.newOnly;
   }
 
   function setPreset(p) {
@@ -2417,6 +2436,8 @@ ${refCardHtml()}
     if (buyOnly) buyOnly.addEventListener("change", (e) => { state.buyOnly = e.target.checked; render(); });
     const squeezeOnly = $("#squeeze-only");
     if (squeezeOnly) squeezeOnly.addEventListener("change", (e) => { state.squeezeOnly = e.target.checked; render(); });
+    const newOnly = $("#new-only");
+    if (newOnly) newOnly.addEventListener("change", (e) => { state.newOnly = e.target.checked; render(); });
     $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
     $("#toggle-cond").addEventListener("click", () => {
       const box = $("#cond-box");
@@ -2468,8 +2489,11 @@ ${refCardHtml()}
       state.minScore = 0; $("#min-score").value = 0;
       state.buyOnly = false;
       state.squeezeOnly = false;
+      state.newOnly = false;
       const sqBox = $("#squeeze-only");
       if (sqBox) sqBox.checked = false;
+      const nwBox = $("#new-only");
+      if (nwBox) nwBox.checked = false;
       setPreset("core");
       renderCounts();
     });

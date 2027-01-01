@@ -1237,6 +1237,10 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 .buy-only.squeeze-only:has(input:checked){border-color:#8b5cf6;color:#6d28d9;background:#f5efff}
 .buy-only.squeeze-only input{accent-color:#8b5cf6}
 .sq-n{font-size:11px;font-weight:800;color:#7c3aed;font-variant-numeric:tabular-nums;opacity:.85}
+/* 🆕 신규상장(최초 상장 90일 이내) 체크박스 */
+.buy-only.new-only:has(input:checked){border-color:#0ea5e9;color:#0369a1;background:#e0f2fe}
+.buy-only.new-only input{accent-color:#0ea5e9}
+.nw-n{font-size:11px;font-weight:800;color:#0284c7;font-variant-numeric:tabular-nums;opacity:.85}
 
 .bdg.squeeze{
   background:linear-gradient(90deg,#f3ecff 0%,#ffefe2 100%);
@@ -1270,6 +1274,8 @@ main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
 }
 @media (prefers-color-scheme: dark){
   .buy-only.squeeze-only:has(input:checked){border-color:#8b5cf6;color:#c4b1f0;background:#241a3d}
+  .buy-only.new-only:has(input:checked){border-color:#0ea5e9;color:#7dd3fc;background:#0c2a3d}
+  .nw-n{color:#7dd3fc}
   .bdg.squeeze{background:linear-gradient(90deg,#2a1c46 0%,#3a2418 100%);color:#c9b0ff;border-color:#42307a}
   .perf-row.squeeze th .perf-lbl{color:#c4b1f0}
   .sq-box{background:linear-gradient(135deg,#221a38 0%,#2c2016 100%);border-color:#3d2f66}
